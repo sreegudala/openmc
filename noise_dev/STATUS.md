@@ -18,18 +18,20 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 | 7 | Adjoint noise and reciprocity (amended 2026-11-20, 2026-11-20b) | **Passed** (30/30 after the 1 Hz rerun; 7c scattering checked against S_N, see gate) | `stage7/stage7_gate.md` |
 | 9b prep | N3c: weight windows with complex weights; N5: shared TRIGA library (amendment 2026-11-22, runs before Stage 8) | **N3c passed** (unit tests; deep penetration 6/6, FOM ×240 and ×8600; infinite-medium adjoint 6/6, unbiased, no gain). **N5 done**: library audited and transposed (k∞ forward = transposed to 2.3e-5, vector = matrix per material); full-core transposed k = forward (vector −33 ± 17 pcm, matrix 0 ± 19 pcm, flat weight window); low-ω response follows G₀ with the IFP β_eff to within 2 % and 0.8° over 0.1–100 Hz and rejects the physical β (6 %, 2°) | `prep9b/n3c_gate.md`, `prep9b/n5_log.md` |
 | 8 | Vibrating component (amendments 2026-11-22b, 2026-11-23) | **Passed**: 8a 6/6, 8b 4/4, 8c 16/18 (the two n = 1 thermal misses against Abeille dispositioned as an error in the reference: the adjoint contraction agrees with OpenMC and is 7.6σ and 5.5σ from Abeille) | `stage8/stage8_gate.md` |
-| 9 | Many-group benchmark (C5G7) and TRIGA dry run | **9a passed** (12/15 with disposition: 3 single reflector cells at 3.6–3.8σ; relative noise within about 1 % and 0.1° of FEMFFUSION SP3, whose default noise operator had to be replaced by its full one). 9b: designed (amendments 2026-11-26c, 2026-11-27); two LS6 pilot rounds at 1 Hz done (meshes A/B pass; arc0 contraction 4–5 % low at about 2σ); third round (transposed k like for like, arc0 at 400 batches) next | `stage9/stage9a_gate.md` |
+| 9 | Many-group benchmark (C5G7) and TRIGA dry run | **9a passed** (12/15 with disposition: 3 single reflector cells at 3.6–3.8σ; relative noise within about 1 % and 0.1° of FEMFFUSION SP3, whose default noise operator had to be replaced by its full one). 9b: designed (amendments 2026-11-26c, 2026-11-27, 2026-11-28); LS6 pilot at 1 Hz done in three rounds (meshes A/B pass; arc0 contraction 2.7 ± 0.8 % low, transposed k 16 ± 8 pcm low like for like); gate runs over F7 next | `stage9/stage9a_gate.md` |
 
 ## Next
 
 - Abeille n = 1 without cancellation (job 3612742, running): append its
   result to `stage8/stage8_gate.md`.
-- Stage 9b (`stage9/run_stage9b.py`, amendments 2026-11-26c and
-  2026-11-27): third LS6 pilot round at 1 Hz to tell heavy-tail skew from a
-  bias of the transposed game. It runs transposed and forward vector k
-  under the same settings (`prep9b/run_n5.py kadj`, seed 1001, 1600
-  active) and the arc0 adjoint at 400 batches. Then size the 49-check gate
-  runs.
+- Stage 9b gate runs (amendment 2026-11-28):
+  - forward A and B, 20 × 25 × 10⁴, at the six F7 frequencies other than
+    1 Hz;
+  - adjoints arc0, arc3 and arc5, 20 × 400 × 10⁴, seed 5001, at all seven.
+
+  Then `analyze --adj-suffix _s5001`. It gives the 49 checks and the logged
+  Δρ fit, which tells a transposed-game gap (offset ∝ G₀) from a flat
+  statistical offset.
 
 ## Open items and known limitations
 
@@ -97,6 +99,7 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 | 2026-11-22b | 8 | Pin orientation resolved by symmetry (Abeille's used); gate adds the adjoint contraction ⟨χ, δS⟩ (P0 + P1, from tallies) as a second estimator; statistics sized from a measured forward σ |
 | 2026-11-23 | 8 | Vibration coefficient c_n derived; sampling rule (each side's own kernel and fission data, normalised by the collision material's Σt); `vibration` input |
 | 2026-11-26b | 9b on | Per-entry STD amplitude/phase tolerances must be exceeded at 3σ to fail (`std_criterion(..., significance=3)`); evaluation thresholds and all other tests unchanged; not retroactive (9a logged: 14/14 under it) |
+| 2026-11-28 | 9b | Gate sizes recorded: forward 20 × 25 × 10⁴, adjoints 20 × 400 × 10⁴ with a fresh seed (5001); logged diagnostic: reciprocity offset fitted as a transposed-game reactivity gap Δρ (forward/contraction = 1 − Δρ G₀), not gated |
 | 2026-11-27 | 9b | Σ\|w\| generation ratio fitted over the generations ≥ 10 % of the batches reach (was: every batch); ended chains add zero, so the sum is unbiased; far adjoints (arc3, arc5) had no generations under the old window; threshold unchanged |
 | 2026-11-26c | 9b | Configuration and gate: N5 library and absorber (ε = 0.1); 12 pool detectors forward, adjoints for arc0/arc3/arc5 (1/v response); contraction P0 + P1 on 1 cm voxels, paired with the forward; adjoint CADIS windows from ce_mg_triga's random-ray flux plus cancellation; meshes A (fuel-aligned) and B (halved); per frequency: reciprocity, Σ\|w\| bounded, A vs B paired; 49 checks; G₀ and static k logged |
 | 2026-11-26 | 9a | Reference uses FEMFFUSION's full noise operator (`-matrixfree_type_A full_allocated`): the default non_diagonal SP_N noise operator omits the cross-moment Marshak terms at vacuum boundaries (δφ/φ₀ fell to 0.75 at the vacuum edge in SP3, 0.60 in SP5, not in SP1) |
@@ -104,6 +107,16 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 
 ## Log
 
+- 2026-11-28: Stage 9b LS6 pilot, third round at 1 Hz
+  (`stage9/stage9b_log_pilot.md`).
+  - Transposed vs forward vector k like for like: −16 ± 8 pcm (forward
+    1.00148, 11 pcm above `noise.keff`).
+  - arc0 adjoint at 400 batches: σ 0.9 %, finite variance, 2.2 % low.
+    Pooled over four runs, 2.7 ± 0.8 % low, matching the k gap's
+    prediction of 2.2–3.1 %.
+  - Each result is about 2σ, and no mechanism has been found. Amendment
+    2026-11-28 records the gate sizes and a pre-registered Δρ fit across
+    F7.
 - 2026-11-27: Stage 9b LS6 pilot, second round at 1 Hz
   (`stage9/stage9b_log_pilot.md`).
   - Forward mesh A against B passes (max |t| 1.35, Hotelling p 0.85).

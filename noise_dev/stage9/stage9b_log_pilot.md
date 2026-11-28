@@ -279,3 +279,61 @@ heavy-tail skew, or a bias of the transposed game.
 - **arc0 adjoint at 400 batches** (seed 3001). σ should fall to about
   1.0 % if the variance is finite. The run shows whether the low mean
   persists.
+
+## LS6 pilot, third round (1 Hz): results
+
+**Transposed against forward k, like for like** (`prep9b/n5_log_kadj.md`):
+20 replicas × 2·10⁵ × (100 + 1600), seed 1001, flat window 0.5–2 in both.
+
+| library | k | replica spread | within-run σ | time per replica |
+|---|---|---|---|---|
+| forward vector | 1.00148 ± 0.00001 | 4.6 pcm | 4.8 pcm | 9294 s |
+| transposed vector | 1.00132 ± 0.00008 | 37 pcm | 33 pcm | 6576 s |
+
+- **Transposed − forward = −16 ± 8 pcm (−1.9σ).** N5's transposed run
+  (seed 1, 1.00104 ± 0.00015) pooled with this one gives −22 ± 7 pcm.
+- **The forward k under these settings is 1.00148**, 11 pcm above
+  ce_mg_triga's 1.00137 used as `noise.keff`. Reciprocity does not depend
+  on `noise.keff`, because both games use the same value. The logged G₀
+  comparison does: N5's ρ₀ fit was 17 ± 2 pcm.
+- **An infinite-medium test cannot resolve 20 pcm.** It ran
+  fuel_10146_2337 in a reflective box with the same window, 20 replicas ×
+  (30 + 200) generations. The forward game is +3.7 ± 4.4 pcm against the
+  deterministic k∞. The transposed game gives −193 ± 257, +69 ± 101 and
+  +486 ± 127 pcm (the last from the first 8 of the 20 replicas at 2·10⁴).
+  Its per-run σ is 20 times the forward's.
+
+**arc0 adjoint at 400 batches** (seed 3001):
+
+| run | batches | contraction (Re) | σ | σ·√batches | low |
+|---|---|---|---|---|---|
+| seed 1 | 25 | −4.83e-4 | 3.3 % | 0.164 | +6.6 % |
+| seed 1, cancellation B | 25 | −5.13e-4 | 3.4 % | 0.172 | +0.4 % |
+| seed 2001 | 100 | −4.96e-4 | 2.0 % | 0.205 | +3.9 % |
+| seed 3001 | 400 | −5.04e-4 | 0.9 % | 0.184 | +2.2 % |
+
+- **The variance is finite.** σ·√batches is constant within the scatter of
+  a 20-replica σ estimate, the kurtosis is negative (−0.84), and the
+  replicas lie at 0.92–1.05 of the forward. The second round's "σ fell
+  only 1.3–1.6×" was that scatter, not a heavy tail.
+- **Pooled over the four runs,** arc0's contraction is low by 2.7 ± 0.8 %
+  (t 2.2 including the forward's 0.9 %). Against the mean of forwards A
+  and B it is low by 2.1 %.
+- **A gap in the transposed game would fit.** −16 ± 8 pcm predicts
+  2.2 ± 1.1 % at 1 Hz, and −22 ± 7 pcm predicts 3.1 ± 1.0 %. The pilot
+  measured 2.1–2.7 ± 0.8 %.
+- **Checked and consistent:**
+  - The forward perturbation's relative `total` amplitude, EPS·Σa/Σt,
+    equals the contraction's δΣt = EPS·Σa.
+  - The thimble is one instance, r < 1.689 cm, z −80 to 80 cm, centred.
+  - The arc source samples land in the arc cells 4000/4000, and the arc
+    volumes equal the analytic sector volumes.
+
+**Decision.** Neither result is significant on its own: each is about 2σ.
+They point the same way, but no mechanism has been found. Two remain
+possible: population-control bias in the high-variance transposed
+eigenvalue game, which would not reach the noise game, and a common bias
+in the transposed game. The gate runs at 0.1–100 Hz separate the two
+hypotheses at no extra cost. A gap scales as G₀(ω), large on the plateau
+and near zero at 100 Hz, while a statistical offset is flat. The gate sizes
+and this pre-registered diagnostic are in amendment 2026-11-28.

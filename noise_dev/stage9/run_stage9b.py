@@ -602,6 +602,7 @@ def analyze(args):
     names = [d["name"] for d in dets]
     dSt = EPS * sa
     gate = []
+    drho_pts = []                   # (f, detector, estimate, sigma)
     log("# Stage 9b: TRIGA dry run")
     log(f"EPS {EPS}, noise.keff {KEFF}, detectors {', '.join(names)}; "
         f"reciprocity detectors {', '.join(GATE_DETS)}")
@@ -610,6 +611,8 @@ def analyze(args):
         if not pa.exists():
             continue
         log(f"\n## {f:g} Hz (eta {eta(f):g})")
+        G0 = ref_g0.g0(2 * np.pi * f, n5.BETA_EFF_K, n5.LAMBDA_K,
+                       n5.LAMBDA_EFF)
         fa = np.load(pa)
         R = fa["det"].shape[0]
         Rg = np.array([response(d, invv) for d in dets])[:, ::-1]  # ascend
@@ -621,7 +624,8 @@ def analyze(args):
         F = fa["pt"][:, :, ::-1, :]                       # library order
         fwd, con, ok_all = [], [], True
         for name in GATE_DETS:
-            pj = HERE / f"stage9b_adj_{name}_{args.ww}_{f:g}Hz.npz"
+            pj = (HERE / f"stage9b_adj_{name}_{args.ww}{args.adj_suffix}"
+                  f"_{f:g}Hz.npz")
             if not pj.exists():
                 log(f"  {name}: no {pj.name}")
                 ok_all = False
@@ -650,6 +654,14 @@ def analyze(args):
                 f"{np.degrees(np.angle(md / mc)):+.2f} deg; T fwd "
                 f"{T_f:.0f}s adj {T_a:.0f}s; FOM adj/fwd "
                 f"{(s_f**2 * T_f) / (s_c**2 * T_a):.2f}")
+            # pre-registered diagnostic (amendment 2026-11-28): a transposed
+            # game less critical by drho gives fwd/contr = 1 - drho G0
+            q = md / mc
+            sq = np.hypot(s_f, s_c) * abs(q)
+            est = (1 - q) / G0
+            drho_pts.append((f, name, est.real, sq / abs(G0)))
+            log(f"    drho estimate {est.real * 1e5:+.1f} +- "
+                f"{sq / abs(G0) * 1e5:.1f} pcm")
             gate.append((f"sum|w| adjoint {name} {f:g} Hz",
                          sumw_check(aj, f"adjoint {name}")))
         if fwd and ok_all:
@@ -712,6 +724,16 @@ def analyze(args):
         log(f"    static k (active static generations, replica means): "
             f"{km.mean():.5f} +- {km.std(ddof=1) / np.sqrt(km.size):.5f}; "
             f"against noise.keff {(km.mean() - KEFF) * 1e5:+.0f} pcm")
+    if drho_pts:
+        e = np.array([x[2] for x in drho_pts])
+        w = 1 / np.array([x[3] for x in drho_pts]) ** 2
+        m, sm = (w * e).sum() / w.sum(), w.sum() ** -0.5
+        chi2 = (w * (e - m) ** 2).sum()
+        log(f"\nLogged (amendment 2026-11-28): reciprocity offset as a "
+            f"reactivity gap of the transposed game, fitted over "
+            f"{len(e)} frequency-detector points: drho {m * 1e5:+.1f} +- "
+            f"{sm * 1e5:.1f} pcm, chi2 {chi2:.1f} / {len(e) - 1} "
+            f"(like-for-like eigenvalue gap: -16 +- 8 pcm)")
     n_ok = sum(ok for _, ok in gate)
     log(f"\nStage 9b: {n_ok}/{len(gate)} gate checks passed")
     for name, ok in gate:
@@ -747,6 +769,8 @@ def main():
                    help="also tally the central cell on this many "
                    "equal-area rings (ptr)")
     p.add_argument("--tag", default="", help="output name suffix")
+    p.add_argument("--adj-suffix", default="",
+                   help="analyze: adjoint file suffix, e.g. _s5001")
     args = p.parse_args()
     {"forward": run_forward, "windows": run_windows, "adjoint": run_adjoint,
      "linearity": run_linearity, "analyze": analyze}[args.mode](args)

@@ -100,6 +100,12 @@ seeds, 100k × (100 + 200) per seed.
     1.7e-5), so this is taken as a fluctuation. It does not affect 9b, which
     uses one form throughout: the vector form, whose forward k is
     `noise.keff`.
+  - **Like-for-like rerun (2026-11-28, Stage 9b pilot):** transposed and
+    forward vector libraries under the same settings (flat window, seed
+    1001, 2·10⁵ × (100 + 1600)). The transposed k is 1.00132 ± 0.00008 and
+    the forward 1.00148 ± 0.00001, a gap of −16 ± 8 pcm (−1.9σ). Pooled with
+    the first transposed run it is −22 ± 7 pcm. Either value matches arc0's
+    low reciprocity in the 9b pilot (`stage9/stage9b_log_pilot.md`).
 
 ## Point-kinetic limit (`run_n5.py g0`, `g0-analyze`; `n5_log_g0.md`)
 

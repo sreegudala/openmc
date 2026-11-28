@@ -969,6 +969,11 @@ $$\delta d(\omega)=R^\mathsf T\delta\phi(\omega)=R^\mathsf T\mathcal L(\omega)^{
       - $G(\omega)$ maps: the adjoint flux on the window mesh, replica mean and σ.
       - Cost per frequency, and the memory high-water mark (`sacct` MaxRSS).
     - **Statistics.** 20 replicas per run. Particle counts are fixed by a pilot at 1 Hz (forward mesh A, adjoint for each detector, each 20 × 25 × 10⁴) and recorded before the gate runs. As in Stage 8, the gate runs are sized from the measured σ.
+      - *Amendment (2026-11-28): gate sizes and an offset diagnostic, recorded before the gate runs.* The pilot is in `stage9/stage9b_log_pilot.md`.
+        - **Forward A and B:** 20 × 25 × 10⁴ at every F7 frequency. The 1 Hz pilot runs are this size and are reused. σ(δd) is 0.9 % at arc0, 1.1 % at arc3 and 2.1 % at arc5.
+        - **Adjoints arc0, arc3, arc5:** 20 × 400 × 10⁴ at every F7 frequency, with a fresh seed (`--base-seed 5001`), so no pilot batches enter the gate. The expected σ is about 0.9 %, 4 % and 5 %, from the measured σ·√batches, which was constant from 25 to 400 batches at arc0. The cost is about 9, 4 and 4 node-hours at 1 Hz, and 1.3× that at 0.1 Hz (N5).
+        - **Resolution.** σ of forward/contraction is about 1.3 % at arc0, so the gate resolves an offset of about 4 % there.
+        - **Logged diagnostic.** The pilot left arc0's contraction 2.7 ± 0.8 % low at 1 Hz. In like-for-like eigenvalue runs, the transposed vector library's k was 16 ± 8 pcm below the forward. A transposed game less critical by $\Delta\rho$ would give forward/contraction $=1-\Delta\rho\,G_0(\omega)$. For 16–22 pcm, that is 2.2–3.6 % from 0.1 to 10 Hz, 0.9–1.2 % at 30 Hz and 0.1–0.2 % at 100 Hz. A purely statistical offset is flat at zero. `analyze` fits $\Delta\rho$ over all frequency–detector points and logs it with its χ². This is not a gate check.
 
 **Log and plot.** Bode plots of $\delta d/d_0$ per detector, forward and adjoint; $G(\omega)$ maps; cost per frequency; memory high-water mark.
 
