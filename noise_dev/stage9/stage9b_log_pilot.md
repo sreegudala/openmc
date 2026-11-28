@@ -300,8 +300,10 @@ heavy-tail skew, or a bias of the transposed game.
   fuel_10146_2337 in a reflective box with the same window, 20 replicas ×
   (30 + 200) generations. The forward game is +3.7 ± 4.4 pcm against the
   deterministic k∞. The transposed game gives −193 ± 257, +69 ± 101 and
-  +486 ± 127 pcm (the last from the first 8 of the 20 replicas at 2·10⁴).
-  Its per-run σ is 20 times the forward's.
+  +28 ± 89 pcm at 5·10³, 2·10⁴ and 8·10⁴ particles per generation; the
+  first 8 of the 20 replicas at 2·10⁴ alone gave +486 ± 127. Its per-run σ
+  is 20 times the forward's, and no trend with particle count is
+  resolved.
 
 **arc0 adjoint at 400 batches** (seed 3001):
 
