@@ -65,7 +65,8 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   Reciprocity is unaffected, because both games use the same value.
 
 - **MPI.** The local build has no MPI.
-  - Stage 1d's 1-vs-4-rank check has not been run.
+  - Stage 1d's 1-vs-4-rank check is `run_stage1.py 1d-mpi` (added
+    2026-11-29). It is to run on LS6 and writes `stage1/stage1_log_mpi.md`.
   - The sampled noise source refuses more than one MPI process (fatal
     error).
   - Runs use threads plus concurrent replicas instead.

@@ -10,6 +10,13 @@
 1d plumbing       source-file round trip with wgt_im (Python and C++ writers,
                   old-format files still read), 1 vs 8 threads, event vs
                   history.
+1d-mpi            1 vs N MPI ranks (needs an MPI build; LS6): a non-noise
+                  control, the 1d slab cases, the Stage 5 cube at 1 Hz with
+                  cancellation and bank roulette (the MPI_Allreduce and
+                  MPI_Exscan paths), the same with noise-mode weight windows,
+                  and the sampled noise source refusing N > 1 ranks. Launcher
+                  from NOISE_MPI_LAUNCHER (default "mpiexec -n {n}"); writes
+                  stage1_log_mpi.md.
 
 Problem P1: 2-group slab 40 cm, CORTEX fuel data, vacuum boundaries,
 isotropic group-1 source in the central 2 cm (k_inf of the fuel is 0.62, so
@@ -17,6 +24,7 @@ fission stays on in 1a).
 """
 
 import argparse
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -279,9 +287,116 @@ def test_1d():
            f"max rel diff {eev:.1e}")
 
 
+def test_1d_mpi(ranks, threads):
+    """1 rank against `ranks` ranks, same seeds, `threads` threads each."""
+    import h5py
+    sys.path.insert(0, str(HERE.parent / "stage3"))
+    sys.path.insert(0, str(HERE.parent / "stage5"))
+    import run_stage3 as s3
+    import run_stage5 as s5
+    launcher = os.environ.get("NOISE_MPI_LAUNCHER", "mpiexec -n {n}")
+    print(f"Test 1d-mpi: 1 vs {ranks} ranks, {threads} threads each, "
+          f"launcher '{launcher}'")
+    lib3 = WORK / "lib_cube.h5"
+    make_library({"m": s3.triga_1g()}, lib3)
+
+    def go(model, name, n, xs):
+        d = WORK / f"{name}_r{n}"
+        if d.exists():
+            shutil.rmtree(d)
+        d.mkdir(parents=True)
+        model.materials.cross_sections = str(xs)
+        mpi = launcher.format(n=n).split() if n > 1 else None
+        sp = model.run(cwd=d, threads=threads, output=False, mpi_args=mpi)
+        return sp
+
+    def tally_diff(sp1, spn, names):
+        a, b = openmc.StatePoint(sp1), openmc.StatePoint(spn)
+        out = 0.0
+        for nm in names:
+            x, y = a.get_tally(name=nm).sum, b.get_tally(name=nm).sum
+            out = max(out, np.abs(y - x).max() / np.abs(x).max())
+        a.close()
+        b.close()
+        return out
+
+    def noise_diff(sp1, spn):
+        with h5py.File(sp1, "r") as f, h5py.File(spn, "r") as g:
+            keys = [k for k in ("gen_sum_abs_wgt", "gen_n_sites",
+                                "gen_n_batches") if k in f["noise"]]
+            x = [f["noise"][k][()] for k in keys]
+            y = [g["noise"][k][()] for k in keys]
+        if any(u.shape != v.shape for u, v in zip(x, y)):
+            return np.inf, keys
+        return max(np.abs(v - u).max() / max(np.abs(u).max(), 1e-300)
+                   for u, v in zip(x, y)), keys
+
+    th3 = np.pi / 3
+    xs1 = WORK / "mgxs.h5"
+    slab = [
+        ("non-noise control (fission on)", lambda: p1_model(
+            fission=True, survival=True), ("tl",)),
+        ("slab, fission on, noise at 0 Hz", lambda: p1_model(
+            fission=True, survival=True, noise={"frequency": 0.0},
+            complex_tally=True), ("tl",)),
+        ("slab, complex weights", lambda: p1_model(
+            fission=False, survival=True, noise={"frequency": 0.0},
+            complex_tally=True, phase=th3), ("tl",)),
+    ]
+    for label, mk, names in slab:
+        e = tally_diff(go(mk(), f"1dm_{label[:4]}{len(label)}", 1, xs1),
+                       go(mk(), f"1dm_{label[:4]}{len(label)}", ranks, xs1),
+                       names)
+        record(f"1d-mpi 1 vs {ranks} ranks: {label}", e < 1e-12,
+               f"max rel diff {e:.1e}")
+
+    def cube(ww=False):
+        m = s3.cube_model(1, 1.0, 1.0, 1.0, 20000, 5, lib3,
+                          noise_extra={"cancellation_mesh": s5.cube_mesh(4)})
+        if ww:
+            mesh = openmc.RegularMesh()
+            mesh.lower_left, mesh.upper_right = (-10,) * 3, (10,) * 3
+            mesh.dimension = (2, 2, 2)
+            m.settings.weight_windows = [openmc.WeightWindows(
+                mesh, lower_ww_bounds=[0.5] * 8, upper_ww_bounds=[2.0] * 8,
+                particle_type="neutron")]
+            m.settings.weight_windows_on = True
+            m.settings.max_history_splits = 1000
+        return m
+    for label, ww in (("cube 1 Hz, cancellation and bank roulette", False),
+                      ("cube 1 Hz, cancellation and weight windows", True)):
+        tag = "1dm_cube_ww" if ww else "1dm_cube"
+        s1, sn = go(cube(ww), tag, 1, lib3), go(cube(ww), tag, ranks, lib3)
+        e = tally_diff(s1, sn, ("tl", "col"))
+        en, keys = noise_diff(s1, sn)
+        record(f"1d-mpi 1 vs {ranks} ranks: {label}",
+               e < 1e-12 and en < 1e-12,
+               f"tallies max rel diff {e:.1e}; {', '.join(keys)} max rel "
+               f"diff {en:.1e}")
+
+    # the sampled noise source (Stage 6) is single-process by design
+    m = s3.cube_model(1, 1.0, 1.0, 1.0, 2000, 2, lib3)
+    cell = next(iter(m.geometry.get_all_cells().values()))
+    m.settings.noise.update({"nskip": 1, "static_inactive": 2,
+                             "perturbations": [{"cells": [cell],
+                                                "total": [0.01]}]})
+    try:
+        go(m, "1dm_perturb", ranks, lib3)
+        record(f"1d-mpi sampled noise source refuses {ranks} ranks", False,
+               "ran without error")
+    except Exception as exc:
+        msg = str(exc)
+        ok = "more than one MPI process" in msg
+        record(f"1d-mpi sampled noise source refuses {ranks} ranks", ok,
+               ("fatal error as documented" if ok
+                else f"unexpected error: {msg[:200]}"))
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("tests", nargs="*", default=["1a", "1b", "1d"])
+    p.add_argument("--ranks", type=int, default=4)
+    p.add_argument("--threads", type=int, default=4)
     args = p.parse_args()
     WORK.mkdir(exist_ok=True)
     make_library({"fuel": cortex_fuel()}, WORK / "mgxs.h5")
@@ -291,9 +406,14 @@ def main():
         test_1b_1c()
     if "1d" in args.tests:
         test_1d()
+    if "1d-mpi" in args.tests:
+        test_1d_mpi(args.ranks, args.threads)
     n_fail = sum(not ok for _, ok, _ in RESULTS)
     print(f"\nStage 1: {len(RESULTS) - n_fail}/{len(RESULTS)} checks passed")
-    with open(HERE / "stage1_log.md", "w") as f:
+    # the MPI check alone keeps the main log intact
+    log = ("stage1_log_mpi.md" if args.tests == ["1d-mpi"]
+           else "stage1_log.md")
+    with open(HERE / log, "w") as f:
         f.write("# Stage 1 results\n\n| check | result | detail |\n|---|---|---|\n")
         for name, ok, detail in RESULTS:
             f.write(f"| {name} | {'PASS' if ok else 'FAIL'} | {detail} |\n")
