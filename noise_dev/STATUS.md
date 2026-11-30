@@ -23,7 +23,9 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 ## Next
 
 - All design stages are now passed. What remains is in the open items:
-  - the transposed-game gap's mechanism;
+  - the transposed-game gap's mechanism: J1 (eigenvalue population bias)
+    and J2 (prescribed-source reciprocity) are submitted to LS6, with the
+    plan and predictions in `stage9/stage9b_gate.md`;
   - MPI Stage 1d;
 
 ## Open items and known limitations

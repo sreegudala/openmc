@@ -275,14 +275,17 @@ def mg_model(library, particles, inactive, active, ww=(0.5, 2.0)):
     return model
 
 
-def kadj_tag(form, forward=False, seed=1):
-    """n5_kadj_{form}[_fwd][_s{seed}]: the N5 runs have no suffix."""
+def kadj_tag(form, forward=False, seed=1, particles=200000):
+    """n5_kadj_{form}[_fwd][_s{seed}][_p{particles}]: the N5 runs have no
+    suffix; _p marks a particle count other than 2e5 (population bias)."""
     return (f"{form}" + ("_fwd" if forward else "")
-            + ("" if seed == 1 else f"_s{seed}"))
+            + ("" if seed == 1 else f"_s{seed}")
+            + ("" if particles == 200000 else f"_p{particles:g}"))
 
 
 def run_kadj(args):
-    tag = kadj_tag(args.form, args.kadj_forward, args.base_seed)
+    tag = kadj_tag(args.form, args.kadj_forward, args.base_seed,
+                   args.particles)
     work = HERE / f"work_n5_kadj_{tag}"
     work.mkdir(exist_ok=True)
     # --kadj-forward: the forward library under the same settings (flat
@@ -334,18 +337,36 @@ def analyze(args):
         R = d["k"].size
         return d["k"].mean(), max(d["k"].std(ddof=1),
                                   d["k_std"].mean()) / np.sqrt(R), R
+    ref = {}
     for fp in sorted(HERE.glob("n5_kadj_*_fwd_s*.npz")):
-        form, seed = fp.stem.split("_")[2], fp.stem.split("_s")[-1]
-        ap = HERE / f"n5_kadj_{kadj_tag(form, False, int(seed))}.npz"
+        form, rest = fp.stem.split("_")[2], fp.stem.split("_fwd")[1]
+        kf, sf, Rf = stat(np.load(fp))
+        ref.setdefault(form, (kf, sf, fp.name))
+        ap = HERE / f"n5_kadj_{form}{rest}.npz"
         if not ap.exists():
-            log(f"  {form} seed {seed}: no {ap.name}")
+            log(f"  {form}{rest}: no {ap.name}")
             continue
-        (ka, sa, Ra), (kf, sf, Rf) = stat(np.load(ap)), stat(np.load(fp))
+        ka, sa, Ra = stat(np.load(ap))
         diff, sd = (ka - kf) * 1e5, np.hypot(sa, sf) * 1e5
-        log(f"  {form}, seed {seed}, same settings: transposed {ka:.5f} +- "
+        log(f"  {form}{rest}, same settings: transposed {ka:.5f} +- "
             f"{sa:.5f} ({Ra}), forward {kf:.5f} +- {sf:.5f} ({Rf}): "
-            f"transposed - forward {diff:+.0f} +- {sd:.0f} pcm "
+            f"transposed - forward {diff:+.1f} +- {sd:.1f} pcm "
             f"({diff / sd:+.1f} sigma)")
+    # population-bias scan: transposed runs without a forward partner,
+    # against the first like-for-like forward of their form
+    for ap in sorted(HERE.glob("n5_kadj_*_s*_p*.npz")):
+        if "_fwd" in ap.stem:
+            continue
+        form = ap.stem.split("_")[2]
+        if (HERE / ap.name.replace(f"_{form}_", f"_{form}_fwd_")).exists():
+            continue
+        if form not in ref:
+            continue
+        kf, sf, name = ref[form]
+        ka, sa, Ra = stat(np.load(ap))
+        diff, sd = (ka - kf) * 1e5, np.hypot(sa, sf) * 1e5
+        log(f"  {ap.stem}: transposed {ka:.5f} +- {sa:.5f} ({Ra}) against "
+            f"{name} {kf:.5f}: {diff:+.1f} +- {sd:.1f} pcm")
     (HERE / "n5_log_kadj.md").write_text(
         "# N5 transposed k\n\n```\n" + "\n".join(LOG) + "\n```\n")
 

@@ -28,6 +28,15 @@ Modes:
              G(omega) (adjoint flux on the window mesh, mean and sigma)
              --radial N adds the central cell on N equal-area rings (ptr;
              the check of the cell-average product); --tag suffixes outputs
+  prescribed forward replicas with a prescribed source in the central cell
+             shaped as 9b's noise source, s = -EPS Sigma_a F0 (F0: the
+             replica-mean static flux of stage9b_fwd_A_{f}Hz.npz per axial
+             voxel and group; uniform in r, isotropic) and no static phase
+             -> stage9b_presc_{f}Hz.npz. Its exact reciprocity partner is
+             <s, phi+> from the adjoint runs, which isolates the adjoint
+             game; against the forward A run it tests the static phase and
+             the sampled source (`gap` in analyze-gap)
+  analyze-gap  the prescribed-source comparisons -> stage9b_log_gap.md
   linearity  one replica at EPS 0.01, 0.1 and 1 with one seed (local check)
   analyze    the gates and logged checks -> stage9b_log.md
 
@@ -512,6 +521,143 @@ def run_adjoint(args):
     log(f"adjoint {tag}: T {out['times'].sum():.0f}s -> {path.name}")
 
 
+def prescribed_source(f):
+    """160 sources, one per axial voxel of the central cell: strength
+    sum_g EPS Sigma_a,g F0_zg, groups by EPS Sigma_a,g F0_zg, phase pi (the
+    minus sign of -dSigma phi0). Returns (sources, s[z, g] library order)."""
+    edges, _, sa, _ = library_data()
+    fa = np.load(HERE / f"stage9b_fwd_A_{f:g}Hz.npz")
+    F0 = fa["pt"][..., 0].mean(0)[:, ::-1]         # (NZ, G) library order
+    s = EPS * sa[None, :] * F0
+    mid = np.sqrt(np.maximum(edges[:-1], 1e-5) * edges[1:])[::-1]
+    z = np.linspace(*CENTRAL_Z, NZ + 1)
+    out = []
+    for iz in range(NZ):
+        w = np.clip(s[iz], 0, None)
+        if w.sum() <= 0:
+            continue
+        src = openmc.IndependentSource(
+            space=openmc.stats.CylindricalIndependent(
+                r=openmc.stats.PowerLaw(0.0, CENTRAL_R, 1),
+                phi=openmc.stats.Uniform(0.0, 2 * np.pi),
+                z=openmc.stats.Uniform(z[iz], z[iz + 1])),
+            energy=openmc.stats.Discrete(mid, w / w.sum()),
+            angle=openmc.stats.Isotropic(), strength=float(w.sum()))
+        src.phase = np.pi
+        out.append(src)
+    return out, s
+
+
+def prescribed_model(f, particles, batches):
+    model = base_model(vector_library(), particles, batches)
+    s = model.settings
+    s.noise = {"frequency": f, "eta": eta(f), "keff": KEFF,
+               "cancellation_mesh": cancellation_mesh("A")}
+    s.source = prescribed_source(f)[0]
+    edges = library_data()[0]
+    cells = model.geometry.get_all_cells()
+    t_det = openmc.Tally(name="det")
+    t_det.filters = [openmc.CellFilter([cells[d["cell_id"]]
+                                        for d in detectors()]),
+                     openmc.EnergyFilter(edges), openmc.ComplexPartFilter()]
+    t_det.scores = ["flux"]
+    t_fis = openmc.Tally(name="fission")
+    t_fis.filters = [openmc.ComplexPartFilter()]
+    t_fis.scores = ["fission"]
+    model.tallies = openmc.Tallies([t_det, t_fis])
+    return model
+
+
+def run_prescribed(args):
+    f = args.freq
+    work = HERE / f"work_stage9b_presc_{f:g}Hz"
+    work.mkdir(exist_ok=True)
+    out = run_replicas(
+        lambda: prescribed_model(f, args.particles, args.batches),
+        work / "reps", n_rep=args.reps, tally_names=("det", "fission"),
+        base_seed=args.base_seed + 200000, extra=read_noise)
+    R = args.reps
+    G = library_data()[0].size - 1
+    ex = out["extras"]
+    S_tot = prescribed_source(f)[1].clip(0, None).sum()
+    path = HERE / f"stage9b_presc_{f:g}Hz.npz"
+    np.savez(path, det=out["values"]["det"].reshape(R, len(detectors()), G),
+             fission=out["values"]["fission"].reshape(R), S_tot=S_tot,
+             times=out["times"], frequency=f,
+             gen_sum_abs_wgt=pad_stack([e["gen_sum_abs_wgt"] for e in ex]),
+             gen_n_batches=pad_stack([e["gen_n_batches"] for e in ex]),
+             gens_per_batch=pad_stack([e["generations_per_batch"]
+                                       for e in ex]))
+    log(f"prescribed {f:g} Hz: S_tot {S_tot:.4e}, T "
+        f"{out['times'].sum():.0f}s -> {path.name}")
+
+
+def analyze_gap(args):
+    """Prescribed-source forward (P) against 9b's sampled forward (A) and
+    against <s, phi+> from every arc0/arc3/arc5 adjoint run at f (C)."""
+    edges, invv, sa, _ = library_data()
+    dets = detectors()
+    names = [d["name"] for d in dets]
+    Rg = np.array([response(d, invv) for d in dets])[:, ::-1]
+    dSt = EPS * sa
+    log("# Stage 9b gap diagnosis: prescribed-source forward")
+    pts = []
+    for f in F7:
+        pp = HERE / f"stage9b_presc_{f:g}Hz.npz"
+        if not pp.exists():
+            continue
+        P = np.load(pp)
+        fa = np.load(HERE / f"stage9b_fwd_A_{f:g}Hz.npz")
+        # OpenMC scales tallies by the total source strength, so the
+        # prescribed run is already per static particle (S_tot is logged)
+        dP = (P["det"] * Rg).sum(-1)                         # (R, nd)
+        dA = (fa["det"][..., 1] * Rg).sum(-1)
+        G0 = ref_g0.g0(2 * np.pi * f, n5.BETA_EFF_K, n5.LAMBDA_K,
+                       n5.LAMBDA_EFF)
+        F0 = np.broadcast_to(fa["pt"].mean(0)[None, :, ::-1, :],
+                             fa["pt"].shape)
+        log(f"\n## {f:g} Hz: S_tot {float(P['S_tot']):.4e} source neutrons "
+            f"per static particle; T {P['times'].sum():.0f}s; generations/"
+            f"batch {P['gens_per_batch'][P['gens_per_batch'] > 0].mean():.0f}")
+        for i, name in enumerate(names):
+            mp, ma = dP[:, i].mean(), dA[:, i].mean()
+            sp, sa_ = rel_sigma(dP[:, i]), rel_sigma(dA[:, i])
+            log(f"  {name}: prescribed {mp:.4e} ({sp:.3f}), sampled "
+                f"{ma:.4e} ({sa_:.3f}); |presc/sampled| - 1 "
+                f"{abs(mp / ma) - 1:+.4f} (sigma {np.hypot(sp, sa_):.4f}), "
+                f"phase {np.degrees(np.angle(mp / ma)):+.2f} deg")
+            if name not in GATE_DETS:
+                continue
+            det = dets[i]
+            S = det["volume"] * response(det, invv).sum()
+            for pj in sorted(HERE.glob(f"stage9b_adj_{name}_cadis*_{f:g}Hz"
+                                       ".npz")):
+                if "ringlocal" in pj.name:
+                    continue
+                A = np.load(pj)["pt"][:, :, ::-1, :]
+                # P0 only, F0 = the mean static flux: the exact partner of
+                # the isotropic, radially uniform prescribed source
+                c = contraction(F0[:A.shape[0]], A, S, dSt)[:, 0]
+                mc, sc = c.mean(), rel_sigma(c)
+                q = mp / mc
+                sq = np.hypot(sp, sc) * abs(q)
+                est = ((1 - q) / G0).real
+                pts.append((f, name, pj.name, est, sq / abs(G0)))
+                log(f"    {pj.name}: <s, phi+> {mc:.4e} ({sc:.3f}); "
+                    f"|presc/adjoint| - 1 {abs(q) - 1:+.4f} (sigma "
+                    f"{sq:.4f}), phase {np.degrees(np.angle(q)):+.2f} deg; "
+                    f"drho {est * 1e5:+.1f} +- {sq / abs(G0) * 1e5:.1f} pcm")
+        sumw_check(P, "prescribed")
+    if pts:
+        e = np.array([x[3] for x in pts])
+        w = 1 / np.array([x[4] for x in pts]) ** 2
+        m, sm = (w * e).sum() / w.sum(), w.sum() ** -0.5
+        log(f"\nprescribed against adjoint, all points: drho "
+            f"{m * 1e5:+.1f} +- {sm * 1e5:.1f} pcm, chi2 "
+            f"{(w * (e - m) ** 2).sum():.1f} / {len(e) - 1}")
+    (HERE / "stage9b_log_gap.md").write_text("\n".join(LOG) + "\n")
+
+
 def run_linearity(args):
     """The first-order game is linear in the perturbation: the same seed at
     three strengths must give responses in the ratio of the strengths."""
@@ -745,7 +891,8 @@ def analyze(args):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("mode", choices=["forward", "windows", "adjoint",
-                                    "linearity", "analyze"])
+                                    "prescribed", "linearity", "analyze",
+                                    "analyze-gap"])
     p.add_argument("--freq", type=float, default=1.0)
     p.add_argument("--mesh", choices=["A", "B"], default="A")
     p.add_argument("--wwmap", action="store_true")
@@ -773,7 +920,8 @@ def main():
                    help="analyze: adjoint file suffix, e.g. _s5001")
     args = p.parse_args()
     {"forward": run_forward, "windows": run_windows, "adjoint": run_adjoint,
-     "linearity": run_linearity, "analyze": analyze}[args.mode](args)
+     "prescribed": run_prescribed, "linearity": run_linearity,
+     "analyze": analyze, "analyze-gap": analyze_gap}[args.mode](args)
 
 
 if __name__ == "__main__":

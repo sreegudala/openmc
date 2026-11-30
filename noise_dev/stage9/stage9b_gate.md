@@ -150,3 +150,50 @@ The contraction's σ is 0.8–1.1 % at arc0, 2.7–4.8 % at arc3 and
     independent eigenvalue comparison both measure it.
   - Adjoint noise results on the TRIGA core carry this offset until its
     mechanism is found (STATUS open items).
+
+## Follow-up: diagnosing the adjoint gap (planned 2026-11-29)
+
+These checks are not part of the gate. The predictions are written down
+before the runs.
+
+**Already excluded, locally.** OpenMC is given an exactly transposed
+operator.
+- Transposed against the transpose of the forward, as OpenMC samples them
+  (`effective_operator`, all 185 materials):
+  - Scattering agrees to ≤ 1e-6. The 13 fuels with the histogram balance
+    gap (up to 5e-4) are absorbed by N1's absorption′; water and graphite
+    agree to 1e-13.
+  - Prompt and delayed fission matrices, Σt, 1/v and λ_k agree exactly in
+    all 114 fissile materials.
+- Angular data: each (g, g′) μ histogram moves with its transfer
+  (`transpose_library`), which is the correct adjoint kernel.
+
+**J1: population-control bias of the eigenvalue comparison.**
+- **Runs:** transposed vector k at 5·10⁴ particles per generation (1600
+  active, seed 1002) and at 8·10⁵ (400 active, seed 1003); the forward at
+  5·10⁴ (seed 1002).
+- **Why:** eigenvalue mode resamples the bank to N sites per generation.
+  The transposed game's per-generation variance is 50× the forward's, so
+  its population bias is larger.
+- **Prediction:** if the −16 ± 8 pcm at 2·10⁵ is population bias, it
+  scales as 1/N, to about −64 pcm at 5·10⁴ and −4 pcm at 8·10⁵. A bias of
+  the game itself stays at about −16 pcm at both.
+
+**J2: reciprocity without the static phase or the contraction.**
+- **Runs:** at every F7 frequency, a forward run (20 × 150 × 10⁴) with a
+  prescribed source in the central cell, s = −EPS·Σa·F̄₀. F̄₀ is the mean
+  static flux of forward A per 1 cm voxel and group; the source is uniform
+  in r and isotropic.
+- **Exact partner:** ⟨s, φ†⟩ from the existing adjoint runs (P0, voxel
+  averages).
+- **What each comparison tests:**
+  - **Prescribed against ⟨s, φ†⟩:** the adjoint game alone. A gap in the
+    game predicts the same 1–2 % on the plateau and about 0 at 100 Hz, so
+    the fitted Δρ ≈ −12 pcm.
+  - **Prescribed against forward A (sampled):** the static phase, sampled
+    source and normalisation alone. They should agree within the known
+    0.2 % (radial shape and P1). If the gap sits there instead, this
+    comparison shows the 1–2 % and the first one shows none.
+- **Expected σ:** about 1.1 % per frequency for the first comparison
+  (σ(Δρ) about 4 pcm over F7), and about 1 % for the second (0.4 % over
+  F7).
