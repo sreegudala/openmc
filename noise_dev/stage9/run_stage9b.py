@@ -142,7 +142,8 @@ def cancellation_mesh(kind):
     """A: x edges between the hexagonal lattice's element columns, y edges
     at the element centres (each cell holds one half element), z edges at
     the fuel-segment boundaries of both element types (zones.json). B: A
-    with every interval halved."""
+    with every interval halved. C: A with every second edge dropped (the
+    adjoint-gap diagnosis: a smoothing bias grows with the bin size)."""
     segs = zones()["fuel_segments"]
     xy = np.array([s["xy_cm"] for s in segs])
     ux = np.unique(xy[:, 0].round(3))
@@ -162,6 +163,10 @@ def cancellation_mesh(kind):
     if kind == "B":
         half = lambda e: np.sort(np.concatenate([e, (e[1:] + e[:-1]) / 2]))
         x, y, z = half(x), half(y), half(z)
+    elif kind == "C":
+        dbl = lambda e: (e[::2] if len(e) % 2 else
+                         np.concatenate([e[::2], [e[-1]]]))
+        x, y, z = dbl(x), dbl(y), dbl(z)
     m = openmc.RectilinearMesh()
     m.x_grid, m.y_grid, m.z_grid = x, y, z
     return m
@@ -642,19 +647,25 @@ def analyze_gap(args):
                 q = mp / mc
                 sq = np.hypot(sp, sc) * abs(q)
                 est = ((1 - q) / G0).real
-                pts.append((f, name, pj.name, est, sq / abs(G0)))
+                var = next((v for v in ("cB", "cC", "cnone")
+                            if f"_{v}_" in pj.name), "cA")
+                pts.append((f, name, var, est, sq / abs(G0)))
                 log(f"    {pj.name}: <s, phi+> {mc:.4e} ({sc:.3f}); "
                     f"|presc/adjoint| - 1 {abs(q) - 1:+.4f} (sigma "
                     f"{sq:.4f}), phase {np.degrees(np.angle(q)):+.2f} deg; "
                     f"drho {est * 1e5:+.1f} +- {sq / abs(G0) * 1e5:.1f} pcm")
         sumw_check(P, "prescribed")
-    if pts:
-        e = np.array([x[3] for x in pts])
-        w = 1 / np.array([x[4] for x in pts]) ** 2
+    # per adjoint cancellation mesh: a smoothing bias grows with bin size
+    for var in ("cA", "cB", "cC", "cnone"):
+        sel = [x for x in pts if x[2] == var]
+        if not sel:
+            continue
+        e = np.array([x[3] for x in sel])
+        w = 1 / np.array([x[4] for x in sel]) ** 2
         m, sm = (w * e).sum() / w.sum(), w.sum() ** -0.5
-        log(f"\nprescribed against adjoint, all points: drho "
-            f"{m * 1e5:+.1f} +- {sm * 1e5:.1f} pcm, chi2 "
-            f"{(w * (e - m) ** 2).sum():.1f} / {len(e) - 1}")
+        log(f"\nprescribed against adjoint, cancellation {var[1:]}, "
+            f"{len(e)} points: drho {m * 1e5:+.1f} +- {sm * 1e5:.1f} pcm, "
+            f"chi2 {(w * (e - m) ** 2).sum():.1f} / {len(e) - 1}")
     (HERE / "stage9b_log_gap.md").write_text("\n".join(LOG) + "\n")
 
 
@@ -899,7 +910,8 @@ def main():
     p.add_argument("--wwmap-from", default="stage9b_fwd_A_1Hz.npz")
     p.add_argument("--detectors", default=",".join(GATE_DETS))
     p.add_argument("--importance", choices=["rr", "forward"], default="rr")
-    p.add_argument("--adj-cancel", choices=["A", "B", "none"], default="A")
+    p.add_argument("--adj-cancel", choices=["A", "B", "C", "none"],
+                   default="A")
     p.add_argument("--growth-limit", type=float, default=1.0e6)
     p.add_argument("--detector", default="arc0")
     p.add_argument("--ww", choices=["cadis", "flat", "none"],

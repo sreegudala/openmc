@@ -8,7 +8,7 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 | Stage | What it adds | Status | Record |
 |---|---|---|---|
 | 0 | Preflight: reference scripts, Abeille build, library check | **Passed** (with notes below) | `stage0/stage0_log.md` |
-| 1 | Complex weights, complex tallies, Re–Im covariance | **Passed** (35/35, exact) | `stage1/stage1_log.md` |
+| 1 | Complex weights, complex tallies, Re–Im covariance | **Passed** (35/35, exact; 1d MPI 1 vs 4 ranks 6/6, ≤ 9e-13, 2026-11-30) | `stage1/stage1_log.md`, `stage1/stage1_log_mpi.md` |
 | 2 | $i\omega/v$ copy reaction, no fission | **Passed** (43/43) | `stage2/stage2_log_2a_2b_f7.md` |
 | 3 | Fission with $1/k$, delayed neutrons, generation loop, growth guard | **Passed** | `stage3/stage3_gate.md` |
 | 4 | Space dependence (slabs vs $S_N$) | **Passed** (9/9); STD-C criterion introduced | `stage4/stage4_gate.md` |
@@ -23,10 +23,10 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 ## Next
 
 - All design stages are now passed. What remains is in the open items:
-  - the transposed-game gap's mechanism: J1 (eigenvalue population bias)
-    and J2 (prescribed-source reciprocity) are submitted to LS6, with the
-    plan and predictions in `stage9/stage9b_gate.md`;
-  - MPI Stage 1d;
+  - the adjoint gap's mechanism. J2 places it in the adjoint noise game
+    (Δρ = −9.9 ± 2.4 pcm); the forward and static phase are clean. Round 3
+    (adjoint cancellation meshes C, B and none) tests cancellation
+    smoothing; plan and predictions are in `stage9/stage9b_gate.md`;
 
 ## Open items and known limitations
 
@@ -67,8 +67,10 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   Reciprocity is unaffected, because both games use the same value.
 
 - **MPI.** The local build has no MPI.
-  - Stage 1d's 1-vs-4-rank check is `run_stage1.py 1d-mpi` (added
-    2026-11-29). It is to run on LS6 and writes `stage1/stage1_log_mpi.md`.
+  - Stage 1d's 1-vs-4-rank check passed 6/6 on LS6 (job 3624510,
+    `stage1/stage1_log_mpi.md`). Everything agrees to ≤ 9e-13: tallies and
+    per-generation Σ|w| through cancellation, bank roulette and weight
+    windows. The sampled source refuses 4 ranks as documented.
   - The sampled noise source refuses more than one MPI process (fatal
     error).
   - Runs use threads plus concurrent replicas instead.
@@ -119,6 +121,14 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 
 ## Log
 
+- 2026-11-30: Stage 1d MPI check, 6/6 (1 vs 4 ranks, ≤ 9e-13).
+- 2026-11-30: adjoint-gap diagnosis, J1 and J2 (`stage9/stage9b_gate.md`).
+  - Population bias in the eigenvalue comparison is inconclusive. The
+    pre-stated −64 pcm at 5·10⁴ is rejected; 8·10⁵ gives −1 ± 8 pcm.
+  - The prescribed-source forward agrees with 9b's sampled forward
+    (−0.26 ± 0.36 %). Against the adjoint it gives Δρ = −9.9 ± 2.4 pcm, so
+    the gap is in the adjoint noise game.
+  - Round 3 tests adjoint cancellation smoothing (meshes C, B, none).
 - 2026-11-29: Stage 9b cost and memory recorded in `stage9/stage9b_gate.md`.
   The gate took 184 node-hours, 14 forward and 170 adjoint. MaxRSS was
   13.5–14.0 GB per node, about 0.7 GB per replica.

@@ -197,3 +197,63 @@ operator.
 - **Expected σ:** about 1.1 % per frequency for the first comparison
   (σ(Δρ) about 4 pcm over F7), and about 1 % for the second (0.4 % over
   F7).
+
+### Results (2026-11-30)
+
+**J1: inconclusive, and the eigenvalue gap does not settle the question.**
+
+| particles per generation | active | transposed − forward |
+|---|---|---|
+| 5·10⁴ (seed 1002, own forward) | 1600 | −19.6 ± 15.3 pcm |
+| 2·10⁵ (seed 1001, own forward) | 1600 | −16.1 ± 8.3 pcm |
+| 8·10⁵ (seed 1003, against the 2·10⁵ forward) | 400 | −1.3 ± 7.5 pcm |
+
+- The prediction above, that a population bias of −16 pcm at 2·10⁵ would
+  be −64 pcm at 5·10⁴, is rejected at 2.9σ.
+- A weaker 1/N bias still fits: −6.8 pcm at 2·10⁵, χ² 1.5 / 2. So does a
+  constant gap: −9.3 ± 5.2 pcm, χ² 2.3 / 2.
+- The eigenvalue comparison cannot separate the two, and its
+  least-population-biased point is consistent with zero.
+
+**J2: the gap is in the adjoint game, not in the static phase.**
+(`stage9b_log_gap.md`; prescribed forward 20 × 150 × 10⁴, σ 0.2–0.5 % at
+arc0.)
+- **Prescribed against sampled forward** (arc0, all F7): −0.26 ± 0.36 %,
+  χ² 0.4 / 6. The static phase, the sampled noise source, the static flux
+  F and the normalisation are consistent.
+- **Prescribed against ⟨s, φ†⟩:** Δρ = −9.9 ± 2.4 pcm over 27
+  frequency–detector–run points, χ² 26.1 / 26.
+  - arc0: −11.4, −5.7, −7.0 (s5001) and −15.9 (s3001), −7.5, −4.0, −21.0
+    and +29.1 pcm at 0.1–100 Hz.
+  - That is 1–2 % on the plateau and 0.0 % at 100 Hz. The adjoint result is
+    low and the forward is right.
+- **Excluded locally:** an infinite-medium eigenvalue test of the
+  transposed fuel with group-importance windows is no more precise than
+  with the flat window (σ about 500 pcm per 100 active generations).
+
+### Round 3: adjoint cancellation smoothing (planned 2026-11-30)
+
+- **Hypothesis.** Mesh-averaged cancellation gives every site in a bin the
+  bin's mean weight, which is unbiased only where the game's importance is
+  flat within the bin.
+  - The forward game's importance, the response at a far pool detector, is
+    smooth over a half element, and forward A against B agrees.
+  - The adjoint game's importance, the response in the central thimble, is
+    steep in the bins next to it.
+  - A per-generation weight shift acts as a reactivity deficit, so the
+    offset scales with G₀, as measured. The eigenvalue game has no
+    cancellation.
+  - The second-round pilot hinted at it: the arc0 adjoint with mesh B gave
+    +0.4 % (σ 3.4 %), against +6.6 % with mesh A.
+- **Runs:** arc0 adjoint, 20 × 400 × 10⁴, seed 5001.
+  - Cancellation mesh C, which is A with every second edge dropped (7 × 12
+    × 6 cells), at 1 and 3 Hz.
+  - Mesh B at 1 and 3 Hz.
+  - No cancellation (CADIS windows only) at 1 Hz.
+  - Each is compared with the prescribed forward (`analyze-gap`, which fits
+    Δρ per mesh).
+- **Prediction if smoothing causes the gap:**
+  - mesh C: Δρ 2–4× mesh A's, about −20 to −40 pcm (3–6 % at 1 Hz);
+  - mesh B: ½–¼ of A's;
+  - no cancellation: 0, if that game stays bounded.
+- **Prediction otherwise:** about −10 pcm for every mesh.
