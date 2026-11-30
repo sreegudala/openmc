@@ -18,18 +18,24 @@ Gate (design doc Stage 9; amendments 2026-11-26c, 2026-11-27, 2026-11-28):
 
 ## Runs
 
-All on LS6, commit 518841cc7, 20 replicas each, one node per run, wall
-time per replica.
+All on LS6, commit 518841cc7. Each run is one job on one node, with 20
+replicas running at once. The 1 Hz forwards are the pilot's jobs 3617424
+(A, commit 6a358d348) and 3618274 (B, commit 2be697f7b).
 
-| Run | Size | Wall time per replica |
-|---|---|---|
-| Forward A, B (1 Hz from the pilot, commit 6a358d348 and 2be697f7b) | 25 batches × 10⁴ | 39 min (100 Hz) to 62 min (0.1 Hz) |
-| Adjoint arc0, seed 5001 | 400 batches × 10⁴ | 8.8–11.7 h |
-| Adjoint arc3, seed 5001 | 400 batches × 10⁴ | 3.4–6.2 h |
-| Adjoint arc5, seed 5001 | 400 batches × 10⁴ | 3.7–6.2 h |
+| Run | Jobs | Size | Mean replica time | Job wall time | MaxRSS (node) |
+|---|---|---|---|---|---|
+| Forward A | 3620328, -30, -32, -34, -36, -38; 3617424 | 25 batches × 10⁴ | 39–62 min | 0.77–1.20 h | 13.59–13.68 GB |
+| Forward B | 3620329, -31, -33, -35, -37, -39; 3618274 | 25 batches × 10⁴ | 47–65 min | 0.90–1.23 h | 13.83–13.99 GB |
+| Adjoint arc0, seed 5001 | 3620340, -43, -47, -50, -53, -56, -59 | 400 batches × 10⁴ | 8.8–11.7 h | 9.5–12.5 h | 13.77–13.92 GB |
+| Adjoint arc3, seed 5001 | 3620341, -44, -48, -51, -54, -57, -60 | 400 batches × 10⁴ | 3.4–6.2 h | 4.1–8.0 h | 13.54–13.68 GB |
+| Adjoint arc5, seed 5001 | 3620342, -46, -49, -52, -55, -58, -61 | 400 batches × 10⁴ | 3.7–6.2 h | 5.5–10.2 h | 13.54–13.67 GB |
 
-The total is about 140 node-hours. Analysis: `run_stage9b.py analyze
---adj-suffix _s5001` → `stage9b_log.md`.
+- **Total: 184 node-hours.** That is 14 for the forwards and 170 for the
+  adjoints, against the 140 estimated in amendment 2026-11-28.
+- **The job time is set by the slowest replica.** For the far adjoints it
+  runs up to 1.6× the mean, because a few replicas carry long chains.
+- **Analysis:** `run_stage9b.py analyze --adj-suffix _s5001` →
+  `stage9b_log.md`.
 
 ## Result: 46/49
 
@@ -123,8 +129,13 @@ The contraction's σ is 0.8–1.1 % at arc0, 2.7–4.8 % at arc3 and
   change the result by 7e-4 and 4e-3 at every frequency.
 - **FOM adjoint/forward:** 0.06–0.10 at arc0, 0.02–0.09 at arc3, 0.01–0.07
   at arc5.
-- **Memory high-water mark:** not collected (`sacct` MaxRSS for the gate
-  jobs is still to be read).
+- **Memory high-water mark** (`sacct` MaxRSS of the batch step, which
+  covers all 20 replica processes): 13.5–14.0 GB per node in every gate
+  job, about 0.7 GB per replica.
+  - Forward B runs 0.2–0.4 GB above A at each frequency, from the halved
+    cancellation mesh.
+  - The adjoint arc0 runs are about 0.2 GB above arc3 and arc5.
+  - Memory is not a constraint; it does not vary with frequency.
 
 ## Disposition (2026-11-29)
 

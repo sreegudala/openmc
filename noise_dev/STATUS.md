@@ -25,7 +25,6 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 - All design stages are now passed. What remains is in the open items:
   - the transposed-game gap's mechanism;
   - MPI Stage 1d;
-- Read `sacct` MaxRSS for the 9b gate jobs (memory high-water mark).
 
 ## Open items and known limitations
 
@@ -117,6 +116,9 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 
 ## Log
 
+- 2026-11-29: Stage 9b cost and memory recorded in `stage9/stage9b_gate.md`.
+  The gate took 184 node-hours, 14 forward and 170 adjoint. MaxRSS was
+  13.5–14.0 GB per node, about 0.7 GB per replica.
 - 2026-11-29: Stage 8c, Abeille n = 1 without cancellation (job 3612742),
   appended to `stage8/stage8_gate.md`. It is inconclusive: 144–150 of 600
   batches within the time limit and about 6× noisier per detector. Its
