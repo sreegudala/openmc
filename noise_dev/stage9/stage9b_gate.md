@@ -125,3 +125,17 @@ The contraction's σ is 0.8–1.1 % at arc0, 2.7–4.8 % at arc3 and
   at arc5.
 - **Memory high-water mark:** not collected (`sacct` MaxRSS for the gate
   jobs is still to be read).
+
+## Disposition (2026-11-29)
+
+**Stage 9b passes, 46/49 with disposition**, as decided on 2026-11-29.
+- **Meshes, 0.3 Hz: statistical.** It is a single far-detector bin, the
+  integral and Hotelling tests are clean, and the look-elsewhere chance is
+  about 11 %.
+- **Reciprocity, 3 Hz and 30 Hz: a known limitation, not a solver defect.**
+  - The forward solver passes every check, and its δF/F₀ follows G₀.
+  - The failures are the adjoint's 1–2 % offset on the plateau, a
+    transposed-game gap of about −12 pcm. The pre-registered fit and an
+    independent eigenvalue comparison both measure it.
+  - Adjoint noise results on the TRIGA core carry this offset until its
+    mechanism is found (STATUS open items).

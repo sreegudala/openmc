@@ -18,15 +18,16 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 | 7 | Adjoint noise and reciprocity (amended 2026-11-20, 2026-11-20b) | **Passed** (30/30 after the 1 Hz rerun; 7c scattering checked against S_N, see gate) | `stage7/stage7_gate.md` |
 | 9b prep | N3c: weight windows with complex weights; N5: shared TRIGA library (amendment 2026-11-22, runs before Stage 8) | **N3c passed** (unit tests; deep penetration 6/6, FOM ×240 and ×8600; infinite-medium adjoint 6/6, unbiased, no gain). **N5 done**: library audited and transposed (k∞ forward = transposed to 2.3e-5, vector = matrix per material); full-core transposed k = forward (vector −33 ± 17 pcm, matrix 0 ± 19 pcm, flat weight window); low-ω response follows G₀ with the IFP β_eff to within 2 % and 0.8° over 0.1–100 Hz and rejects the physical β (6 %, 2°) | `prep9b/n3c_gate.md`, `prep9b/n5_log.md` |
 | 8 | Vibrating component (amendments 2026-11-22b, 2026-11-23) | **Passed**: 8a 6/6, 8b 4/4, 8c 16/18 (the two n = 1 thermal misses against Abeille dispositioned as an error in the reference: the adjoint contraction agrees with OpenMC and is 7.6σ and 5.5σ from Abeille) | `stage8/stage8_gate.md` |
-| 9 | Many-group benchmark (C5G7) and TRIGA dry run | **9a passed** (12/15 with disposition: 3 single reflector cells at 3.6–3.8σ; relative noise within about 1 % and 0.1° of FEMFFUSION SP3, whose default noise operator had to be replaced by its full one). **9b gate: 46/49.** One mesh failure is statistical (a single far-detector bin, t 3.23). Two reciprocity failures (3 Hz, 30 Hz) come from a 1–2 % adjoint offset that fits a transposed-game gap of Δρ = −11.5 ± 3.7 pcm (pre-registered; eigenvalue gap −16 ± 8 pcm). δF/F₀ follows G₀ within 1.7 % and 1.25°. Disposition pending | `stage9/stage9a_gate.md`, `stage9/stage9b_gate.md` |
+| 9 | Many-group benchmark (C5G7) and TRIGA dry run | **9a passed** (12/15 with disposition: 3 single reflector cells at 3.6–3.8σ; relative noise within about 1 % and 0.1° of FEMFFUSION SP3, whose default noise operator had to be replaced by its full one). **9b passed** (46/49 with disposition, 2026-11-29). One mesh failure is statistical (a single far-detector bin, t 3.23). Two reciprocity failures (3 Hz, 30 Hz) come from a 1–2 % adjoint offset that fits a transposed-game gap of Δρ = −11.5 ± 3.7 pcm (pre-registered; eigenvalue gap −16 ± 8 pcm). δF/F₀ follows G₀ within 1.7 % and 1.25°. The adjoint gap is accepted as a known limitation | `stage9/stage9a_gate.md`, `stage9/stage9b_gate.md` |
 
 ## Next
 
 - Abeille n = 1 without cancellation (job 3612742, running): append its
   result to `stage8/stage8_gate.md`.
-- Stage 9b disposition (`stage9/stage9b_gate.md`). Either accept 46/49,
-  with the adjoint gap as a known limitation, or find the gap's mechanism
-  first.
+- All design stages are now passed. What remains is in the open items:
+  - the transposed-game gap's mechanism;
+  - MPI Stage 1d;
+  - the Abeille no-cancellation append below.
 - Read `sacct` MaxRSS for the 9b gate jobs (memory high-water mark).
 
 ## Open items and known limitations
@@ -119,6 +120,9 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 
 ## Log
 
+- 2026-11-29: Stage 9b closed: passed 46/49 with disposition. The mesh
+  failure is statistical, and the reciprocity failures are the adjoint gap,
+  a known limitation (`stage9/stage9b_gate.md`).
 - 2026-11-29: Stage 9b gate runs, 46/49 (`stage9/stage9b_gate.md`).
   - Meshes A/B pass at 6 of 7 frequencies. At 0.3 Hz a single det5 bin
     reaches t 3.23, with p 0.83 overall.
