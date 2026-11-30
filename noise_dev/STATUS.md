@@ -22,12 +22,9 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 
 ## Next
 
-- Abeille n = 1 without cancellation (job 3612742, running): append its
-  result to `stage8/stage8_gate.md`.
 - All design stages are now passed. What remains is in the open items:
   - the transposed-game gap's mechanism;
   - MPI Stage 1d;
-  - the Abeille no-cancellation append below.
 - Read `sacct` MaxRSS for the 9b gate jobs (memory high-water mark).
 
 ## Open items and known limitations
@@ -120,6 +117,11 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 
 ## Log
 
+- 2026-11-29: Stage 8c, Abeille n = 1 without cancellation (job 3612742),
+  appended to `stage8/stage8_gate.md`. It is inconclusive: 144–150 of 600
+  batches within the time limit and about 6× noisier per detector. Its
+  dipole, 2.05j ± 0.90, matches Abeille's cancelled 2.03j and is 1.5σ above
+  the contraction's 0.69j. The 8c disposition stands.
 - 2026-11-29: Stage 9b closed: passed 46/49 with disposition. The mesh
   failure is statistical, and the reciprocity failures are the adjoint gap,
   a known limitation (`stage9/stage9b_gate.md`).

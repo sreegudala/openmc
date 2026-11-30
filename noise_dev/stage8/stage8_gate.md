@@ -27,7 +27,7 @@ Abeille's form). The runs were sized from a measured forward σ
 | Abeille n = 1, n = 2 | 3607704, 3607705 | b5c51037d | `noise_vibration.yaml` with approximate cancellation 170 × 170, 20 × 600 × 1e5 | n = 2: 19 replicas (one died on Abeille's lost-particle check, a corner reflection) |
 | 8c diagnostics | 3609594, 3611332–3611334 | 99ee1d592, 610a09410 | OpenMC 240 batches at cancellation 0/170/340; half-pin adjoints | `diag/README.md` |
 | 8c gate | 3612744 | b665bdfb9 | 20 × 960 × 20000, cancellation 170 and 340, n = 1 and 2 | **16/18**; the 2 misses are dispositioned below (`stage8c_log_analyze_gate.md`) |
-| Abeille n = 1, no cancellation | 3612742 | b665bdfb9 | the shipped setting | running (see the end) |
+| Abeille n = 1, no cancellation | 3612742 | b665bdfb9 | the shipped setting (`noise-cancellation: false`), 20 × 600 × 1e5 requested | 144–150 batches per replica within the 21 h limit; inconclusive (see the end; `stage8c_log_analyze_gate_nocanc.md`) |
 
 ## Results
 
@@ -87,8 +87,8 @@ assembly centre):
   - A likely mechanism is Abeille's approximate cancellation on a sparse
     170 × 170 mesh. The published runs used cancellation; the shipped
     input has it off.
-  - Abeille's run without cancellation (job 3612742) will show whether
-    that is the cause, and is recorded below when it finishes.
+  - Abeille's run without cancellation (job 3612742) was too noisy to
+    tell (see the end).
   - The disposition does not depend on it.
 
 **Seed-dependent bias of the first harmonic.** OpenMC's Re of the
@@ -121,4 +121,35 @@ reliable.
 
 ## Abeille without cancellation (job 3612742)
 
-Pending.
+**Result: inconclusive.** The disposition above stands.
+
+- **Run.** n = 1 with Abeille's shipped setting (`noise-cancellation:
+  false`), 20 replicas × 10⁵. The 1260-minute limit stopped each replica
+  after 144–150 of the 600 noise batches (the cancelled run completed
+  600). Analysis: `run_stage8c.py analyze --tag gate --harmonics 1
+  --abeille-tag nocanc --adjoint-tag probe` →
+  `stage8c_log_analyze_gate_nocanc.md`. The 8c gate keeps the cancelled
+  run as its reference; this run is supplementary.
+- **Detectors** (thermal, normalised):
+
+  | Detector | Abeille, no cancellation | Abeille, cancellation 170 | contraction | OpenMC forward 170 |
+  |---|---|---|---|---|
+  | upper half | 3.51j ± 1.27 | 2.288j ± 0.203 | 0.737j ± 0.003 | 0.585j ± 0.137 |
+  | lower half | −0.58j ± 1.28 | −1.780j ± 0.210 | −0.637j ± 0.002 | −0.793j ± 0.140 |
+  | dipole (upper − lower)/2 | 2.05j ± 0.90 | 2.03j ± 0.15 | 0.687j | 0.689j ± 0.098 |
+
+- **Without cancellation Abeille is about 6× noisier per detector,** and it
+  ran a quarter of the batches.
+  - Its dipole is 1.5σ above the contraction and 0.0σ from Abeille's own
+    cancelled value.
+  - The run cannot tell the two apart. Its central value does not support
+    Abeille's cancellation as the cause of the 3× excess.
+- **The field comparisons pass, 10/10, but only for lack of power.** On the
+  masked cells OpenMC's modulus is a median 90 % below Abeille's. Without
+  cancellation, Abeille's per-cell noise dominates the modulus of its mean,
+  so the 10 % mask selects noise.
+- **Separating the two hypotheses at 3σ.** The dipoles 2.03j and 0.69j
+  differ by 1.34, so this needs σ ≈ 0.45: about 4× this run's statistics,
+  the full 600 batches. That is about 3.5 days per replica, beyond the 24 h
+  job limit without restarts. It is not pursued: the disposition rests on
+  the independent contraction, not on Abeille's mechanism.
