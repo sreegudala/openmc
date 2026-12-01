@@ -18,15 +18,13 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 | 7 | Adjoint noise and reciprocity (amended 2026-11-20, 2026-11-20b) | **Passed** (30/30 after the 1 Hz rerun; 7c scattering checked against S_N, see gate) | `stage7/stage7_gate.md` |
 | 9b prep | N3c: weight windows with complex weights; N5: shared TRIGA library (amendment 2026-11-22, runs before Stage 8) | **N3c passed** (unit tests; deep penetration 6/6, FOM ×240 and ×8600; infinite-medium adjoint 6/6, unbiased, no gain). **N5 done**: library audited and transposed (k∞ forward = transposed to 2.3e-5, vector = matrix per material); full-core transposed k = forward (vector −33 ± 17 pcm, matrix 0 ± 19 pcm, flat weight window); low-ω response follows G₀ with the IFP β_eff to within 2 % and 0.8° over 0.1–100 Hz and rejects the physical β (6 %, 2°) | `prep9b/n3c_gate.md`, `prep9b/n5_log.md` |
 | 8 | Vibrating component (amendments 2026-11-22b, 2026-11-23) | **Passed**: 8a 6/6, 8b 4/4, 8c 16/18 (the two n = 1 thermal misses against Abeille dispositioned as an error in the reference: the adjoint contraction agrees with OpenMC and is 7.6σ and 5.5σ from Abeille) | `stage8/stage8_gate.md` |
-| 9 | Many-group benchmark (C5G7) and TRIGA dry run | **9a passed** (12/15 with disposition: 3 single reflector cells at 3.6–3.8σ; relative noise within about 1 % and 0.1° of FEMFFUSION SP3, whose default noise operator had to be replaced by its full one). **9b passed** (46/49 with disposition, 2026-11-29). One mesh failure is statistical (a single far-detector bin, t 3.23). Two reciprocity failures (3 Hz, 30 Hz) come from a 1–2 % adjoint offset that fits a transposed-game gap of Δρ = −11.5 ± 3.7 pcm (pre-registered; eigenvalue gap −16 ± 8 pcm). δF/F₀ follows G₀ within 1.7 % and 1.25°. The adjoint gap is accepted as a known limitation | `stage9/stage9a_gate.md`, `stage9/stage9b_gate.md` |
+| 9 | Many-group benchmark (C5G7) and TRIGA dry run | **9a passed** (12/15 with disposition: 3 single reflector cells at 3.6–3.8σ; relative noise within about 1 % and 0.1° of FEMFFUSION SP3, whose default noise operator had to be replaced by its full one). **9b passed** (46/49 with disposition, 2026-11-29). One mesh failure is statistical (a single far-detector bin, t 3.23). Two reciprocity failures (3 Hz, 30 Hz) come from a 1–2 % adjoint offset that fits a transposed-game gap of Δρ = −11.5 ± 3.7 pcm (pre-registered; eigenvalue gap −16 ± 8 pcm). δF/F₀ follows G₀ within 1.7 % and 1.25°. The adjoint gap is adjoint cancellation smoothing (mesh A), found 2026-12-01 | `stage9/stage9a_gate.md`, `stage9/stage9b_gate.md` |
 
 ## Next
 
 - All design stages are now passed. What remains is in the open items:
-  - the adjoint gap's mechanism. J2 places it in the adjoint noise game
-    (Δρ = −9.9 ± 2.4 pcm); the forward and static phase are clean. Round 3
-    (adjoint cancellation meshes C, B and none) tests cancellation
-    smoothing; plan and predictions are in `stage9/stage9b_gate.md`;
+  - optional: confirm uncancelled adjoints across F7 (boundedness at
+    30 and 100 Hz untested).
 
 ## Open items and known limitations
 
@@ -50,16 +48,21 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   `noise.keff` and the model's k (χ² 22 / 12), or less well by β_eff/Λ
   2.7 % lower in multigroup.
 
-- **Transposed-game gap (Stage 9b).** The adjoint Monte Carlo game on the
-  full TRIGA core behaves as if about 12 pcm less critical than the
-  forward. The reciprocity offset fit gives −11.5 ± 3.7 pcm, and the
-  like-for-like eigenvalue −16 ± 8 pcm; combined, −12.3 ± 3.4. The adjoint
-  results are therefore 1–2 % low on the plateau.
-  - The transposition is exact on the sampled operator
-    (`effective_operator`, 4e-15).
-  - Ruled out: cancellation, voxel and radial discretisation, source
-    geometry, amplitude, heavy tails.
-  - Mechanism not found.
+- **Adjoint cancellation smoothing (Stage 9b; mechanism found
+  2026-12-01).** Mesh-averaged cancellation biases the TRIGA adjoint low,
+  because the adjoint game's importance is steep near its detector (the
+  central thimble).
+  - The bias is a reactivity-like gap Δρ ≈ −6 (h/h_A)² pcm, which is
+    −29.7 ± 4.2 pcm with the coarse mesh C and −9.9 ± 2.4 with gate mesh
+    A. Without cancellation it is −4.2 ± 6.3, consistent with zero.
+  - Mesh A leaves adjoint results about 1–1.5 % low on the plateau. The
+    forward is unaffected.
+  - Use no cancellation for adjoints on this core: the same cost at 1 Hz.
+  - A mesh-independent remainder of up to about 5 pcm is not excluded.
+  - Details: `stage9/stage9b_gate.md`.
+  - The like-for-like eigenvalue gap (−9 ± 5 pcm pooled) is separate and
+    inconclusive: the eigenvalue game has no cancellation, and a
+    population bias fits.
 - **`noise.keff` against the TRIGA model's k.** The forward vector k under
   the flat window is 1.00148 ± 0.00001, and the 9b static generations give
   1.00152. Both are 11–15 pcm above ce_mg_triga's 1.00137 used as
@@ -121,6 +124,10 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 
 ## Log
 
+- 2026-12-01: adjoint gap round 3. The gap scales with the adjoint
+  cancellation bin size: mesh C −29.7 ± 4.2, A −9.9 ± 2.4, B −11.0 ± 4.2,
+  none −4.2 ± 6.3 pcm. Mechanism: cancellation smoothing in the adjoint
+  game. The 9b disposition is updated (`stage9/stage9b_gate.md`).
 - 2026-11-30: Stage 1d MPI check, 6/6 (1 vs 4 ranks, ≤ 9e-13).
 - 2026-11-30: adjoint-gap diagnosis, J1 and J2 (`stage9/stage9b_gate.md`).
   - Population bias in the eigenvalue comparison is inconclusive. The

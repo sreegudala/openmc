@@ -257,3 +257,54 @@ arc0.)
   - mesh B: ½–¼ of A's;
   - no cancellation: 0, if that game stays bounded.
 - **Prediction otherwise:** about −10 pcm for every mesh.
+
+### Round 3 results (2026-12-01): the gap is adjoint cancellation smoothing
+
+These are LS6 jobs 3626787–3626791, arc0 adjoint, 20 × 400 × 10⁴, seed
+5001. Each is compared with the prescribed forward (σ 0.2–0.3 %).
+
+| adjoint cancellation | bins | 1 Hz | 3 Hz | Δρ (all points) |
+|---|---|---|---|---|
+| none (CADIS windows only) | | +0.56 ± 0.88 % | | −4.2 ± 6.3 pcm |
+| B (A halved) | 26 × 48 × 22 | +2.2 ± 0.9 % | +1.0 ± 0.8 % | −11.0 ± 4.2 pcm (3 points) |
+| A (gate) | 13 × 24 × 11 | +1.0 ± 1.0 %, +2.3 ± 1.0 % | +1.0 ± 0.8 % | −9.9 ± 2.4 pcm (27 points) |
+| C (A doubled) | 7 × 12 × 6 | +4.1 ± 0.9 % | +4.2 ± 0.8 % | −29.7 ± 4.2 pcm |
+
+The percentages are |prescribed / ⟨s, φ†⟩| − 1, so positive means the
+adjoint is low.
+
+- **The gap grows with the cancellation bin size**, as predicted for mesh
+  C (−20 to −40 pcm).
+  - Δρ = c₀ + c₁(h/h_A)² fits with c₁ = −5.9 ± 1.4 pcm and c₀ = −5.5 ± 2.6
+    pcm, χ² 1.4 / 2.
+  - A linear fit gives c₁ = −12.8 ± 3.2 and c₀ = −0.4 ± 3.7 pcm, χ² 4.0 / 2.
+  - Without cancellation the adjoint agrees with the forward (−4.2 ± 6.3
+    pcm).
+- **Mesh B did not fall to ½–¼ of A** as predicted. It is 1.4σ from the
+  quadratic fit's −6.9 pcm.
+- **A mesh-independent remainder** of up to about 5 pcm cannot be excluded
+  (c₀ is 2.1σ from zero in the quadratic fit).
+- **Mechanism.** Mesh-averaged cancellation moves weight within a bin. It
+  is unbiased only where the game's importance is flat over the bin.
+  - The adjoint game's importance (the response in the central thimble)
+    is steep in the bins near the thimble.
+  - The per-generation loss acts as a reactivity deficit, so the offset
+    scales with G₀.
+  - The forward game's importance (a far pool detector) is smooth, so the
+    forward is unaffected: A against B passes, and the sampled forward
+    equals the prescribed one.
+  - This is the bias scale Stage 5b measured for mesh averaging in 1-D,
+    seen here in a game whose importance is peaked.
+- **Cost.** Without cancellation the adjoint costs the same at 1 Hz (T
+  674 344 s, σ 0.8 %, against 638 568 s and σ 0.9 % with A), with the same
+  chain lengths. Only 1 Hz has been tested this way.
+- **The eigenvalue gap is a separate question.** The eigenvalue game has
+  no cancellation, and the population scan (J1) is inconclusive.
+
+**Disposition updated.** The 9b reciprocity failures at 3 and 30 Hz come
+from the gate's adjoint cancellation mesh A, not from the transposition
+or the transport.
+- With mesh A, TRIGA adjoint noise results are about 1–1.5 % low on the
+  plateau.
+- Adjoint runs on this core should use no cancellation, with the
+  random-ray CADIS windows, or a mesh refined near the adjoint detector.

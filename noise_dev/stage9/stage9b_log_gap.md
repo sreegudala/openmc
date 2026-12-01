@@ -46,6 +46,9 @@
   arc0: prescribed -5.1580e-04+6.2794e-05j (0.003), sampled -5.1505e-04+6.2314e-05j (0.009); |presc/sampled| - 1 +0.0015 (sigma 0.0097), phase -0.04 deg
     stage9b_adj_arc0_cadis_1Hz.npz: <s, phi+> -4.8353e-04+5.7103e-05j (0.034); |presc/adjoint| - 1 +0.0672 (sigma 0.0360), phase -0.21 deg; drho -47.6 +- 25.5 pcm
     stage9b_adj_arc0_cadis_cB_1Hz.npz: <s, phi+> -5.1310e-04+5.6994e-05j (0.034); |presc/adjoint| - 1 +0.0065 (sigma 0.0343), phase -0.60 deg; drho -5.4 +- 24.3 pcm
+    stage9b_adj_arc0_cadis_cB_s5001_1Hz.npz: <s, phi+> -5.0477e-04+6.0496e-05j (0.008); |presc/adjoint| - 1 +0.0221 (sigma 0.0090), phase -0.11 deg; drho -15.7 +- 6.4 pcm
+    stage9b_adj_arc0_cadis_cC_s5001_1Hz.npz: <s, phi+> -4.9586e-04+5.8036e-05j (0.008); |presc/adjoint| - 1 +0.0408 (sigma 0.0091), phase -0.27 deg; drho -29.1 +- 6.5 pcm
+    stage9b_adj_arc0_cadis_cnone_s5001_1Hz.npz: <s, phi+> -5.1316e-04+6.0489e-05j (0.008); |presc/adjoint| - 1 +0.0056 (sigma 0.0088), phase -0.22 deg; drho -4.2 +- 6.3 pcm
     stage9b_adj_arc0_cadis_s2001_1Hz.npz: <s, phi+> -4.9578e-04+5.9654e-05j (0.020); |presc/adjoint| - 1 +0.0406 (sigma 0.0208), phase -0.08 deg; drho -28.7 +- 14.7 pcm
     stage9b_adj_arc0_cadis_s3001_1Hz.npz: <s, phi+> -5.0420e-04+6.2406e-05j (0.009); |presc/adjoint| - 1 +0.0228 (sigma 0.0096), phase +0.11 deg; drho -15.9 +- 6.8 pcm
     stage9b_adj_arc0_cadis_s5001_1Hz.npz: <s, phi+> -5.1094e-04+6.1349e-05j (0.009); |presc/adjoint| - 1 +0.0097 (sigma 0.0095), phase -0.09 deg; drho -7.0 +- 6.7 pcm
@@ -69,6 +72,8 @@
   det4: prescribed -2.9947e-07+4.8270e-08j (0.013), sampled -2.9524e-07+5.1353e-08j (0.032); |presc/sampled| - 1 +0.0122 (sigma 0.0341), phase +0.71 deg
   det5: prescribed -1.1396e-07+1.8142e-08j (0.019), sampled -1.1430e-07+1.8726e-08j (0.045); |presc/sampled| - 1 -0.0037 (sigma 0.0491), phase +0.26 deg
   arc0: prescribed -4.9878e-04+8.4995e-05j (0.002), sampled -5.0139e-04+8.6022e-05j (0.007); |presc/sampled| - 1 -0.0054 (sigma 0.0074), phase +0.06 deg
+    stage9b_adj_arc0_cadis_cB_s5001_3Hz.npz: <s, phi+> -4.9417e-04+8.2011e-05j (0.007); |presc/adjoint| - 1 +0.0101 (sigma 0.0079), phase -0.25 deg; drho -7.6 +- 5.7 pcm
+    stage9b_adj_arc0_cadis_cC_s5001_3Hz.npz: <s, phi+> -4.7912e-04+7.9867e-05j (0.007); |presc/adjoint| - 1 +0.0417 (sigma 0.0077), phase -0.21 deg; drho -30.1 +- 5.5 pcm
     stage9b_adj_arc0_cadis_s5001_3Hz.npz: <s, phi+> -4.9430e-04+8.1849e-05j (0.008); |presc/adjoint| - 1 +0.0099 (sigma 0.0081), phase -0.27 deg; drho -7.5 +- 5.9 pcm
   arc1: prescribed -1.5307e-04+2.5686e-05j (0.002), sampled -1.5362e-04+2.5872e-05j (0.008); |presc/sampled| - 1 -0.0037 (sigma 0.0080), phase +0.03 deg
   arc2: prescribed -4.5192e-05+7.5627e-06j (0.003), sampled -4.5263e-05+7.5721e-06j (0.009); |presc/sampled| - 1 -0.0016 (sigma 0.0092), phase -0.00 deg
@@ -135,4 +140,8 @@
 
 prescribed against adjoint, cancellation A, 27 points: drho -9.9 +- 2.4 pcm, chi2 26.1 / 26
 
-prescribed against adjoint, cancellation B, 1 points: drho -5.4 +- 24.3 pcm, chi2 0.0 / 0
+prescribed against adjoint, cancellation B, 3 points: drho -11.0 +- 4.2 pcm, chi2 0.9 / 2
+
+prescribed against adjoint, cancellation C, 2 points: drho -29.7 +- 4.2 pcm, chi2 0.0 / 1
+
+prescribed against adjoint, cancellation none, 1 points: drho -4.2 +- 6.3 pcm, chi2 0.0 / 0
