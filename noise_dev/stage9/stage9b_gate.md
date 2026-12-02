@@ -301,10 +301,52 @@ adjoint is low.
 - **The eigenvalue gap is a separate question.** The eigenvalue game has
   no cancellation, and the population scan (J1) is inconclusive.
 
-**Disposition updated.** The 9b reciprocity failures at 3 and 30 Hz come
-from the gate's adjoint cancellation mesh A, not from the transposition
-or the transport.
+**Disposition updated** (corrected 2026-12-02, see round 4). The 9b
+reciprocity failures at 3 and 30 Hz come partly from the gate's adjoint
+cancellation mesh A. The rest is a mesh-independent adjoint gap that
+round 4 found.
 - With mesh A, TRIGA adjoint noise results are about 1–1.5 % low on the
   plateau.
 - Adjoint runs on this core should use no cancellation, with the
   random-ray CADIS windows, or a mesh refined near the adjoint detector.
+
+### Round 4 (2026-12-02): uncancelled adjoints across F7, a correction
+
+These are LS6 jobs 3629766–3629771, arc0 adjoint without cancellation, 20
+× 400 × 10⁴, seed 5001. The 100 Hz job (η = 3) hit the 24 h limit.
+
+| f (Hz) | none: \|presc/adj\| − 1 | Δρ none | Δρ A (same seed) | time per replica, none / A |
+|---|---|---|---|---|
+| 0.1 | +1.06 ± 0.75 % | −6.3 ± 4.3 pcm | −11.4 ± 5.8 pcm | 14.0 / 11.7 h |
+| 0.3 | +0.91 ± 0.94 % | −6.0 ± 6.2 pcm | −5.7 ± 6.1 pcm | 10.6 / 9.8 h |
+| 1 | +0.56 ± 0.88 % | −4.2 ± 6.3 pcm | −7.0 ± 6.7 pcm | 9.4 / 8.9 h |
+| 3 | +1.69 ± 0.88 % | −11.9 ± 6.4 pcm | −7.5 ± 5.9 pcm | 9.2 / 8.8 h |
+| 10 | +0.12 ± 0.86 % | −3.5 ± 6.7 pcm | −4.0 ± 6.4 pcm | 10.4 / 9.2 h |
+| 30 | +1.68 ± 1.46 % | −13.7 ± 16.7 pcm | −21.0 ± 12.3 pcm | 18.0 / 10.4 h |
+| 100 | did not finish in 24 h | | +29 ± 29 pcm | > 24 / 9.6 h |
+
+- **Without cancellation the gap does not vanish:** Δρ = −6.6 ± 2.5 pcm
+  (χ² 1.3 / 5). With the same seed, mesh A gives −7.9 ± 2.7 pcm at the
+  same six frequencies. The round 3 single-frequency point (−4.2 ± 6.3) was
+  too imprecise to show this.
+- **Two components.** With all four meshes, Δρ = c₀ + c₁(h/h_A)² gives:
+  - c₀ = −6.2 ± 1.9 pcm (3.3σ), a mesh-independent adjoint gap;
+  - c₁ = −5.6 ± 1.2 pcm, cancellation smoothing (about −6 pcm at mesh A
+    and −22 pcm at mesh C);
+  - χ² 1.4 / 2.
+- **Round 3's conclusion, that the gap is cancellation smoothing, holds
+  only for the mesh-dependent part.**
+- **The mesh-independent part matches the eigenvalue gap**, which has no
+  cancellation either (−9.3 ± 5.2 pcm pooled over N). Combined, −7.1 ±
+  2.3 pcm: about 1 % of the adjoint response on the plateau.
+  - Every biased run uses weight windows: CADIS in the noise adjoints,
+    flat in the eigenvalue runs.
+  - No forward run with a measured reference uses windows.
+  - Windows are therefore the leading untested common factor.
+- **The cost of no cancellation grows with frequency:** the same as mesh A
+  up to 10 Hz, 1.7× at 30 Hz (513 against 380 generations per batch), and
+  more than 24 h per replica at 100 Hz with η = 3.
+  - At 30–100 Hz, mesh A's smoothing costs little, because G₀ is small:
+    about 0.5 % at 30 Hz and 0.1 % at 100 Hz.
+  - Rerunning 100 Hz uncancelled would add nothing to the gap question,
+    whose 100 Hz sensitivity is ±30 pcm.

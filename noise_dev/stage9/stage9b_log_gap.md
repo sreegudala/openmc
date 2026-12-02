@@ -8,6 +8,7 @@
   det4: prescribed -3.4831e-07+1.3687e-07j (0.012), sampled -3.7902e-07+1.4811e-07j (0.035); |presc/sampled| - 1 -0.0803 (sigma 0.0369), phase -0.11 deg
   det5: prescribed -1.3755e-07+5.3323e-08j (0.019), sampled -1.3898e-07+5.4278e-08j (0.063); |presc/sampled| - 1 -0.0112 (sigma 0.0654), phase +0.14 deg
   arc0: prescribed -5.9580e-04+2.3567e-04j (0.003), sampled -5.9718e-04+2.3773e-04j (0.010); |presc/sampled| - 1 -0.0032 (sigma 0.0101), phase +0.13 deg
+    stage9b_adj_arc0_cadis_cnone_s5001_0.1Hz.npz: <s, phi+> -5.9022e-04+2.3157e-04j (0.007); |presc/adjoint| - 1 +0.0106 (sigma 0.0075), phase -0.16 deg; drho -6.3 +- 4.3 pcm
     stage9b_adj_arc0_cadis_s5001_0.1Hz.npz: <s, phi+> -5.8701e-04+2.2688e-04j (0.009); |presc/adjoint| - 1 +0.0181 (sigma 0.0101), phase -0.45 deg; drho -11.4 +- 5.8 pcm
   arc1: prescribed -1.8258e-04+7.2004e-05j (0.003), sampled -1.8281e-04+7.2838e-05j (0.010); |presc/sampled| - 1 -0.0027 (sigma 0.0102), phase +0.20 deg
   arc2: prescribed -5.3839e-05+2.1224e-05j (0.003), sampled -5.3847e-05+2.1419e-05j (0.010); |presc/sampled| - 1 -0.0014 (sigma 0.0103), phase +0.18 deg
@@ -26,6 +27,7 @@
   det4: prescribed -3.2411e-07+6.4922e-08j (0.011), sampled -3.3414e-07+6.8148e-08j (0.038); |presc/sampled| - 1 -0.0307 (sigma 0.0392), phase +0.20 deg
   det5: prescribed -1.2257e-07+2.4890e-08j (0.019), sampled -1.3486e-07+2.8800e-08j (0.060); |presc/sampled| - 1 -0.0931 (sigma 0.0632), phase +0.58 deg
   arc0: prescribed -5.4187e-04+1.1015e-04j (0.003), sampled -5.4272e-04+1.0946e-04j (0.008); |presc/sampled| - 1 -0.0013 (sigma 0.0090), phase -0.09 deg
+    stage9b_adj_arc0_cadis_cnone_s5001_0.3Hz.npz: <s, phi+> -5.3703e-04+1.0896e-04j (0.009); |presc/adjoint| - 1 +0.0091 (sigma 0.0094), phase -0.02 deg; drho -6.0 +- 6.2 pcm
     stage9b_adj_arc0_cadis_s5001_0.3Hz.npz: <s, phi+> -5.3728e-04+1.0906e-04j (0.008); |presc/adjoint| - 1 +0.0086 (sigma 0.0091), phase -0.02 deg; drho -5.7 +- 6.1 pcm
   arc1: prescribed -1.6567e-04+3.3649e-05j (0.003), sampled -1.6583e-04+3.3436e-05j (0.009); |presc/sampled| - 1 -0.0007 (sigma 0.0092), phase -0.08 deg
   arc2: prescribed -4.8889e-05+9.8963e-06j (0.003), sampled -4.8798e-05+9.8108e-06j (0.010); |presc/sampled| - 1 +0.0021 (sigma 0.0101), phase -0.08 deg
@@ -74,6 +76,7 @@
   arc0: prescribed -4.9878e-04+8.4995e-05j (0.002), sampled -5.0139e-04+8.6022e-05j (0.007); |presc/sampled| - 1 -0.0054 (sigma 0.0074), phase +0.06 deg
     stage9b_adj_arc0_cadis_cB_s5001_3Hz.npz: <s, phi+> -4.9417e-04+8.2011e-05j (0.007); |presc/adjoint| - 1 +0.0101 (sigma 0.0079), phase -0.25 deg; drho -7.6 +- 5.7 pcm
     stage9b_adj_arc0_cadis_cC_s5001_3Hz.npz: <s, phi+> -4.7912e-04+7.9867e-05j (0.007); |presc/adjoint| - 1 +0.0417 (sigma 0.0077), phase -0.21 deg; drho -30.1 +- 5.5 pcm
+    stage9b_adj_arc0_cadis_cnone_s5001_3Hz.npz: <s, phi+> -4.9041e-04+8.4151e-05j (0.008); |presc/adjoint| - 1 +0.0169 (sigma 0.0088), phase +0.07 deg; drho -11.9 +- 6.4 pcm
     stage9b_adj_arc0_cadis_s5001_3Hz.npz: <s, phi+> -4.9430e-04+8.1849e-05j (0.008); |presc/adjoint| - 1 +0.0099 (sigma 0.0081), phase -0.27 deg; drho -7.5 +- 5.9 pcm
   arc1: prescribed -1.5307e-04+2.5686e-05j (0.002), sampled -1.5362e-04+2.5872e-05j (0.008); |presc/sampled| - 1 -0.0037 (sigma 0.0080), phase +0.03 deg
   arc2: prescribed -4.5192e-05+7.5627e-06j (0.003), sampled -4.5263e-05+7.5721e-06j (0.009); |presc/sampled| - 1 -0.0016 (sigma 0.0092), phase -0.00 deg
@@ -92,6 +95,7 @@
   det4: prescribed -2.4855e-07+1.1824e-07j (0.018), sampled -2.5042e-07+1.3236e-07j (0.037); |presc/sampled| - 1 -0.0283 (sigma 0.0409), phase +2.42 deg
   det5: prescribed -9.9542e-08+4.7354e-08j (0.020), sampled -9.1734e-08+4.4277e-08j (0.071); |presc/sampled| - 1 +0.0822 (sigma 0.0734), phase +0.32 deg
   arc0: prescribed -4.1959e-04+2.1072e-04j (0.003), sampled -4.2049e-04+2.1421e-04j (0.010); |presc/sampled| - 1 -0.0050 (sigma 0.0106), phase +0.33 deg
+    stage9b_adj_arc0_cadis_cnone_s5001_10Hz.npz: <s, phi+> -4.2096e-04+2.0672e-04j (0.008); |presc/adjoint| - 1 +0.0012 (sigma 0.0086), phase -0.51 deg; drho -3.5 +- 6.7 pcm
     stage9b_adj_arc0_cadis_s5001_10Hz.npz: <s, phi+> -4.1914e-04+2.0790e-04j (0.008); |presc/adjoint| - 1 +0.0035 (sigma 0.0083), phase -0.28 deg; drho -4.0 +- 6.4 pcm
   arc1: prescribed -1.2926e-04+6.3550e-05j (0.002), sampled -1.2960e-04+6.4843e-05j (0.011); |presc/sampled| - 1 -0.0061 (sigma 0.0109), phase +0.40 deg
   arc2: prescribed -3.8198e-05+1.8643e-05j (0.003), sampled -3.8005e-05+1.8862e-05j (0.010); |presc/sampled| - 1 +0.0018 (sigma 0.0107), phase +0.38 deg
@@ -110,6 +114,7 @@
   det4: prescribed -9.6941e-08+1.5130e-07j (0.024), sampled -1.0629e-07+1.5483e-07j (0.059); |presc/sampled| - 1 -0.0432 (sigma 0.0633), phase -1.82 deg
   det5: prescribed -3.8254e-08+6.2667e-08j (0.034), sampled -4.6247e-08+6.5772e-08j (0.082); |presc/sampled| - 1 -0.0868 (sigma 0.0883), phase -3.71 deg
   arc0: prescribed -1.5180e-04+2.6980e-04j (0.003), sampled -1.4974e-04+2.7145e-04j (0.009); |presc/sampled| - 1 -0.0014 (sigma 0.0097), phase +0.48 deg
+    stage9b_adj_arc0_cadis_cnone_s5001_30Hz.npz: <s, phi+> -1.4979e-04+2.6507e-04j (0.014); |presc/adjoint| - 1 +0.0168 (sigma 0.0146), phase -0.11 deg; drho -13.7 +- 16.7 pcm
     stage9b_adj_arc0_cadis_s5001_30Hz.npz: <s, phi+> -1.5492e-04+2.6497e-04j (0.010); |presc/adjoint| - 1 +0.0086 (sigma 0.0108), phase -0.95 deg; drho -21.0 +- 12.3 pcm
   arc1: prescribed -4.8479e-05+8.1779e-05j (0.004), sampled -4.7759e-05+8.2110e-05j (0.008); |presc/sampled| - 1 +0.0008 (sigma 0.0092), phase +0.48 deg
   arc2: prescribed -1.4591e-05+2.4024e-05j (0.004), sampled -1.4224e-05+2.4243e-05j (0.012); |presc/sampled| - 1 +0.0000 (sigma 0.0123), phase +0.87 deg
@@ -144,4 +149,4 @@ prescribed against adjoint, cancellation B, 3 points: drho -11.0 +- 4.2 pcm, chi
 
 prescribed against adjoint, cancellation C, 2 points: drho -29.7 +- 4.2 pcm, chi2 0.0 / 1
 
-prescribed against adjoint, cancellation none, 1 points: drho -4.2 +- 6.3 pcm, chi2 0.0 / 0
+prescribed against adjoint, cancellation none, 6 points: drho -6.6 +- 2.5 pcm, chi2 1.3 / 5
