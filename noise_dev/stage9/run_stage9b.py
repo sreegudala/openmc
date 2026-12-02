@@ -36,6 +36,9 @@ Modes:
              <s, phi+> from the adjoint runs, which isolates the adjoint
              game; against the forward A run it tests the static phase and
              the sampled source (`gap` in analyze-gap)
+             --ww gmap adds forward-game CADIS windows from the arc0
+             adjoint's G(omega) map (--gmap-from) -> stage9b_presc_ww_{f}Hz
+             (tests weight windows: no reference forward run uses them)
   analyze-gap  the prescribed-source comparisons -> stage9b_log_gap.md
   linearity  one replica at EPS 0.01, 0.1 and 1 with one seed (local check)
   analyze    the gates and logged checks -> stage9b_log.md
@@ -553,12 +556,58 @@ def prescribed_source(f):
     return out, s
 
 
-def prescribed_model(f, particles, batches):
+def gmap_windows(model, f, gmap_from):
+    """Forward-game CADIS windows for arc0: lower = C / |phi+|(r, G), with
+    |phi+| the arc0 adjoint's G(omega) map (window mesh, x-fastest,
+    CASMO-8 ascending) and C putting a prescribed-source particle (weight
+    1) at its window centre (3 lower). Unscored (cell, group) entries get
+    the group's largest lower bound; lower bounds are capped at 100."""
+    d = np.load(HERE / gmap_from.format(f=f))
+    imp = np.abs(d["gmap_mean"])                       # (cells, 8)
+    imp = np.where(imp > 0, imp, np.nan)
+    fill = np.nanmin(imp, axis=0)
+    imp = np.where(np.isnan(imp), fill[None, :], imp)
+    mesh = window_mesh(model)
+    dim = np.array(mesh.dimension)
+    # importance at the source: s-weighted over the central-cell voxels
+    _, s = prescribed_source(f)                        # (NZ, G) library
+    edges = library_data()[0]
+    e8 = ww_energy()
+    mid = np.sqrt(np.maximum(edges[:-1], 1e-5) * edges[1:])[::-1]
+    G8 = np.clip(np.searchsorted(e8, mid) - 1, 0, e8.size - 2)
+    zc = np.linspace(*CENTRAL_Z, NZ + 1)
+    zc = 0.5 * (zc[1:] + zc[:-1])
+    ll = np.array(mesh.lower_left)
+    width = (np.array(mesh.upper_right) - ll) / dim
+    i = int((0.0 - ll[0]) // width[0])
+    j = int((0.0 - ll[1]) // width[1])
+    k = np.floor((zc - ll[2]) / width[2]).astype(int)
+    flat = i + dim[0] * (j + dim[1] * k)               # (NZ,)
+    sp = np.clip(s, 0, None)
+    imp_src = (sp * imp[flat][:, G8]).sum() / sp.sum()
+    C = imp_src / 3.0
+    # cap: an unscored far cell would otherwise roulette at 1e-10 and send
+    # back weights of 1e10 (unbiased, but a variance spike)
+    lower = np.minimum(C / imp, 100.0)
+    lower = lower.reshape(*dim[::-1], -1).transpose(2, 1, 0, 3)
+    log(f"gmap windows {f:g} Hz from {gmap_from.format(f=f)}: C {C:.3e}, "
+        f"lower bounds {lower.min():.2e} to {lower.max():.2e}")
+    return openmc.WeightWindows(mesh, lower_ww_bounds=lower,
+                                upper_ww_bounds=lower * WW_RATIO,
+                                energy_bounds=e8, particle_type="neutron")
+
+
+def prescribed_model(f, particles, batches, ww=None,
+                     gmap_from=None):
     model = base_model(vector_library(), particles, batches)
     s = model.settings
     s.noise = {"frequency": f, "eta": eta(f), "keff": KEFF,
                "cancellation_mesh": cancellation_mesh("A")}
     s.source = prescribed_source(f)[0]
+    if ww == "gmap":
+        s.weight_windows = [gmap_windows(model, f, gmap_from)]
+        s.weight_windows_on = True
+        s.max_history_splits = 10000
     edges = library_data()[0]
     cells = model.geometry.get_all_cells()
     t_det = openmc.Tally(name="det")
@@ -575,17 +624,20 @@ def prescribed_model(f, particles, batches):
 
 def run_prescribed(args):
     f = args.freq
-    work = HERE / f"work_stage9b_presc_{f:g}Hz"
+    # the adjoint's default --ww (cadis) means no windows here
+    wtag = "_ww" if args.ww == "gmap" else ""
+    work = HERE / f"work_stage9b_presc{wtag}_{f:g}Hz"
     work.mkdir(exist_ok=True)
     out = run_replicas(
-        lambda: prescribed_model(f, args.particles, args.batches),
+        lambda: prescribed_model(f, args.particles, args.batches,
+                                 args.ww if wtag else None, args.gmap_from),
         work / "reps", n_rep=args.reps, tally_names=("det", "fission"),
         base_seed=args.base_seed + 200000, extra=read_noise)
     R = args.reps
     G = library_data()[0].size - 1
     ex = out["extras"]
     S_tot = prescribed_source(f)[1].clip(0, None).sum()
-    path = HERE / f"stage9b_presc_{f:g}Hz.npz"
+    path = HERE / f"stage9b_presc{wtag}_{f:g}Hz.npz"
     np.savez(path, det=out["values"]["det"].reshape(R, len(detectors()), G),
              fission=out["values"]["fission"].reshape(R), S_tot=S_tot,
              times=out["times"], frequency=f,
@@ -593,7 +645,7 @@ def run_prescribed(args):
              gen_n_batches=pad_stack([e["gen_n_batches"] for e in ex]),
              gens_per_batch=pad_stack([e["generations_per_batch"]
                                        for e in ex]))
-    log(f"prescribed {f:g} Hz: S_tot {S_tot:.4e}, T "
+    log(f"prescribed{wtag} {f:g} Hz: S_tot {S_tot:.4e}, T "
         f"{out['times'].sum():.0f}s -> {path.name}")
 
 
@@ -607,6 +659,7 @@ def analyze_gap(args):
     dSt = EPS * sa
     log("# Stage 9b gap diagnosis: prescribed-source forward")
     pts = []
+    wpts = []                       # windowed / unwindowed - 1 (forward)
     for f in F7:
         pp = HERE / f"stage9b_presc_{f:g}Hz.npz"
         if not pp.exists():
@@ -655,6 +708,33 @@ def analyze_gap(args):
                     f"{sq:.4f}), phase {np.degrees(np.angle(q)):+.2f} deg; "
                     f"drho {est * 1e5:+.1f} +- {sq / abs(G0) * 1e5:.1f} pcm")
         sumw_check(P, "prescribed")
+        pw = HERE / f"stage9b_presc_ww_{f:g}Hz.npz"
+        if pw.exists():
+            Q = np.load(pw)
+            dQ = (Q["det"] * Rg).sum(-1)
+            for i, name in enumerate(names):
+                mq, mp = dQ[:, i].mean(), dP[:, i].mean()
+                sq_, sp_ = rel_sigma(dQ[:, i]), rel_sigma(dP[:, i])
+                r = mq / mp
+                sr = np.hypot(sq_, sp_)
+                if name in GATE_DETS and np.isfinite(sr) and sr > 0:
+                    wpts.append((f, name, (abs(r) - 1), sr))
+                log(f"  windows {name}: windowed {mq:.4e} ({sq_:.3f}) / "
+                    f"unwindowed - 1 {abs(r) - 1:+.4f} (sigma {sr:.4f}), "
+                    f"phase {np.degrees(np.angle(r)):+.2f} deg; T "
+                    f"{Q['times'].sum():.0f}s, FOM ratio "
+                    f"{(sp_**2 * P['times'].sum())
+                       / (sq_**2 * Q['times'].sum()):.2f}")
+            sumw_check(Q, "prescribed, windowed")
+    for name in GATE_DETS:
+        sel = [x for x in wpts if x[1] == name]
+        if sel:
+            e = np.array([x[2] for x in sel])
+            w = 1 / np.array([x[3] for x in sel]) ** 2
+            m = (w * e).sum() / w.sum()
+            log(f"\nforward windows, {name}, {len(e)} frequencies: "
+                f"windowed / unwindowed - 1 {m:+.4f} +- {w.sum()**-0.5:.4f}"
+                f", chi2 {(w * (e - m) ** 2).sum():.1f} / {len(e) - 1}")
     # per adjoint cancellation mesh: a smoothing bias grows with bin size
     for var in ("cA", "cB", "cC", "cnone"):
         sel = [x for x in pts if x[2] == var]
@@ -914,8 +994,9 @@ def main():
                    default="A")
     p.add_argument("--growth-limit", type=float, default=1.0e6)
     p.add_argument("--detector", default="arc0")
-    p.add_argument("--ww", choices=["cadis", "flat", "none"],
-                   default="cadis")
+    p.add_argument("--ww", choices=["cadis", "flat", "none", "gmap"],
+                   default="cadis", help="adjoint windows; prescribed: "
+                   "gmap for forward-game windows, else none")
     p.add_argument("--reps", type=int, default=20)
     p.add_argument("--particles", type=int, default=10000)
     p.add_argument("--batches", type=int, default=25)
@@ -928,6 +1009,10 @@ def main():
                    help="also tally the central cell on this many "
                    "equal-area rings (ptr)")
     p.add_argument("--tag", default="", help="output name suffix")
+    p.add_argument("--gmap-from",
+                   default="stage9b_adj_arc0_cadis_cnone_s5001_{f:g}Hz.npz",
+                   help="prescribed --ww gmap: adjoint file with the "
+                   "G(omega) map ({f:g} is the frequency)")
     p.add_argument("--adj-suffix", default="",
                    help="analyze: adjoint file suffix, e.g. _s5001")
     args = p.parse_args()

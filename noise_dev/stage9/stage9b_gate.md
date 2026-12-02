@@ -350,3 +350,22 @@ These are LS6 jobs 3629766–3629771, arc0 adjoint without cancellation, 20
     about 0.5 % at 30 Hz and 0.1 % at 100 Hz.
   - Rerunning 100 Hz uncancelled would add nothing to the gap question,
     whose 100 Hz sensitivity is ±30 pcm.
+
+### Round 5: weight windows (planned 2026-12-02)
+
+- **Question.** Every run with a gap uses weight windows: CADIS in the
+  noise adjoints, flat in the transposed eigenvalue runs. No reference
+  forward run uses them. Do noise-mode windows bias the game?
+- **Runs.** At 1, 3 and 10 Hz, the prescribed-source forward is rerun with
+  forward-game CADIS windows (`prescribed --ww gmap`, 20 × 300 × 10⁴).
+  - lower = C/|φ†|(r, G), from the uncancelled arc0 adjoint's G(ω) map at
+    the same frequency, on the window mesh × CASMO-8, ratio 5.
+  - C puts a source particle at its window centre. Lower bounds are capped
+    at 100, so unscored far cells cannot return extreme weights.
+  - The runs are compared with the unwindowed prescribed runs at arc0. In
+    a local smoke test the windows gave 4.6× the FOM at arc0, so σ is
+    expected near 0.2 % (0.36 % on the ratio).
+- **Prediction.** If windows bias the game, the windowed forward is low at
+  arc0, by an amount of the order of the adjoint's residual, about 1 % on
+  the plateau. If they do not, windowed/unwindowed − 1 is 0 within about
+  0.4 % per frequency, about 0.2 % over the three.
