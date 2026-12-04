@@ -23,7 +23,9 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 ## Next
 
 - All design stages are now passed. What remains is in the open items:
-  - the mesh-independent adjoint gap (−7 ± 2 pcm), next suspect weight
+  - noise-mode weight windows bias the generation game: the windowed
+    prescribed forward is +46 % at 1–10 Hz (round 5). Round 6 separates
+    windows from cancellation. It bears on the 9b adjoints, which all used
     windows.
 
 ## Open items and known limitations
@@ -126,6 +128,11 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 
 ## Log
 
+- 2026-12-03: round 5. The windowed prescribed forward (CADIS from the
+  arc0 adjoint map, mesh A) is +46 % at all detectors, with a G₀-like
+  phase lag; noise-mode windows bias the fission-generation game.
+  Normalisation is excluded. Leading hypothesis: windows × cancellation.
+  Round 6 tests it.
 - 2026-12-02: uncancelled arc0 adjoints across F7 (100 Hz timed out at
   24 h). The gap does not vanish without cancellation: −6.6 ± 2.5 pcm.
   This corrects 2026-12-01: cancellation smoothing is only the

@@ -598,11 +598,12 @@ def gmap_windows(model, f, gmap_from):
 
 
 def prescribed_model(f, particles, batches, ww=None,
-                     gmap_from=None):
+                     gmap_from=None, cancel="A"):
     model = base_model(vector_library(), particles, batches)
     s = model.settings
-    s.noise = {"frequency": f, "eta": eta(f), "keff": KEFF,
-               "cancellation_mesh": cancellation_mesh("A")}
+    s.noise = {"frequency": f, "eta": eta(f), "keff": KEFF}
+    if cancel != "none":
+        s.noise["cancellation_mesh"] = cancellation_mesh(cancel)
     s.source = prescribed_source(f)[0]
     if ww == "gmap":
         s.weight_windows = [gmap_windows(model, f, gmap_from)]
@@ -625,12 +626,15 @@ def prescribed_model(f, particles, batches, ww=None,
 def run_prescribed(args):
     f = args.freq
     # the adjoint's default --ww (cadis) means no windows here
-    wtag = "_ww" if args.ww == "gmap" else ""
+    wtag = (("_ww" if args.ww == "gmap" else "")
+            + ("" if args.fwd_cancel == "A" else f"_c{args.fwd_cancel}")
+            + args.tag)
     work = HERE / f"work_stage9b_presc{wtag}_{f:g}Hz"
     work.mkdir(exist_ok=True)
     out = run_replicas(
         lambda: prescribed_model(f, args.particles, args.batches,
-                                 args.ww if wtag else None, args.gmap_from),
+                                 "gmap" if args.ww == "gmap" else None,
+                                 args.gmap_from, args.fwd_cancel),
         work / "reps", n_rep=args.reps, tally_names=("det", "fission"),
         base_seed=args.base_seed + 200000, extra=read_noise)
     R = args.reps
@@ -708,9 +712,11 @@ def analyze_gap(args):
                     f"{sq:.4f}), phase {np.degrees(np.angle(q)):+.2f} deg; "
                     f"drho {est * 1e5:+.1f} +- {sq / abs(G0) * 1e5:.1f} pcm")
         sumw_check(P, "prescribed")
-        pw = HERE / f"stage9b_presc_ww_{f:g}Hz.npz"
-        if pw.exists():
+        for pw in sorted(HERE.glob(f"stage9b_presc_ww*_{f:g}Hz.npz")):
+            var = pw.name[len("stage9b_presc_"):-len(f"_{f:g}Hz.npz")]
             Q = np.load(pw)
+            log(f"  {var}: {Q['det'].shape[0]} replicas, T "
+                f"{Q['times'].sum():.0f}s")
             dQ = (Q["det"] * Rg).sum(-1)
             for i, name in enumerate(names):
                 mq, mp = dQ[:, i].mean(), dP[:, i].mean()
@@ -718,16 +724,17 @@ def analyze_gap(args):
                 r = mq / mp
                 sr = np.hypot(sq_, sp_)
                 if name in GATE_DETS and np.isfinite(sr) and sr > 0:
-                    wpts.append((f, name, (abs(r) - 1), sr))
-                log(f"  windows {name}: windowed {mq:.4e} ({sq_:.3f}) / "
+                    wpts.append((f, f"{var} {name}", (abs(r) - 1), sr))
+                log(f"    {var} {name}: windowed {mq:.4e} ({sq_:.3f}) / "
                     f"unwindowed - 1 {abs(r) - 1:+.4f} (sigma {sr:.4f}), "
                     f"phase {np.degrees(np.angle(r)):+.2f} deg; T "
                     f"{Q['times'].sum():.0f}s, FOM ratio "
                     f"{(sp_**2 * P['times'].sum())
                        / (sq_**2 * Q['times'].sum()):.2f}")
-            sumw_check(Q, "prescribed, windowed")
-    for name in GATE_DETS:
-        sel = [x for x in wpts if x[1] == name]
+            sumw_check(Q, f"prescribed, {var}")
+    for label in sorted({x[1] for x in wpts}):
+        name = label
+        sel = [x for x in wpts if x[1] == label]
         if sel:
             e = np.array([x[2] for x in sel])
             w = 1 / np.array([x[3] for x in sel]) ** 2
@@ -1009,6 +1016,8 @@ def main():
                    help="also tally the central cell on this many "
                    "equal-area rings (ptr)")
     p.add_argument("--tag", default="", help="output name suffix")
+    p.add_argument("--fwd-cancel", choices=["A", "B", "C", "none"],
+                   default="A", help="prescribed: cancellation mesh")
     p.add_argument("--gmap-from",
                    default="stage9b_adj_arc0_cadis_cnone_s5001_{f:g}Hz.npz",
                    help="prescribed --ww gmap: adjoint file with the "

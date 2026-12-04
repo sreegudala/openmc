@@ -369,3 +369,56 @@ These are LS6 jobs 3629766–3629771, arc0 adjoint without cancellation, 20
   arc0, by an amount of the order of the adjoint's residual, about 1 % on
   the plateau. If they do not, windowed/unwindowed − 1 is 0 within about
   0.4 % per frequency, about 0.2 % over the three.
+
+### Round 5 results (2026-12-03): noise-mode windows bias the game
+
+These are LS6 jobs 3633588–3633591: prescribed forward with forward-game
+CADIS windows and cancellation mesh A, 20 × 300 × 10⁴.
+
+| f (Hz) | arc0 windowed / unwindowed − 1 | phase | all 12 detectors | Σ\\|w\\| generation ratio, windowed / unwindowed |
+|---|---|---|---|---|
+| 1 | +47.9 ± 0.5 % | −2.0° | +39 to +66 % | 0.9944 / 0.9931 |
+| 3 | +46.7 ± 0.4 % | −2.7° | +35 to +49 % | 0.9943 / 0.9930 |
+| 10 | +43.2 ± 0.5 % | −6.7° | +22 to +51 % | 0.9943 / 0.9932 |
+
+- **The windowed forward is far too high everywhere.** The phase lag grows
+  with frequency like G₀'s, so the bias acts like a reactivity of about
+  +200 pcm, a game-level effect rather than a normalisation error.
+- **The prediction was 0 or −1 %.** The result is a gross positive bias.
+  Noise-mode windows had never run with the fission-generation loop in a
+  heterogeneous problem: N3c-a was fission-free, and N3c-b used an
+  infinite medium with flat importance.
+- **Normalisation is excluded.** Fixed-source tallies are normalised by
+  n_particles × total source strength, not by `total_weight`. Splitting a
+  source particle at birth (21 % of them here) conserves weight.
+- **Particle-level window operations preserve expectation:** split
+  divides both parts, roulette is norm-based, and a killed particle has its
+  weight zeroed (`weight_windows.cpp`, `physics_common.cpp`).
+- **Hypothesis: windows combined with cancellation.**
+  - CADIS makes a site's weight roughly ∝ 1/importance. Cancellation gives
+    every site in a bin the bin's mean weight. Where importance varies
+    within a bin, Σ wᵢIᵢ becomes w̄ Σ Iᵢ ≥ Σ wᵢIᵢ (AM–HM), a positive
+    bias in every generation.
+  - The 5 cm window cells cut through the 3.8 × 2.2 cm cancellation bins,
+    and the forward importance to arc0 is steep across the core.
+  - The bias needs several sites per bin, so it should grow with the
+    particles per batch.
+- **Local check, 1 Hz, 10 replicas × 2000 particles, inconclusive:**
+  windowed without cancellation +18 ± 8 %, mesh A +8 ± 10 %. Both are
+  well below the +48 % at 10⁴ particles. Mesh A is 3.8σ lower, which hints
+  at an occupancy dependence.
+- **Consequence for the 9b adjoints.** They used windows and mesh A; the
+  uncancelled ones used windows alone. Their residual of about −7 pcm may
+  come from windows interacting with the generation game, not from the
+  transposition.
+
+### Round 6: separating windows from cancellation (planned 2026-12-03)
+
+Windowed prescribed forward at 1 Hz, against the unwindowed one (σ 0.3 %):
+- (a) no cancellation, 20 × 300 × 10⁴;
+- (b) mesh A at 2000 particles per batch, 20 × 1500 × 2000 (the same
+  histories, a fifth of the sites per bin);
+- (c) mesh B, 20 × 300 × 10⁴.
+
+**If the bias is windows × cancellation:** (a) is 0, and (b) and (c) are
+below +48 %. **If windows alone:** all three are about +48 %.

@@ -65,6 +65,20 @@
     stage9b_adj_arc5_cadis_1Hz.npz: <s, phi+> -3.1660e-06+2.0882e-07j (0.208); |presc/adjoint| - 1 -0.1365 (sigma 0.1800), phase -3.04 deg; drho +93.4 +- 127.5 pcm
     stage9b_adj_arc5_cadis_s5001_1Hz.npz: <s, phi+> -2.7707e-06+2.8103e-07j (0.067); |presc/adjoint| - 1 -0.0162 (sigma 0.0666), phase -1.02 deg; drho +10.1 +- 47.2 pcm
     sum|w| prescribed: generation ratio 0.9931 (991 generations fitted), peak/first 1.31, generations/batch 762 -> ok
+  ww: 20 replicas, T 393584s
+    ww det0: windowed -5.9946e-05+9.3690e-06j (0.009) / unwindowed - 1 +0.4795 (sigma 0.0093), phase -1.96 deg; T 393584s, FOM ratio 0.16
+    ww det1: windowed -1.6504e-05+2.5484e-06j (0.019) / unwindowed - 1 +0.4524 (sigma 0.0196), phase -1.89 deg; T 393584s, FOM ratio 0.04
+    ww det2: windowed -4.1735e-06+6.2639e-07j (0.035) / unwindowed - 1 +0.3879 (sigma 0.0356), phase -1.65 deg; T 393584s, FOM ratio 0.04
+    ww det3: windowed -1.3157e-06+2.0322e-07j (0.116) / unwindowed - 1 +0.4863 (sigma 0.1160), phase -1.93 deg; T 393584s, FOM ratio 0.00
+    ww det4: windowed -4.4153e-07+7.6524e-08j (0.099) / unwindowed - 1 +0.4550 (sigma 0.0992), phase -3.02 deg; T 393584s, FOM ratio 0.01
+    ww det5: windowed -1.9927e-07+2.0664e-08j (0.162) / unwindowed - 1 +0.6557 (sigma 0.1631), phase +0.70 deg; T 393584s, FOM ratio 0.01
+    ww arc0: windowed -7.5926e-04+1.1974e-04j (0.004) / unwindowed - 1 +0.4793 (sigma 0.0048), phase -2.02 deg; T 393584s, FOM ratio 0.48
+    ww arc1: windowed -2.3195e-04+3.6500e-05j (0.004) / unwindowed - 1 +0.4736 (sigma 0.0053), phase -2.04 deg; T 393584s, FOM ratio 0.50
+    ww arc2: windowed -6.8537e-05+1.0757e-05j (0.008) / unwindowed - 1 +0.4727 (sigma 0.0087), phase -2.03 deg; T 393584s, FOM ratio 0.20
+    ww arc3: windowed -2.3075e-05+3.5037e-06j (0.031) / unwindowed - 1 +0.4812 (sigma 0.0312), phase -1.80 deg; T 393584s, FOM ratio 0.02
+    ww arc4: windowed -8.9605e-06+1.3878e-06j (0.051) / unwindowed - 1 +0.4617 (sigma 0.0515), phase -1.93 deg; T 393584s, FOM ratio 0.01
+    ww arc5: windowed -4.1104e-06+6.8162e-07j (0.048) / unwindowed - 1 +0.5207 (sigma 0.0482), phase -2.60 deg; T 393584s, FOM ratio 0.02
+    sum|w| prescribed, ww: generation ratio 0.9944 (969 generations fitted), peak/first 1.34, generations/batch 687 -> ok
 
 ## 3 Hz: S_tot 2.4807e-04 source neutrons per static particle; T 394457s; generations/batch 746
   det0: prescribed -3.9442e-05+6.6958e-06j (0.002), sampled -3.9558e-05+6.7335e-06j (0.007); |presc/sampled| - 1 -0.0030 (sigma 0.0077), phase +0.03 deg
@@ -86,6 +100,20 @@
   arc5: prescribed -2.6389e-06+4.2752e-07j (0.005), sampled -2.6910e-06+4.4868e-07j (0.017); |presc/sampled| - 1 -0.0201 (sigma 0.0182), phase +0.26 deg
     stage9b_adj_arc5_cadis_s5001_3Hz.npz: <s, phi+> -2.8606e-06+5.8277e-07j (0.080); |presc/adjoint| - 1 -0.0843 (sigma 0.0736), phase +2.31 deg; drho +64.6 +- 53.1 pcm
     sum|w| prescribed: generation ratio 0.9930 (978 generations fitted), peak/first 1.31, generations/batch 746 -> ok
+  ww: 20 replicas, T 383210s
+    ww det0: windowed -5.7094e-05+1.2341e-05j (0.010) / unwindowed - 1 +0.4601 (sigma 0.0104), phase -2.56 deg; T 383210s, FOM ratio 0.05
+    ww det1: windowed -1.5661e-05+3.3599e-06j (0.024) / unwindowed - 1 +0.4218 (sigma 0.0242), phase -2.59 deg; T 383210s, FOM ratio 0.02
+    ww det2: windowed -4.1202e-06+8.3217e-07j (0.034) / unwindowed - 1 +0.4106 (sigma 0.0340), phase -1.92 deg; T 383210s, FOM ratio 0.02
+    ww det3: windowed -1.1665e-06+2.3708e-07j (0.098) / unwindowed - 1 +0.3687 (sigma 0.0988), phase -2.03 deg; T 383210s, FOM ratio 0.01
+    ww det4: windowed -4.0239e-07+8.2576e-08j (0.120) / unwindowed - 1 +0.3542 (sigma 0.1204), phase -2.44 deg; T 383210s, FOM ratio 0.01
+    ww det5: windowed -1.5748e-07+2.5044e-08j (0.235) / unwindowed - 1 +0.3818 (sigma 0.2354), phase +0.01 deg; T 383210s, FOM ratio 0.01
+    ww arc0: windowed -7.2503e-04+1.5904e-04j (0.004) / unwindowed - 1 +0.4670 (sigma 0.0044), phase -2.70 deg; T 383210s, FOM ratio 0.31
+    ww arc1: windowed -2.2179e-04+4.8047e-05j (0.004) / unwindowed - 1 +0.4621 (sigma 0.0046), phase -2.70 deg; T 383210s, FOM ratio 0.30
+    ww arc2: windowed -6.4958e-05+1.3981e-05j (0.008) / unwindowed - 1 +0.4501 (sigma 0.0088), phase -2.65 deg; T 383210s, FOM ratio 0.11
+    ww arc3: windowed -2.2179e-05+4.9972e-06j (0.031) / unwindowed - 1 +0.4716 (sigma 0.0307), phase -3.25 deg; T 383210s, FOM ratio 0.01
+    ww arc4: windowed -8.7231e-06+1.9733e-06j (0.055) / unwindowed - 1 +0.4796 (sigma 0.0549), phase -3.43 deg; T 383210s, FOM ratio 0.01
+    ww arc5: windowed -3.8876e-06+8.8829e-07j (0.077) / unwindowed - 1 +0.4917 (sigma 0.0768), phase -3.67 deg; T 383210s, FOM ratio 0.01
+    sum|w| prescribed, ww: generation ratio 0.9943 (954 generations fitted), peak/first 1.34, generations/batch 683 -> ok
 
 ## 10 Hz: S_tot 2.5002e-04 source neutrons per static particle; T 390284s; generations/batch 764
   det0: prescribed -3.3202e-05+1.6634e-05j (0.003), sampled -3.3303e-05+1.6888e-05j (0.009); |presc/sampled| - 1 -0.0054 (sigma 0.0096), phase +0.28 deg
@@ -105,6 +133,20 @@
   arc5: prescribed -2.2647e-06+1.0838e-06j (0.007), sampled -2.2139e-06+1.0753e-06j (0.026); |presc/sampled| - 1 +0.0201 (sigma 0.0267), phase +0.33 deg
     stage9b_adj_arc5_cadis_s5001_10Hz.npz: <s, phi+> -2.2065e-06+1.0903e-06j (0.092); |presc/adjoint| - 1 +0.0201 (sigma 0.0939), phase +0.72 deg; drho -10.4 +- 72.9 pcm
     sum|w| prescribed: generation ratio 0.9932 (1012 generations fitted), peak/first 1.30, generations/batch 764 -> ok
+  ww: 20 replicas, T 388607s
+    ww det0: windowed -4.4207e-05+2.9167e-05j (0.009) / unwindowed - 1 +0.4261 (sigma 0.0095), phase -6.81 deg; T 388607s, FOM ratio 0.09
+    ww det1: windowed -1.2382e-05+7.8424e-06j (0.022) / unwindowed - 1 +0.4071 (sigma 0.0226), phase -6.23 deg; T 388607s, FOM ratio 0.02
+    ww det2: windowed -3.3088e-06+2.1732e-06j (0.051) / unwindowed - 1 +0.4356 (sigma 0.0509), phase -7.32 deg; T 388607s, FOM ratio 0.01
+    ww det3: windowed -8.5322e-07+5.2191e-07j (0.064) / unwindowed - 1 +0.2225 (sigma 0.0645), phase -5.40 deg; T 388607s, FOM ratio 0.02
+    ww det4: windowed -3.3869e-07+2.2886e-07j (0.163) / unwindowed - 1 +0.4851 (sigma 0.1644), phase -8.61 deg; T 388607s, FOM ratio 0.01
+    ww det5: windowed -1.4122e-07+8.2565e-08j (0.266) / unwindowed - 1 +0.4840 (sigma 0.2665), phase -4.87 deg; T 388607s, FOM ratio 0.01
+    ww arc0: windowed -5.6170e-04+3.6955e-04j (0.004) / unwindowed - 1 +0.4320 (sigma 0.0047), phase -6.68 deg; T 388607s, FOM ratio 0.60
+    ww arc1: windowed -1.7301e-04+1.1158e-04j (0.004) / unwindowed - 1 +0.4293 (sigma 0.0048), phase -6.64 deg; T 388607s, FOM ratio 0.36
+    ww arc2: windowed -5.0816e-05+3.2495e-05j (0.008) / unwindowed - 1 +0.4191 (sigma 0.0082), phase -6.58 deg; T 388607s, FOM ratio 0.14
+    ww arc3: windowed -1.7395e-05+1.1660e-05j (0.030) / unwindowed - 1 +0.4596 (sigma 0.0298), phase -8.02 deg; T 388607s, FOM ratio 0.02
+    ww arc4: windowed -6.9976e-06+4.5492e-06j (0.050) / unwindowed - 1 +0.4728 (sigma 0.0504), phase -7.58 deg; T 388607s, FOM ratio 0.01
+    ww arc5: windowed -3.2042e-06+2.0129e-06j (0.070) / unwindowed - 1 +0.5071 (sigma 0.0703), phase -6.56 deg; T 388607s, FOM ratio 0.01
+    sum|w| prescribed, ww: generation ratio 0.9943 (967 generations fitted), peak/first 1.34, generations/batch 685 -> ok
 
 ## 30 Hz: S_tot 2.4934e-04 source neutrons per static particle; T 387815s; generations/batch 784
   det0: prescribed -1.2087e-05+2.1215e-05j (0.004), sampled -1.1887e-05+2.1448e-05j (0.009); |presc/sampled| - 1 -0.0043 (sigma 0.0103), phase +0.67 deg
@@ -142,6 +184,12 @@
   arc5: prescribed 3.5947e-08+6.0645e-07j (0.024), sampled 5.2596e-08+5.6775e-07j (0.082); |presc/sampled| - 1 +0.0655 (sigma 0.0852), phase +1.90 deg
     stage9b_adj_arc5_cadis_s5001_100Hz.npz: <s, phi+> 5.1636e-08+5.9569e-07j (0.099); |presc/adjoint| - 1 +0.0160 (sigma 0.1038), phase +1.56 deg; drho +71.2 +- 317.8 pcm
     sum|w| prescribed: generation ratio 0.9925 (917 generations fitted), peak/first 1.30, generations/batch 677 -> ok
+
+forward windows, ww arc0, 3 frequencies: windowed / unwindowed - 1 +0.4594 +- 0.0027, chi2 54.8 / 2
+
+forward windows, ww arc3, 3 frequencies: windowed / unwindowed - 1 +0.4705 +- 0.0177, chi2 0.3 / 2
+
+forward windows, ww arc5, 3 frequencies: windowed / unwindowed - 1 +0.5112 +- 0.0353, chi2 0.1 / 2
 
 prescribed against adjoint, cancellation A, 27 points: drho -9.9 +- 2.4 pcm, chi2 26.1 / 26
 
