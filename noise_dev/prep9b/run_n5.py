@@ -275,23 +275,36 @@ def mg_model(library, particles, inactive, active, ww=(0.5, 2.0)):
     return model
 
 
-def kadj_tag(form, forward=False, seed=1, particles=200000):
-    """n5_kadj_{form}[_fwd][_s{seed}][_p{particles}]: the N5 runs have no
-    suffix; _p marks a particle count other than 2e5 (population bias)."""
-    return (f"{form}" + ("_fwd" if forward else "")
+def kadj_tag(form, forward=False, seed=1, particles=200000, cm=False):
+    """n5_kadj_{form}[_fwd][_cm][_s{seed}][_p{particles}]: the N5 runs have
+    no suffix; _p marks a particle count other than 2e5 (population bias);
+    _cm the constant-multiplicity forward library."""
+    return (f"{form}" + ("_fwd" if forward else "") + ("_cm" if cm else "")
             + ("" if seed == 1 else f"_s{seed}")
             + ("" if particles == 200000 else f"_p{particles:g}"))
 
 
 def run_kadj(args):
     tag = kadj_tag(args.form, args.kadj_forward, args.base_seed,
-                   args.particles)
+                   args.particles, args.const_mult)
     work = HERE / f"work_n5_kadj_{tag}"
     work.mkdir(exist_ok=True)
     # --kadj-forward: the forward library under the same settings (flat
     # window, seeds), for a like-for-like difference (Stage 9b pilot)
     lib = ((lib_dir() / LIBS[args.form]).resolve() if args.kadj_forward
            else adjoint_library(args.form, work))
+    if args.const_mult:
+        # OpenMC samples the outgoing group from the nu-scatter row and
+        # then multiplies by M, counting row-varying (n,2n) multiplicity
+        # twice; the constant-multiplicity copy is sampled exactly. N1's
+        # transposed library is the same either way.
+        if not args.kadj_forward:
+            raise SystemExit("--const-mult applies to --kadj-forward")
+        cm = (work / f"cm_{args.form}.h5").resolve()
+        rep_ = anl.constant_multiplicity_library(lib, cm)
+        log(f"constant multiplicity: {rep_['rows_changed']} rows in "
+            f"{rep_['materials']} materials -> {cm.name}")
+        lib = cm
     make = lambda: mg_model(lib, args.particles, args.inactive, args.active)
 
     def extra(sp, d):
@@ -352,6 +365,29 @@ def analyze(args):
             f"{sa:.5f} ({Ra}), forward {kf:.5f} +- {sf:.5f} ({Rf}): "
             f"transposed - forward {diff:+.1f} +- {sd:.1f} pcm "
             f"({diff / sd:+.1f} sigma)")
+    # constant-multiplicity forward runs against the plain forward of the
+    # same seed and against the pooled transposed runs at >= 2e5
+    for cp in sorted(HERE.glob("n5_kadj_*_fwd_cm_s*.npz")):
+        form = cp.stem.split("_")[2]
+        kc, sc, Rc = stat(np.load(cp))
+        line = (f"  {cp.stem}: forward, constant multiplicity {kc:.6f} "
+                f"+- {sc:.6f}")
+        pp = HERE / cp.name.replace("_fwd_cm_", "_fwd_")
+        if pp.exists():
+            kp, sp_, _ = stat(np.load(pp))
+            line += (f"; minus plain forward ({pp.stem}) "
+                     f"{(kc - kp) * 1e5:+.1f} +- "
+                     f"{np.hypot(sc, sp_) * 1e5:.1f} pcm")
+        ks = [stat(np.load(a)) for a in HERE.glob(f"n5_kadj_{form}_s*.npz")
+              if "_p5" not in a.stem]
+        if ks:
+            w = np.array([1 / s_**2 for _, s_, _ in ks])
+            kt = (w * np.array([k for k, _, _ in ks])).sum() / w.sum()
+            st_ = w.sum() ** -0.5
+            line += (f"; transposed (pooled {len(ks)}) minus it "
+                     f"{(kt - kc) * 1e5:+.1f} +- "
+                     f"{np.hypot(st_, sc) * 1e5:.1f} pcm")
+        log(line)
     # population-bias scan: transposed runs without a forward partner,
     # against the first like-for-like forward of their form
     for ap in sorted(HERE.glob("n5_kadj_*_s*_p*.npz")):
@@ -385,6 +421,9 @@ def main():
     p.add_argument("--particles", type=int, default=200000)
     p.add_argument("--inactive", type=int, default=100)
     p.add_argument("--active", type=int, default=400)
+    p.add_argument("--const-mult", action="store_true",
+                   help="kadj --kadj-forward with the constant-"
+                   "multiplicity copy of the forward library")
     p.add_argument("--kadj-forward", action="store_true",
                    help="kadj with the forward library (same settings)")
     args = p.parse_args()

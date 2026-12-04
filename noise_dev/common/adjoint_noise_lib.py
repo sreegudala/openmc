@@ -181,12 +181,20 @@ def make_adjoint_noise_library(src, dst):
     return report
 
 
-def effective_operator(path, material, temperature=None):
-    """Infinite-medium operator that OpenMC transports for one material.
+def effective_operator(path, material, temperature=None, sampling="ideal"):
+    """Infinite-medium operator of one material's data.
 
-    Scattering is what the MG collision actually does: scatter branch
-    (total - absorption)/total, outgoing group from the scatter matrix
-    divided by the multiplicity, weight times the multiplicity.
+    Scattering: scatter branch (total - absorption)/total, weight times the
+    multiplicity M, and the outgoing group drawn from
+      - sampling="ideal": the scatter row nu-scatter/M, which is what the
+        data mean;
+      - sampling="openmc": the nu-scatter row, which is what OpenMC's MG
+        collision actually does (ScattData::sample_energy on the stored
+        nu-scatter matrix, then wgt *= mult).
+    The two agree wherever M is constant along a row. Where M varies along
+    a row ((n,2n) in the TRIGA library's fast rows), OpenMC counts it twice
+    (found 2026-12-04; constant_multiplicity_library is the remedy). N1's
+    transposed libraries have constant rows, so for them both are exact.
 
     Returns
     -------
@@ -208,6 +216,10 @@ def effective_operator(path, material, temperature=None):
         total = data["total"][()]
         absorption = data["absorption"][()]
         plain = np.where(M > 0, N0 / np.where(M > 0, M, 1), 0.0)
+        if sampling == "openmc":
+            plain = N0
+        elif sampling != "ideal":
+            raise ValueError(f"sampling {sampling!r}")
         row = plain.sum(1)
         p_out = plain / np.where(row > 0, row, 1)[:, None]
         scatter = (total - absorption)[:, None] * p_out * M
@@ -220,6 +232,46 @@ def effective_operator(path, material, temperature=None):
     return {"total": total, "absorption": absorption, "scatter": scatter,
             "p_out": p_out, "multiplicity": M, "Mp": Mp, "Md": Md,
             "decay_rate": lam, "inv_v": inv_v}
+
+
+def constant_multiplicity_library(src, dst):
+    """Copy of an MGXS library in which OpenMC samples the intended
+    scattering exactly: every row's multiplicity is made constant,
+    c_g = sum_g' nuSs(g->g') / sum_g' (nuSs/M)(g->g'), with nu-scatter,
+    total and absorption unchanged. OpenMC then emits nuSs(g->g') / sum
+    (nuSs/M) secondaries into g' per scatter, the intended yield, and
+    absorption + sum nuSs / c = absorption + sum nuSs / M keeps the
+    balance. Rows whose multiplicity is already constant are untouched.
+
+    Returns {"materials": int, "rows_changed": int}."""
+    import shutil
+    dst = Path(dst)
+    shutil.copyfile(src, dst)
+    report = {"materials": 0, "rows_changed": 0}
+    with h5py.File(dst, "r+") as f:
+        G = int(f.attrs["energy_groups"])
+        for name, group in f.items():
+            if not isinstance(group, h5py.Group):
+                continue
+            nb, fmt = adjoint_lib._nbins(group)
+            for key, data in group.items():
+                if key == "kTs" or not isinstance(data, h5py.Group):
+                    continue
+                sd = data["scatter_data"]
+                N, M = adjoint_lib._dense(sd, G, nb)
+                N0 = N[..., 0] if fmt == "legendre" else N.sum(2)
+                plain = np.where(M > 0, N0 / np.where(M > 0, M, 1), 0.0)
+                Mc = M.copy()
+                for g in range(G):
+                    nz = N0[g] != 0
+                    if nz.any() and np.ptp(M[g][nz]) > 1e-12:
+                        Mc[g, :] = N0[g].sum() / plain[g].sum()
+                        report["rows_changed"] += 1
+                    elif nz.any():
+                        Mc[g, :] = M[g][nz][0]
+                adjoint_lib._write_sparse(sd, N, Mc)
+            report["materials"] += 1
+    return report
 
 
 def second_moment_radius(op):

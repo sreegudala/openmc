@@ -16,7 +16,8 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "reference"))
 
 import adjoint_lib  # noqa: E402
-from adjoint_noise_lib import (effective_operator, infinite_k,  # noqa: E402
+from adjoint_noise_lib import (constant_multiplicity_library,  # noqa: E402
+                               effective_operator, infinite_k,
                                make_adjoint_noise_library, production_matrices)
 from build import make_library  # noqa: E402
 sys.path.insert(0, str(HERE.parent / "stage7"))
@@ -104,3 +105,35 @@ def test_effective_operator_is_transpose(forward, tmp_path):
                                    rtol=1e-15)
         np.testing.assert_array_equal(oa["decay_rate"], of["decay_rate"])
         np.testing.assert_array_equal(oa["inv_v"], of["inv_v"])
+
+
+def test_constant_multiplicity_library(tmp_path):
+    """OpenMC samples the outgoing group from the nu-scatter row and then
+    multiplies by M, so a row with varying M (the fixture's 'mod') is
+    counted twice; constant_multiplicity_library makes OpenMC's sampling
+    equal the data's intended operator, and leaves the transposed library
+    unchanged."""
+    cm = tmp_path / "cm.h5"
+    report = constant_multiplicity_library(FIXTURE, cm)
+    assert report["rows_changed"] >= 1
+    ideal = effective_operator(FIXTURE, "mod")
+    before = effective_operator(FIXTURE, "mod", sampling="openmc")
+    after = effective_operator(cm, "mod", sampling="openmc")
+    assert np.abs(before["scatter"] - ideal["scatter"]).max() > 1e-6
+    np.testing.assert_allclose(after["scatter"], ideal["scatter"],
+                               rtol=1e-12, atol=1e-15)
+    with h5py.File(FIXTURE, "r") as f:
+        names = [n for n, g in f.items() if isinstance(g, h5py.Group)]
+    for name in names:
+        np.testing.assert_allclose(
+            effective_operator(cm, name, sampling="openmc")["scatter"],
+            effective_operator(FIXTURE, name)["scatter"], rtol=1e-12,
+            atol=1e-15)
+    a, b = tmp_path / "a.h5", tmp_path / "b.h5"
+    make_adjoint_noise_library(FIXTURE, a)
+    make_adjoint_noise_library(cm, b)
+    da, db = _datasets(a), _datasets(b)
+    for key in da:
+        for name in da[key]:
+            np.testing.assert_allclose(db[key][name], da[key][name],
+                                       rtol=1e-14, atol=0)

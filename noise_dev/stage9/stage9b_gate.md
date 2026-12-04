@@ -422,3 +422,57 @@ Windowed prescribed forward at 1 Hz, against the unwindowed one (σ 0.3 %):
 
 **If the bias is windows × cancellation:** (a) is 0, and (b) and (c) are
 below +48 %. **If windows alone:** all three are about +48 %.
+
+### Review of 2026-12-04 and round 7 (planned)
+
+**Item 2: OpenMC's multiplicity double count is the leading candidate for
+the mesh-independent gap.** Confirmed in the source.
+- **What OpenMC does.** `XsData` passes the stored ν-scatter matrix to
+  `ScattDataHistogram::init`, which normalises each row into `energy`.
+  `ScattData::sample_energy` draws the outgoing group from that ν-scatter
+  row, and `sample` then multiplies the weight by `mult`. Where M varies
+  along a row, it is counted twice.
+- **Why the earlier checks missed it.** `effective_operator` modelled the
+  intended sampling (outgoing group from ν-scatter/M). Every "exact
+  transposition" check compared against that, not against OpenMC.
+  - It now takes `sampling="openmc"`.
+  - New `constant_multiplicity_library` sets each row to the constant c_g
+    = Σν-scatter / Σ(ν-scatter/M). OpenMC then samples exactly the
+    intended operator, the balance is unchanged, and N1's transposed
+    library is identical (unit test).
+- **Where it matters.**
+  - The forward N5 library has row-varying M in 142 rows (fast rows with
+    (n,2n)). Its game over-multiplies there.
+  - N1's transposed library has constant rows and is exact.
+  - Per fuel, k∞ with OpenMC's sampling exceeds the intended k∞ by +0.25
+    to +10.5 pcm (median +1.7). The sign is right for a transposed game
+    that looks "less critical" (gap −7.1 ± 2.3 pcm).
+- **Round 7 (J7):** the forward vector k with the constant-multiplicity
+  library, like for like with the plain forward run (seed 1001, flat
+  window, 2·10⁵ × (100 + 1600), σ about 1 pcm).
+  - **Prediction:** it falls below 1.00148 by a few pcm, toward the
+    pooled transposed k.
+  - **If it falls by about 7 pcm:** the mesh-independent gap is OpenMC's
+    double count in the forward game, and the transposed game is right.
+
+**Item 1: a cancellation that keeps windowed weights unbiased** (to try
+if round 6 confirms windows × cancellation).
+- **The estimator.** Within a bin, average wᵢ/cᵢ, with cᵢ the window centre
+  at site i, and give each site m·cᵢ.
+- **Why it helps.** With CADIS (cᵢ ∝ 1/Iᵢ), this preserves Σ wᵢIᵢ
+  exactly, where plain averaging inflates it. Without windows (cᵢ
+  constant) it reduces to plain cancellation.
+- **What it may also explain.** The adjoint's −5.6 (h/h_A)² pcm
+  "smoothing" may be a milder form of the same effect, since those runs
+  used windows.
+
+**Item 3: pin `noise.keff` from a dedicated run.**
+- Today's `noise.keff` (1.00137) is 11–15 pcm below this library's
+  measured forward k (1.00148–1.00152), which accounts for N5's G₀ tilt.
+- J7 gives the k of the corrected forward library to about 1 pcm (9a
+  required σ ≤ 3 pcm).
+- Once the forward library is corrected, both games share one k.
+- Changing `noise.keff` for 9b needs an amendment.
+- The reviewer reports, from ce_mg_triga, that the vector and matrix
+  files are about 4 pcm apart at that precision. That is consistent with
+  N5's transposed vector − matrix −48 ± 23 pcm being statistics.

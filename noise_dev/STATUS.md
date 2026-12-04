@@ -23,6 +23,8 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 ## Next
 
 - All design stages are now passed. What remains is in the open items:
+  - J7: forward k with the constant-multiplicity library (tests the
+    double count as the mesh-independent adjoint gap; pins `noise.keff`);
   - noise-mode weight windows bias the generation game: the windowed
     prescribed forward is +46 % at 1–10 Hz (round 5). Round 6 separates
     windows from cancellation. It bears on the 9b adjoints, which all used
@@ -34,7 +36,8 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   second moment infinite (`adjoint_noise_lib.second_moment_radius` ≥ 1; N3x
   has 2.05). Check this for every adjoint test material; the TRIGA library
   needs windows (N3c, implemented 2026-11-22).
-- **OpenMC MG multiplicity (found in ce_mg_triga 540ab07).** MGMC samples
+- **OpenMC MG multiplicity (found in ce_mg_triga 540ab07; confirmed in
+  this source 2026-12-04, `scattdata.cpp`).** MGMC samples
   the outgoing group from the nu-scatter row and then multiplies by M,
   so a multiplicity that varies along a row is counted twice
   (`ce_mg_triga/openmc_issues/ISSUE_mg_multiplicity_row.md`, not posted).
@@ -60,7 +63,13 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   - **A mesh-independent gap** of −6.2 ± 1.9 pcm in the adjoint game. It
     persists without cancellation (−6.6 ± 2.5 over six frequencies) and
     matches the eigenvalue gap; combined, −7.1 ± 2.3 pcm, about 1 % on the
-    plateau. Mechanism not found.
+    plateau.
+    - Leading candidate (2026-12-04): OpenMC samples the outgoing group
+      from the ν-scatter row and then multiplies by M. The forward
+      library's 142 row-varying-M rows ((n,2n)) are therefore counted
+      twice, which raises the forward k∞ by +0.25 to +10.5 pcm per fuel.
+    - The transposed library has constant rows and is exact.
+    - J7 (constant-multiplicity forward k) tests this.
   - Excluded so far: the transposed data, the angular transposition, the
     static phase and sampled source, the contraction, radial averaging,
     and heavy tails.
@@ -147,6 +156,13 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 
 ## Log
 
+- 2026-12-04: review items recorded (`stage9/stage9b_gate.md`).
+  - OpenMC's double counting of row-varying multiplicity is confirmed in
+    `scattdata.cpp`. It makes the forward game, not the transposed one,
+    over-multiply: +0.25 to +10.5 pcm in k∞ per fuel.
+  - Added `effective_operator(sampling="openmc")`,
+    `constant_multiplicity_library` (unit test) and `kadj --const-mult`.
+  - J7 measures the full-core effect.
 - 2026-12-03: round 5. The windowed prescribed forward (CADIS from the
   arc0 adjoint map, mesh A) is +46 % at all detectors, with a G₀-like
   phase lag; noise-mode windows bias the fission-generation game.
