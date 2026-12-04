@@ -63,10 +63,29 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
     plateau. Mechanism not found.
   - Excluded so far: the transposed data, the angular transposition, the
     static phase and sampled source, the contraction, radial averaging,
-    and heavy tails. Weight windows, used in every biased run and in no
-    reference forward run, are untested.
+    and heavy tails.
+  - Weight windows were used in every biased run and in no reference
+    forward run. Round 5 showed they bias the generation game (next item),
+    so both parts of the gap may come from windows rather than the
+    adjoint.
   - No cancellation costs the same as mesh A up to 10 Hz, 1.7× at 30 Hz,
     and more than 24 h at 100 Hz.
+- **Noise-mode weight windows bias the fission-generation game (Stage
+  9b round 5, 2026-12-03).** The prescribed forward with forward-game
+  CADIS windows (from the arc0 adjoint map) and cancellation mesh A is
+  +46 % at all twelve detectors at 1–10 Hz.
+  - The phase lag grows with frequency like G₀'s, so the bias acts like
+    about +200 pcm of reactivity.
+  - Excluded: tally normalisation, and the particle-level split, roulette
+    and kill, which all preserve expectation.
+  - N3c never combined windows with fission in a heterogeneous problem.
+  - Leading hypothesis: windows × cancellation. CADIS makes weight ∝
+    1/importance, and averaging that within a bin over-weights the
+    important sites.
+  - Round 6 (no cancellation; mesh A at 2000 particles per batch; mesh B,
+    all at 1 Hz) separates the two.
+  - Until it is resolved, windowed noise results, including all 9b
+    adjoints, are suspect.
 - **`noise.keff` against the TRIGA model's k.** The forward vector k under
   the flat window is 1.00148 ± 0.00001, and the 9b static generations give
   1.00152. Both are 11–15 pcm above ce_mg_triga's 1.00137 used as
