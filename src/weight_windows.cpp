@@ -278,13 +278,16 @@ void WeightWindows::set_mesh(const Mesh* mesh)
 std::pair<bool, WeightWindow> WeightWindows::get_weight_window(
   const Particle& p) const
 {
+  return get_weight_window(p.r(), p.E(), p.type());
+}
+
+std::pair<bool, WeightWindow> WeightWindows::get_weight_window(
+  Position r, double E, ParticleType type) const
+{
   // check for particle type
-  if (particle_type_ != p.type()) {
+  if (particle_type_ != type) {
     return {false, {}};
   }
-
-  // particle energy
-  double E = p.E();
 
   // check to make sure energy is in range, expects sorted energy values
   if (E < energy_bounds_.front() || E > energy_bounds_.back())
@@ -292,7 +295,7 @@ std::pair<bool, WeightWindow> WeightWindows::get_weight_window(
 
   // Get mesh index for particle's position
   const auto& mesh = this->mesh();
-  int mesh_bin = mesh->get_bin(p.r());
+  int mesh_bin = mesh->get_bin(r);
 
   // particle is outside the weight window mesh
   if (mesh_bin < 0)
@@ -933,9 +936,15 @@ void WeightWindowsGenerator::update() const
 
 std::pair<bool, WeightWindow> search_weight_window(const Particle& p)
 {
+  return search_weight_window(p.r(), p.E(), p.type());
+}
+
+std::pair<bool, WeightWindow> search_weight_window(
+  Position r, double E, ParticleType type)
+{
   // TODO: this is a linear search - should do something more clever
   for (const auto& ww : variance_reduction::weight_windows) {
-    auto [ww_found, weight_window] = ww->get_weight_window(p);
+    auto [ww_found, weight_window] = ww->get_weight_window(r, E, type);
     if (ww_found)
       return {true, weight_window};
   }

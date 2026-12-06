@@ -476,3 +476,66 @@ if round 6 confirms windows × cancellation).
 - The reviewer reports, from ce_mg_triga, that the vector and matrix
   files are about 4 pcm apart at that precision. That is consistent with
   N5's transposed vector − matrix −48 ± 23 pcm being statistics.
+
+### J7 and round 6 results (2026-12-05)
+
+**J7: OpenMC's multiplicity double count is the mesh-independent gap.**
+- Forward vector k with the constant-multiplicity library: 1.001392 ±
+  0.000010 (seed 1001, job 3642561), against the plain forward 1.001484 ±
+  0.000010 on the same seeds.
+- Paired difference −9.2 ± 1.0 pcm. Transposed (pooled) minus the corrected
+  forward: +1.3 ± 5.6 pcm, so the eigenvalue gap closes.
+- The noise game's mesh-independent gap was −6.6 ± 2.5 pcm (fit −6.2 ±
+  1.9). The double count predicts −9.2 ± 1.0, consistent.
+- **So the adjoint (transposed) game was right.** The forward game
+  over-multiplies by about 9 pcm through OpenMC's sampling of the 142
+  row-varying-M rows. Forward noise results with the plain library are
+  about 1.3 % high on the plateau.
+- **`noise.keff` for this library, pinned:** 1.001392 ± 0.000010 (σ ≤ 3
+  pcm, as 9a). It is 2 pcm from ce_mg_triga's 1.00137. With the corrected
+  library both games share it.
+
+**Round 6: windows × cancellation is confirmed** (jobs 3642359–3642361,
+windowed prescribed forward, 1 Hz, arc0).
+
+| cancellation | particles per batch | windowed / unwindowed − 1 |
+|---|---|---|
+| none | 10⁴ | −0.4 ± 0.5 % |
+| B | 10⁴ | +2.4 ± 0.5 % |
+| A | 2000 | +14.9 ± 0.5 % |
+| A | 10⁴ | +47.9 ± 0.5 % |
+
+- Windows alone are unbiased. Plain averaging of windowed weights is
+  biased, and the bias grows with bin size and occupancy.
+- The 9b adjoints (windows plus mesh A or B) carry this effect. It is the
+  likely origin of their mesh-dependent −5.6 (h/h_A)² pcm, with the sign
+  set by how far their rr-based windows are from the adjoint game's own
+  importance.
+
+**Review item 1, the window-relative estimator: not safe as a default.**
+- It is implemented as the opt-in noise setting `cancellation_windowed`:
+  average w/c in each bin, give each site c·mean. A position-based window
+  lookup supports it (`WeightWindows::get_weight_window(r, E, type)`).
+- It preserves Σ wᵢIᵢ only if c ∝ 1/I for the game's own importance.
+  Otherwise it creates weight.
+- In a reflective box (flat importance) with two-valued windows it grew
+  Σ|w| ×10⁴ and diverged, while plain averaging converged (unit test
+  `test_noise_cancellation_windowed_needs_cadis`).
+- **The structural fix** is a cancellation mesh nested in the window mesh,
+  so that a bin never mixes windows. Run option: `--fwd-cancel W` /
+  `--adj-cancel W`, the 5 cm window mesh, 2.9·10⁶ bins with the 70 groups;
+  about 2.3× the cost of mesh A per generation.
+
+### Round 8 (planned): nested cancellation, 1 Hz, prescribed forward
+
+1. Windowed, cancellation W, 20 × 300 × 10⁴. **Prediction:** unbiased
+   within its own unwindowed smoothing (run 2).
+2. Unwindowed, cancellation W, 20 × 150 × 10⁴: W's plain smoothing against
+   mesh A.
+3. Windowed, mesh A, `--cancel-windowed`, 20 × 300 × 10⁴. The forward
+   windows are CADIS for arc0, so this tests the estimator where its
+   condition roughly holds. It may diverge.
+
+**Then:** rerun 9b reciprocity with the corrected forward library,
+`noise.keff` 1.001392, and adjoints with windows plus mesh W or no
+cancellation. This needs an amendment.

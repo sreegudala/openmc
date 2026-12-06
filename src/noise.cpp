@@ -871,6 +871,17 @@ int64_t sample_noise_source()
 //! reduced over MPI ranks and every site in a bin takes the bin's mean weight;
 //! the total complex weight per bin is preserved. Sites outside the mesh are
 //! left unchanged. Returns the number of sites removed by roulette.
+//!
+//! Weight windows make w ~ 1/importance, so plain averaging over a bin that
+//! mixes sites of different windows moves weight toward the important sites
+//! (a bias that grows with bin size and occupancy, Stage 9b rounds 5-6).
+//! With windows on, the cancellation mesh should therefore nest in the
+//! window mesh. Experimental (settings::noise_cancellation_windowed, off by
+//! default): each site's weight is taken relative to its window centre c,
+//! the bin averages w/c and each site gets c times that mean. This keeps
+//! sum(w I) only if c ~ 1/I for the game's own importance; otherwise it
+//! creates weight and the game can diverge (test_noise.py). Without windows
+//! c = 1 and this is plain averaging.
 int64_t cancel_and_roulette(SharedArray<SourceSite>& bank, int64_t id_base)
 {
   const auto& mesh = *model::meshes[settings::noise_cancellation_mesh];
@@ -879,8 +890,24 @@ int64_t cancel_and_roulette(SharedArray<SourceSite>& bank, int64_t id_base)
                    : 1;
   int64_t n_bins = static_cast<int64_t>(mesh.n_bins()) * n_groups;
 
-  // Per-bin sums: re, im, count
-  vector<double> sums(3 * n_bins, 0.0);
+  // Window centre of each site (1 without windows): the weight scale in
+  // which sites of one bin are averaged
+  bool windowed =
+    settings::weight_windows_on && settings::noise_cancellation_windowed;
+  vector<double> centre(bank.size(), 1.0);
+  if (windowed) {
+#pragma omp parallel for
+    for (int64_t i = 0; i < bank.size(); ++i) {
+      int g = static_cast<int>(bank[i].E);
+      auto [found, ww] = search_weight_window(
+        bank[i].r, data::mg.energy_bin_avg_[g], ParticleType::neutron());
+      if (found && ww.is_valid())
+        centre[i] = 0.5 * (ww.lower_weight + ww.upper_weight);
+    }
+  }
+
+  // Per-bin sums: re and im of w / c, count, sum of c
+  vector<double> sums(4 * n_bins, 0.0);
   vector<int64_t> bin(bank.size());
   double abs_before = 0.0;
   double abs_outside = 0.0;
@@ -896,9 +923,10 @@ int64_t cancel_and_roulette(SharedArray<SourceSite>& bank, int64_t id_base)
     int64_t k = static_cast<int64_t>(b) * n_groups +
                 (n_groups > 1 ? static_cast<int>(bank[i].E) : 0);
     bin[i] = k;
-    sums[3 * k] += bank[i].wgt;
-    sums[3 * k + 1] += bank[i].wgt_im;
-    sums[3 * k + 2] += 1.0;
+    sums[4 * k] += bank[i].wgt / centre[i];
+    sums[4 * k + 1] += bank[i].wgt_im / centre[i];
+    sums[4 * k + 2] += 1.0;
+    sums[4 * k + 3] += centre[i];
   }
 #ifdef OPENMC_MPI
   MPI_Allreduce(MPI_IN_PLACE, sums.data(), sums.size(), MPI_DOUBLE, MPI_SUM,
@@ -920,8 +948,8 @@ int64_t cancel_and_roulette(SharedArray<SourceSite>& bank, int64_t id_base)
     SourceSite site = bank[i];
     if (bin[i] >= 0) {
       int64_t k = bin[i];
-      site.wgt = sums[3 * k] / sums[3 * k + 2];
-      site.wgt_im = sums[3 * k + 1] / sums[3 * k + 2];
+      site.wgt = centre[i] * sums[4 * k] / sums[4 * k + 2];
+      site.wgt_im = centre[i] * sums[4 * k + 1] / sums[4 * k + 2];
     }
     double w_abs = std::hypot(site.wgt, site.wgt_im);
     if (settings::noise_cancellation_roulette && w_abs < cutoff()) {
@@ -948,8 +976,9 @@ int64_t cancel_and_roulette(SharedArray<SourceSite>& bank, int64_t id_base)
   double abs_after = diag[3];
   double occupied = 0.0;
   for (int64_t k = 0; k < n_bins; ++k) {
-    if (sums[3 * k + 2] > 0.0) {
-      abs_after += std::hypot(sums[3 * k], sums[3 * k + 1]);
+    if (sums[4 * k + 2] > 0.0) {
+      abs_after += std::hypot(sums[4 * k], sums[4 * k + 1]) *
+                   sums[4 * k + 3] / sums[4 * k + 2];
       occupied += 1.0;
     }
   }

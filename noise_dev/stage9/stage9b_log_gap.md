@@ -79,6 +79,48 @@
     ww arc4: windowed -8.9605e-06+1.3878e-06j (0.051) / unwindowed - 1 +0.4617 (sigma 0.0515), phase -1.93 deg; T 393584s, FOM ratio 0.01
     ww arc5: windowed -4.1104e-06+6.8162e-07j (0.048) / unwindowed - 1 +0.5207 (sigma 0.0482), phase -2.60 deg; T 393584s, FOM ratio 0.02
     sum|w| prescribed, ww: generation ratio 0.9944 (969 generations fitted), peak/first 1.34, generations/batch 687 -> ok
+  ww_cB: 20 replicas, T 306514s
+    ww_cB det0: windowed -4.1381e-05+5.0377e-06j (0.009) / unwindowed - 1 +0.0165 (sigma 0.0099), phase -0.02 deg; T 306514s, FOM ratio 0.18
+    ww_cB det1: windowed -1.1353e-05+1.4907e-06j (0.033) / unwindowed - 1 -0.0042 (sigma 0.0333), phase -0.59 deg; T 306514s, FOM ratio 0.02
+    ww_cB det2: windowed -3.1262e-06+4.0600e-07j (0.039) / unwindowed - 1 +0.0367 (sigma 0.0400), phase -0.51 deg; T 306514s, FOM ratio 0.04
+    ww_cB det3: windowed -9.7025e-07+1.3823e-07j (0.085) / unwindowed - 1 +0.0941 (sigma 0.0855), phase -1.26 deg; T 306514s, FOM ratio 0.01
+    ww_cB det4: windowed -2.9253e-07+5.2660e-08j (0.186) / unwindowed - 1 -0.0349 (sigma 0.1865), phase -3.39 deg; T 306514s, FOM ratio 0.00
+    ww_cB det5: windowed -1.1487e-07+1.0483e-08j (0.188) / unwindowed - 1 -0.0467 (sigma 0.1889), phase +1.41 deg; T 306514s, FOM ratio 0.01
+    ww_cB arc0: windowed -5.2823e-04+6.5743e-05j (0.004) / unwindowed - 1 +0.0244 (sigma 0.0050), phase -0.15 deg; T 306514s, FOM ratio 0.54
+    ww_cB arc1: windowed -1.6157e-04+1.9924e-05j (0.004) / unwindowed - 1 +0.0217 (sigma 0.0052), phase -0.13 deg; T 306514s, FOM ratio 0.69
+    ww_cB arc2: windowed -4.7091e-05+5.8597e-06j (0.008) / unwindowed - 1 +0.0074 (sigma 0.0089), phase -0.21 deg; T 306514s, FOM ratio 0.24
+    ww_cB arc3: windowed -1.6160e-05+1.9403e-06j (0.044) / unwindowed - 1 +0.0330 (sigma 0.0439), phase -0.01 deg; T 306514s, FOM ratio 0.01
+    ww_cB arc4: windowed -6.5187e-06+8.0639e-07j (0.061) / unwindowed - 1 +0.0588 (sigma 0.0613), phase -0.18 deg; T 306514s, FOM ratio 0.01
+    ww_cB arc5: windowed -2.7359e-06+3.8271e-07j (0.084) / unwindowed - 1 +0.0083 (sigma 0.0847), phase -1.15 deg; T 306514s, FOM ratio 0.01
+    sum|w| prescribed, ww_cB: generation ratio 0.9934 (834 generations fitted), peak/first 1.31, generations/batch 584 -> ok
+  ww_cnone: 20 replicas, T 280268s
+    ww_cnone det0: windowed -4.0977e-05+4.8997e-06j (0.010) / unwindowed - 1 +0.0063 (sigma 0.0106), phase +0.10 deg; T 280268s, FOM ratio 0.17
+    ww_cnone det1: windowed -1.1468e-05+1.2281e-06j (0.031) / unwindowed - 1 +0.0031 (sigma 0.0310), phase +0.78 deg; T 280268s, FOM ratio 0.02
+    ww_cnone det2: windowed -2.8382e-06+2.9608e-07j (0.054) / unwindowed - 1 -0.0616 (sigma 0.0540), phase +0.93 deg; T 280268s, FOM ratio 0.02
+    ww_cnone det3: windowed -8.9658e-07+1.0672e-07j (0.070) / unwindowed - 1 +0.0080 (sigma 0.0709), phase +0.06 deg; T 280268s, FOM ratio 0.02
+    ww_cnone det4: windowed -3.4857e-07+3.4775e-08j (0.127) / unwindowed - 1 +0.1374 (sigma 0.1269), phase +1.12 deg; T 280268s, FOM ratio 0.01
+    ww_cnone det5: windowed -6.4574e-08+4.7776e-09j (0.251) / unwindowed - 1 -0.4649 (sigma 0.2520), phase +2.39 deg; T 280268s, FOM ratio 0.01
+    ww_cnone arc0: windowed -5.1388e-04+6.2698e-05j (0.004) / unwindowed - 1 -0.0037 (sigma 0.0047), phase -0.02 deg; T 280268s, FOM ratio 0.73
+    ww_cnone arc1: windowed -1.5741e-04+1.8941e-05j (0.004) / unwindowed - 1 -0.0050 (sigma 0.0053), phase +0.04 deg; T 280268s, FOM ratio 0.68
+    ww_cnone arc2: windowed -4.6307e-05+5.6256e-06j (0.011) / unwindowed - 1 -0.0097 (sigma 0.0116), phase -0.04 deg; T 280268s, FOM ratio 0.15
+    ww_cnone arc3: windowed -1.6197e-05+2.1610e-06j (0.037) / unwindowed - 1 +0.0370 (sigma 0.0375), phase -0.76 deg; T 280268s, FOM ratio 0.02
+    ww_cnone arc4: windowed -7.2257e-06+8.7385e-07j (0.065) / unwindowed - 1 +0.1733 (sigma 0.0650), phase -0.02 deg; T 280268s, FOM ratio 0.01
+    ww_cnone arc5: windowed -2.9303e-06+3.3821e-07j (0.100) / unwindowed - 1 +0.0766 (sigma 0.1005), phase +0.23 deg; T 280268s, FOM ratio 0.01
+    sum|w| prescribed, ww_cnone: generation ratio 0.9937 (857 generations fitted), peak/first 1.31, generations/batch 599 -> ok
+  ww_p2000: 20 replicas, T 342058s
+    ww_p2000 det0: windowed -4.6757e-05+6.2823e-06j (0.010) / unwindowed - 1 +0.1504 (sigma 0.0102), phase -0.73 deg; T 342058s, FOM ratio 0.15
+    ww_p2000 det1: windowed -1.3071e-05+1.6208e-06j (0.026) / unwindowed - 1 +0.1455 (sigma 0.0265), phase -0.18 deg; T 342058s, FOM ratio 0.03
+    ww_p2000 det2: windowed -3.6651e-06+4.9880e-07j (0.055) / unwindowed - 1 +0.2164 (sigma 0.0558), phase -0.86 deg; T 342058s, FOM ratio 0.02
+    ww_p2000 det3: windowed -1.1731e-06+1.5917e-07j (0.066) / unwindowed - 1 +0.3217 (sigma 0.0667), phase -0.88 deg; T 342058s, FOM ratio 0.02
+    ww_p2000 det4: windowed -3.6362e-07+5.3290e-08j (0.144) / unwindowed - 1 +0.1932 (sigma 0.1447), phase -1.52 deg; T 342058s, FOM ratio 0.00
+    ww_p2000 det5: windowed -2.5926e-07+3.6268e-08j (0.189) / unwindowed - 1 +1.1635 (sigma 0.1904), phase -1.34 deg; T 342058s, FOM ratio 0.01
+    ww_p2000 arc0: windowed -5.9131e-04+8.0633e-05j (0.004) / unwindowed - 1 +0.1485 (sigma 0.0049), phase -0.82 deg; T 342058s, FOM ratio 0.52
+    ww_p2000 arc1: windowed -1.8129e-04+2.4584e-05j (0.004) / unwindowed - 1 +0.1482 (sigma 0.0051), phase -0.82 deg; T 342058s, FOM ratio 0.66
+    ww_p2000 arc2: windowed -5.4378e-05+7.3588e-06j (0.010) / unwindowed - 1 +0.1649 (sigma 0.0109), phase -0.82 deg; T 342058s, FOM ratio 0.14
+    ww_p2000 arc3: windowed -1.8923e-05+2.3557e-06j (0.029) / unwindowed - 1 +0.2102 (sigma 0.0293), phase -0.26 deg; T 342058s, FOM ratio 0.03
+    ww_p2000 arc4: windowed -7.8931e-06+1.0469e-06j (0.064) / unwindowed - 1 +0.2835 (sigma 0.0638), phase -0.68 deg; T 342058s, FOM ratio 0.01
+    ww_p2000 arc5: windowed -2.8076e-06+3.4481e-07j (0.089) / unwindowed - 1 +0.0324 (sigma 0.0895), phase -0.19 deg; T 342058s, FOM ratio 0.01
+    sum|w| prescribed, ww_p2000: generation ratio 0.9939 (624 generations fitted), peak/first 1.32, generations/batch 380 -> ok
 
 ## 3 Hz: S_tot 2.4807e-04 source neutrons per static particle; T 394457s; generations/batch 746
   det0: prescribed -3.9442e-05+6.6958e-06j (0.002), sampled -3.9558e-05+6.7335e-06j (0.007); |presc/sampled| - 1 -0.0030 (sigma 0.0077), phase +0.03 deg
@@ -190,6 +232,24 @@ forward windows, ww arc0, 3 frequencies: windowed / unwindowed - 1 +0.4594 +- 0.
 forward windows, ww arc3, 3 frequencies: windowed / unwindowed - 1 +0.4705 +- 0.0177, chi2 0.3 / 2
 
 forward windows, ww arc5, 3 frequencies: windowed / unwindowed - 1 +0.5112 +- 0.0353, chi2 0.1 / 2
+
+forward windows, ww_cB arc0, 1 frequencies: windowed / unwindowed - 1 +0.0244 +- 0.0050, chi2 0.0 / 0
+
+forward windows, ww_cB arc3, 1 frequencies: windowed / unwindowed - 1 +0.0330 +- 0.0439, chi2 0.0 / 0
+
+forward windows, ww_cB arc5, 1 frequencies: windowed / unwindowed - 1 +0.0083 +- 0.0847, chi2 0.0 / 0
+
+forward windows, ww_cnone arc0, 1 frequencies: windowed / unwindowed - 1 -0.0037 +- 0.0047, chi2 0.0 / 0
+
+forward windows, ww_cnone arc3, 1 frequencies: windowed / unwindowed - 1 +0.0370 +- 0.0375, chi2 0.0 / 0
+
+forward windows, ww_cnone arc5, 1 frequencies: windowed / unwindowed - 1 +0.0766 +- 0.1005, chi2 0.0 / 0
+
+forward windows, ww_p2000 arc0, 1 frequencies: windowed / unwindowed - 1 +0.1485 +- 0.0049, chi2 0.0 / 0
+
+forward windows, ww_p2000 arc3, 1 frequencies: windowed / unwindowed - 1 +0.2102 +- 0.0293, chi2 0.0 / 0
+
+forward windows, ww_p2000 arc5, 1 frequencies: windowed / unwindowed - 1 +0.0324 +- 0.0895, chi2 0.0 / 0
 
 prescribed against adjoint, cancellation A, 27 points: drho -9.9 +- 2.4 pcm, chi2 26.1 / 26
 

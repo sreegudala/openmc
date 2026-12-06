@@ -23,12 +23,12 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 ## Next
 
 - All design stages are now passed. What remains is in the open items:
-  - J7: forward k with the constant-multiplicity library (tests the
-    double count as the mesh-independent adjoint gap; pins `noise.keff`);
-  - noise-mode weight windows bias the generation game: the windowed
-    prescribed forward is +46 % at 1–10 Hz (round 5). Round 6 separates
-    windows from cancellation. It bears on the 9b adjoints, which all used
-    windows.
+  - round 8: windows with the window-nested cancellation mesh W (C++
+    change: rebuild on LS6);
+  - then rerun 9b reciprocity with the constant-multiplicity forward
+    library, `noise.keff` 1.001392, and adjoints with windows plus W or no
+    cancellation (needs an amendment);
+  - report the OpenMC MG multiplicity double count upstream.
 
 ## Open items and known limitations
 
@@ -56,20 +56,19 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 - **TRIGA adjoint gap (Stage 9b).** The adjoint noise results are low by
   a reactivity-like gap, so the offset scales with G₀. It has two parts
   (`stage9/stage9b_gate.md`, rounds 3–4):
-  - **Cancellation smoothing:** Δρ ≈ −5.6 (h/h_A)² pcm. Mesh-averaged
-    cancellation is biased where the adjoint's importance is steep near
-    the central thimble. It is about −6 pcm with gate mesh A and −22 pcm
-    with mesh C. The forward is unaffected.
+  - **Cancellation × windows:** Δρ ≈ −5.6 (h/h_A)² pcm. It is about −6
+    pcm with gate mesh A and −22 pcm with mesh C. Round 6 showed that
+    plain averaging of windowed weights is biased, so this is most likely
+    the adjoint's windows mixed within cancellation bins.
   - **A mesh-independent gap** of −6.2 ± 1.9 pcm in the adjoint game. It
     persists without cancellation (−6.6 ± 2.5 over six frequencies) and
     matches the eigenvalue gap; combined, −7.1 ± 2.3 pcm, about 1 % on the
     plateau.
-    - Leading candidate (2026-12-04): OpenMC samples the outgoing group
-      from the ν-scatter row and then multiplies by M. The forward
-      library's 142 row-varying-M rows ((n,2n)) are therefore counted
-      twice, which raises the forward k∞ by +0.25 to +10.5 pcm per fuel.
-    - The transposed library has constant rows and is exact.
-    - J7 (constant-multiplicity forward k) tests this.
+    - **Resolved (J7, 2026-12-05): OpenMC's multiplicity double count in
+      the forward game.** The constant-multiplicity forward k is 9.2 ±
+      1.0 pcm lower (1.001392), and the transposed k then matches (+1.3 ±
+      5.6 pcm). The adjoint was right; forward results with the plain
+      library are about 1.3 % high on the plateau.
   - Excluded so far: the transposed data, the angular transposition, the
     static phase and sampled source, the contraction, radial averaging,
     and heavy tails.
@@ -79,27 +78,23 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
     adjoint.
   - No cancellation costs the same as mesh A up to 10 Hz, 1.7× at 30 Hz,
     and more than 24 h at 100 Hz.
-- **Noise-mode weight windows bias the fission-generation game (Stage
-  9b round 5, 2026-12-03).** The prescribed forward with forward-game
-  CADIS windows (from the arc0 adjoint map) and cancellation mesh A is
-  +46 % at all twelve detectors at 1–10 Hz.
-  - The phase lag grows with frequency like G₀'s, so the bias acts like
-    about +200 pcm of reactivity.
-  - Excluded: tally normalisation, and the particle-level split, roulette
-    and kill, which all preserve expectation.
-  - N3c never combined windows with fission in a heterogeneous problem.
-  - Leading hypothesis: windows × cancellation. CADIS makes weight ∝
-    1/importance, and averaging that within a bin over-weights the
-    important sites.
-  - Round 6 (no cancellation; mesh A at 2000 particles per batch; mesh B,
-    all at 1 Hz) separates the two.
-  - Until it is resolved, windowed noise results, including all 9b
-    adjoints, are suspect.
-- **`noise.keff` against the TRIGA model's k.** The forward vector k under
-  the flat window is 1.00148 ± 0.00001, and the 9b static generations give
-  1.00152. Both are 11–15 pcm above ce_mg_triga's 1.00137 used as
-  `noise.keff`. This accounts for N5's G₀ tilt (ρ₀ fit 17 ± 2 pcm).
-  Reciprocity is unaffected, because both games use the same value.
+- **Noise-mode weight windows × cancellation (Stage 9b rounds 5–6,
+  confirmed 2026-12-05).** Windows alone are unbiased (−0.4 ± 0.5 %).
+  - Plain averaging of windowed weights in a bin that mixes windows is
+    biased: the windowed prescribed forward at 1 Hz is +2.4 % with mesh B,
+    +14.9 % with A at 2000 particles per batch, and +47.9 % with A at 10⁴.
+  - With windows on, use a cancellation mesh nested in the window mesh
+    (`W`), or no cancellation.
+  - The window-relative estimator (`noise.cancellation_windowed`) is
+    opt-in only. It diverges unless the window centres are ∝ 1/importance
+    of the game (unit test).
+  - Round 8 tests W.
+- **`noise.keff` against the TRIGA model's k.** The plain forward vector k
+  is 1.00148 ± 0.00001, which includes OpenMC's 9 pcm double count. With
+  the constant-multiplicity library it is 1.001392 ± 0.000010 (J7). That
+  is the value to pin (σ ≤ 3 pcm, as 9a); it is 2 pcm from ce_mg_triga's
+  1.00137. The 11–15 pcm offset that explained N5's G₀ tilt was the double
+  count.
 
 - **MPI.** The local build has no MPI.
   - Stage 1d's 1-vs-4-rank check passed 6/6 on LS6 (job 3624510,
@@ -156,6 +151,15 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 
 ## Log
 
+- 2026-12-05: J7 and round 6.
+  - The adjoint gap's mesh-independent part is OpenMC's multiplicity
+    double count in the forward game: constant-multiplicity forward k
+    −9.2 ± 1.0 pcm, after which the transposed k matches.
+  - The windows × cancellation bias is confirmed: none −0.4 %, B +2.4 %, A
+    +14.9 % (2000 particles per batch) and +47.9 % (10⁴).
+  - The review's window-relative estimator diverges with non-CADIS windows
+    and is opt-in only. Added mesh W (nested in the windows) and the
+    position-based window lookup.
 - 2026-12-04: review items recorded (`stage9/stage9b_gate.md`).
   - OpenMC's double counting of row-varying multiplicity is confirmed in
     `scattdata.cpp`. It makes the forward game, not the transposed one,

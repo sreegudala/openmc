@@ -146,7 +146,17 @@ def cancellation_mesh(kind):
     at the element centres (each cell holds one half element), z edges at
     the fuel-segment boundaries of both element types (zones.json). B: A
     with every interval halved. C: A with every second edge dropped (the
-    adjoint-gap diagnosis: a smoothing bias grows with the bin size)."""
+    adjoint-gap diagnosis: a smoothing bias grows with the bin size).
+    W: the weight-window mesh itself (5 cm). It nests in the window cells,
+    so plain averaging never mixes sites of different windows (rounds 5-6:
+    mixing them biases the game). With the 70 cancellation groups it has
+    2.9e6 bins (93 MB of sums); halving it would need 740 MB."""
+    if kind == "W":
+        wm = window_mesh(base_model(vector_library(), 10, 1))
+        m = openmc.RegularMesh()
+        m.lower_left, m.upper_right = wm.lower_left, wm.upper_right
+        m.dimension = wm.dimension
+        return m
     segs = zones()["fuel_segments"]
     xy = np.array([s["xy_cm"] for s in segs])
     ux = np.unique(xy[:, 0].round(3))
@@ -598,12 +608,14 @@ def gmap_windows(model, f, gmap_from):
 
 
 def prescribed_model(f, particles, batches, ww=None,
-                     gmap_from=None, cancel="A"):
+                     gmap_from=None, cancel="A", cancel_windowed=False):
     model = base_model(vector_library(), particles, batches)
     s = model.settings
     s.noise = {"frequency": f, "eta": eta(f), "keff": KEFF}
     if cancel != "none":
         s.noise["cancellation_mesh"] = cancellation_mesh(cancel)
+    if cancel_windowed:
+        s.noise["cancellation_windowed"] = True
     s.source = prescribed_source(f)[0]
     if ww == "gmap":
         s.weight_windows = [gmap_windows(model, f, gmap_from)]
@@ -628,13 +640,14 @@ def run_prescribed(args):
     # the adjoint's default --ww (cadis) means no windows here
     wtag = (("_ww" if args.ww == "gmap" else "")
             + ("" if args.fwd_cancel == "A" else f"_c{args.fwd_cancel}")
-            + args.tag)
+            + ("_cw" if args.cancel_windowed else "") + args.tag)
     work = HERE / f"work_stage9b_presc{wtag}_{f:g}Hz"
     work.mkdir(exist_ok=True)
     out = run_replicas(
         lambda: prescribed_model(f, args.particles, args.batches,
                                  "gmap" if args.ww == "gmap" else None,
-                                 args.gmap_from, args.fwd_cancel),
+                                 args.gmap_from, args.fwd_cancel,
+                                 args.cancel_windowed),
         work / "reps", n_rep=args.reps, tally_names=("det", "fission"),
         base_seed=args.base_seed + 200000, extra=read_noise)
     R = args.reps
@@ -997,8 +1010,8 @@ def main():
     p.add_argument("--wwmap-from", default="stage9b_fwd_A_1Hz.npz")
     p.add_argument("--detectors", default=",".join(GATE_DETS))
     p.add_argument("--importance", choices=["rr", "forward"], default="rr")
-    p.add_argument("--adj-cancel", choices=["A", "B", "C", "none"],
-                   default="A")
+    p.add_argument("--adj-cancel",
+                   choices=["A", "B", "C", "W", "none"], default="A")
     p.add_argument("--growth-limit", type=float, default=1.0e6)
     p.add_argument("--detector", default="arc0")
     p.add_argument("--ww", choices=["cadis", "flat", "none", "gmap"],
@@ -1016,8 +1029,12 @@ def main():
                    help="also tally the central cell on this many "
                    "equal-area rings (ptr)")
     p.add_argument("--tag", default="", help="output name suffix")
-    p.add_argument("--fwd-cancel", choices=["A", "B", "C", "none"],
-                   default="A", help="prescribed: cancellation mesh")
+    p.add_argument("--fwd-cancel",
+                   choices=["A", "B", "C", "W", "none"], default="A",
+                   help="prescribed: cancellation mesh")
+    p.add_argument("--cancel-windowed", action="store_true",
+                   help="prescribed: the experimental window-relative "
+                   "cancellation (noise cancellation_windowed)")
     p.add_argument("--gmap-from",
                    default="stage9b_adj_arc0_cadis_cnone_s5001_{f:g}Hz.npz",
                    help="prescribed --ww gmap: adjoint file with the "

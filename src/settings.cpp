@@ -95,6 +95,7 @@ double noise_growth_limit {100.0};
 int noise_cancellation_mesh {C_NONE};
 bool noise_cancellation_group {true};
 bool noise_cancellation_roulette {true};
+bool noise_cancellation_windowed {false};
 bool weight_windows_on {false};
 bool weight_window_checkpoint_surface {false};
 bool weight_window_checkpoint_collision {true};
@@ -1435,6 +1436,10 @@ void read_noise_settings(pugi::xml_node node)
     noise_cancellation_roulette =
       get_node_value_bool(node, "cancellation_roulette");
   }
+  if (check_for_node(node, "cancellation_windowed")) {
+    noise_cancellation_windowed =
+      get_node_value_bool(node, "cancellation_windowed");
+  }
   if (check_for_node(node, "max_generations")) {
     noise_max_generations = std::stoi(get_node_value(node, "max_generations"));
     if (noise_max_generations < 1)
@@ -1497,6 +1502,7 @@ void free_memory_settings()
   settings::noise_cancellation_mesh = C_NONE;
   settings::noise_cancellation_group = true;
   settings::noise_cancellation_roulette = true;
+  settings::noise_cancellation_windowed = false;
   noise::reset_settings();
   settings::noise_growth_limit = 100.0;
 }

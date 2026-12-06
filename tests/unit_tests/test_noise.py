@@ -401,3 +401,84 @@ def test_noise_vibration_source_integral(run_in_tmpdir, harmonic):
     # 20000 x 40 gives 1.016 +- 0.020 of the expectation).
     assert abs(m.real - ref.real) <= 4 * np.hypot(s_src[0], s_ref)
     assert abs(m.imag - ref.imag) <= 4 * np.hypot(s_src[1], s_ref)
+
+
+def _cancel_ww_model(lower, windowed):
+    """One-group fissile reflective box (nuSigma_f / Sigma_t = 0.4, so the
+    fission-generation game converges), cancellation on one bin over the
+    whole box, windows on two halves in x with lower bounds `lower`."""
+    groups = openmc.mgxs.EnergyGroups([0.0, 20.0e6])
+    xs = openmc.XSdata('f', groups)
+    xs.order = 0
+    xs.set_total([1.0])
+    xs.set_absorption([0.5])
+    xs.set_scatter_matrix([[[0.5]]])
+    xs.set_nu_fission([0.4])
+    xs.set_chi([1.0])
+    xs.set_inverse_velocity([1.0e-5])
+    lib = openmc.MGXSLibrary(groups)
+    lib.add_xsdata(xs)
+    lib.export_to_hdf5('mgxs.h5')
+    mat = openmc.Material()
+    mat.add_macroscopic('f')
+    mats = openmc.Materials([mat])
+    mats.cross_sections = 'mgxs.h5'
+    box = openmc.model.RectangularParallelepiped(
+        -5, 5, -5, 5, -5, 5, boundary_type='reflective')
+    geom = openmc.Geometry([openmc.Cell(fill=mat, region=-box)])
+    one = openmc.RegularMesh()
+    one.lower_left, one.upper_right, one.dimension = (-5,) * 3, (5,) * 3, \
+        (1, 1, 1)
+    two = openmc.RegularMesh()
+    two.lower_left, two.upper_right, two.dimension = (-5,) * 3, (5,) * 3, \
+        (2, 1, 1)
+    settings = openmc.Settings()
+    settings.energy_mode = 'multi-group'
+    settings.run_mode = 'fixed source'
+    settings.particles = 1000
+    settings.batches = 3
+    settings.source = openmc.IndependentSource(
+        space=openmc.stats.Point((-2.5, 0, 0)),
+        energy=openmc.stats.Discrete([1e6], [1]))
+    settings.noise = {'frequency': 1.0, 'cancellation_mesh': one,
+                      'cancellation_windowed': windowed}
+    settings.weight_windows = openmc.WeightWindows(
+        two, lower_ww_bounds=lower, upper_bound_ratio=5.0, max_split=10)
+    tally = openmc.Tally(name='flux')
+    tally.filters = [openmc.MeshFilter(two), openmc.ComplexPartFilter()]
+    tally.scores = ['flux']
+    return openmc.Model(geom, mats, settings, openmc.Tallies([tally]))
+
+
+def _cancel_ww_flux(lower, windowed):
+    sp = _cancel_ww_model(lower, windowed).run(threads=2)
+    with openmc.StatePoint(sp) as f:
+        return f.get_tally(name='flux').mean.ravel()
+
+
+def test_noise_cancellation_windowed_uniform(run_in_tmpdir):
+    """With uniform windows every site has the same window centre, so the
+    window-relative average is plain averaging (to the round-off of
+    (w / c) c)."""
+    a = _cancel_ww_flux([0.2, 0.2], True)
+    b = _cancel_ww_flux([0.2, 0.2], False)
+    np.testing.assert_allclose(a, b, rtol=1e-12, atol=0)
+
+
+def test_noise_cancellation_windowed_needs_cadis(run_in_tmpdir):
+    """The window-relative average keeps sum(w I) only for windows with
+    c ~ 1/I. Here the importance is flat (reflective box) but the windows
+    are not, so it creates weight and the fission-generation game diverges,
+    while plain averaging converges. This is why the option is off by
+    default."""
+    _cancel_ww_flux([0.05, 0.5], False)
+    with pytest.raises(RuntimeError, match='grew by a factor'):
+        _cancel_ww_flux([0.05, 0.5], True)
+
+
+def test_settings_noise_cancellation_windowed(run_in_tmpdir):
+    s = openmc.Settings()
+    s.noise = {'frequency': 1.0, 'cancellation_windowed': False}
+    s.export_to_xml()
+    s2 = openmc.Settings.from_xml()
+    assert s2.noise['cancellation_windowed'] is False

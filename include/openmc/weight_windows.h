@@ -132,6 +132,13 @@ public:
   //! \param[in] p  Particle to get weight window for
   std::pair<bool, WeightWindow> get_weight_window(const Particle& p) const;
 
+  //! Retrieve the weight window at a position and energy
+  //! \param[in] r  Position
+  //! \param[in] E  Energy [eV] (MG: the group's average energy)
+  //! \param[in] type  Particle type
+  std::pair<bool, WeightWindow> get_weight_window(
+    Position r, double E, ParticleType type) const;
+
   std::array<int, 2> bounds_size() const;
 
   const vector<double>& energy_bounds() const { return energy_bounds_; }
@@ -251,6 +258,8 @@ void free_memory_weight_windows();
 //! Search weight window that apply to a particle
 //! \param[in]  p  Particle to search weight window for
 std::pair<bool, WeightWindow> search_weight_window(const Particle& p);
+std::pair<bool, WeightWindow> search_weight_window(
+  Position r, double E, ParticleType type);
 
 //! Finalize variance reduction objects after all inputs have been read
 void finalize_variance_reduction();

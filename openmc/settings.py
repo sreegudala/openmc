@@ -296,6 +296,15 @@ class Settings:
         :cancellation_roulette:
             Whether the fission bank is rouletted (norm-based, using the
             weight cutoff) after mesh averaging (default True)
+        :cancellation_windowed:
+            Experimental (default False). With weight windows on, average
+            each site's weight relative to its window centre, w/c, and give
+            each site c times the bin mean. This preserves sum(w I) only if
+            c is proportional to 1/I for the game's own importance I; with
+            other windows it creates weight and the game can diverge. Plain
+            averaging of windowed weights is biased wherever one bin mixes
+            sites of different windows, so with windows on use a
+            cancellation mesh nested in the window mesh.
         :perturbations:
             List of cross-section perturbations sampled as the noise source
             instead of the external source. Each is a dict with key
@@ -1428,7 +1437,8 @@ class Settings:
                 cv.check_greater_than('noise growth_limit', value, 1.0)
             elif key == 'cancellation_mesh':
                 cv.check_type('noise cancellation_mesh', value, MeshBase)
-            elif key in ('cancellation_group', 'cancellation_roulette'):
+            elif key in ('cancellation_group', 'cancellation_roulette',
+                         'cancellation_windowed'):
                 cv.check_type(f'noise {key}', value, bool)
             elif key == 'nskip':
                 cv.check_type('noise nskip', value, Integral)
@@ -2700,7 +2710,8 @@ class Settings:
                             f'Could not locate mesh with ID "{mesh_id}"')
                     noise[child.tag] = meshes[mesh_id]
                 elif child.tag in ('cancellation_group',
-                                   'cancellation_roulette'):
+                                   'cancellation_roulette',
+                                   'cancellation_windowed'):
                     noise[child.tag] = child.text.strip().lower() in (
                         'true', '1')
                 else:
