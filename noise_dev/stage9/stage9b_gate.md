@@ -565,11 +565,19 @@ The same holds at arc1–arc3 and det0, within 1 %.
   - the post-cancellation bank roulette: in a flat-importance box, every
     variant gives the exact total flux (10.0) within 0.5 %, roulette on
     or off.
-- **A reproducer needs an importance gradient.** A one-group fissile slab
-  (exponential windows toward a detector, cancellation on the window
-  cells) gives +16 ± 11 % for windows with cancellation, against +3 ± 9 %
-  without windows. A higher-statistics run is in progress, for bisecting
-  locally.
+- **A one-group slab does not reproduce it.** The slab is fissile, with
+  νΣf/Σt = 0.49, exponential windows toward a detector, and cancellation on
+  the 2 cm window cells. At 24 replicas × 20 × 8000 the windowed run with
+  cancellation gives 0.3549 ± 0.0095. The windowed run without cancellation
+  gives 0.3587 ± 0.0071, and cancellation without windows 0.3586 ± 0.0069.
+  So the difference is −1.1 ± 3.3 %, and an earlier +16 ± 11 % was noise.
+  - A within-cell mechanism is therefore unconfirmed. In it, surface-
+    crossing window checks would correlate weight with position inside a
+    window cell, and averaging would then move weight toward the
+    important face.
+  - The TRIGA bias needs something the slab lacks: energy groups (70
+    cancellation groups, 8 window groups, fission into fast groups from
+    thermal parents), delayed neutrons, or 3-D heterogeneity.
 - **FOM at arc0, 1 Hz:**
 
   | run | FOM |

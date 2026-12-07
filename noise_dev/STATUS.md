@@ -92,7 +92,9 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   - The window-relative estimator (`noise.cancellation_windowed`) is
     opt-in only. It diverges unless the window centres are ∝ 1/importance
     of the game (unit test).
-  - A local 1-D slab reproducer is being built for bisection.
+  - A one-group fissile slab with a gradient does not reproduce it
+    (−1.1 ± 3.3 %). The cause needs energy groups, delayed neutrons or
+    3-D heterogeneity.
 - **`noise.keff` against the TRIGA model's k.** The plain forward vector k
   is 1.00148 ± 0.00001, which includes OpenMC's 9 pcm double count. With
   the constant-multiplicity library it is 1.001392 ± 0.000010 (J7). That
