@@ -619,3 +619,34 @@ wall time is about 4–5 days.
   −6.6 ± 2.5 minus J7's −9.2 ± 1.0);
 - δF/F₀ against G₀ δρ_N5 keeps its 1–2 % agreement, now with a matched
   `noise.keff`.
+
+### Two-group slab (2026-12-07): no bias
+
+This is a local reproducer attempt.
+- **Setup.** Two groups, with fission born fast mostly from thermal parents
+  and k∞ 0.98, in a 40 cm slab with vacuum ends. The source is fast at
+  x = −10 and the detector is thermal at x = 14–20 cm.
+- **Windows** sit on 2 cm cells × 2 groups: lower ∝ exp(−(x+10)/8)/3, with
+  the thermal bound half the fast. They split about 30× toward the
+  detector. Cancellation runs on the same cells × groups (nested).
+- **Runs:** 16 replicas × 20 × 8000, 1 Hz.
+
+| run | thermal detector flux | against cancellation without windows |
+|---|---|---|
+| windows + cancellation | 3.4608 ± 0.0110 | −0.3 ± 0.6 % |
+| windows, no cancellation | 3.4234 ± 0.0121 | −1.4 ± 0.6 % |
+| cancellation, no windows | 3.4708 ± 0.0160 | reference |
+
+- **No bias of the TRIGA kind** (+38–48 %). Neither this nor the one-group
+  slab reproduces it. Energy dependence and fission across groups are
+  therefore not enough.
+- **TRIGA-specific features not yet in a reproducer:**
+  - delayed neutrons. At 1 Hz the slow families' sites carry λ/(λ+iω),
+    tiny and rotated by up to −90°.
+  - 70 groups against 8 window groups;
+  - the (n,2n) multiplicity;
+  - 3-D heterogeneity;
+  - lower bounds capped at 100;
+  - windows built from the modulus of a complex G(ω) map.
+- **Next in the reproducer: delayed neutrons**, because they set the 1 Hz
+  plateau.
