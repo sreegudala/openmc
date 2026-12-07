@@ -95,8 +95,11 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   - Neither a one-group fissile slab with a gradient (−1.1 ± 3.3 %) nor a
     two-group slab with fission born fast from thermal parents (−0.3 ±
     0.6 %) reproduces it. Nor does a near-critical delayed two-group slab
-    (keff = slab k, ~800 generations/batch; +0.4 ± 2.1 %). Next: a
-    homogenized slab with the real 70-group N5 material.
+    (keff = slab k, ~800 generations/batch; +0.4 ± 2.1 %).
+  - **Round 9: reproduced locally.** A 1-D layered slab of the real N5
+    fuel and water (`stage9/slab70_repro.py`) gives +25.5 ± 4.1 % with
+    windows + cancellation, against +0.7 % with windows alone and +5.4 ±
+    3.9 % with cancellation alone. Bisecting now: multiplicity first.
 - **`noise.keff` against the TRIGA model's k.** The plain forward vector k
   is 1.00148 ± 0.00001, which includes OpenMC's 9 pcm double count. With
   the constant-multiplicity library it is 1.001392 ± 0.000010 (J7). That

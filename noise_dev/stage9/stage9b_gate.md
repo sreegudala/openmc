@@ -681,3 +681,52 @@ This is a local reproducer attempt.
   windows and cancellation set up as in TRIGA. This brings in the group
   structure and the multiplicity together. If it reproduces the bias,
   bisect within it. If not, the cause is 3-D or in the window map.
+
+### Round 9 (2026-12-07): a 70-group slab reproduces the bias
+
+`stage9/slab70_repro.py`, local.
+- **Setup.**
+  - Real N5 materials: fuel `fuel_10146_2337` and water `Water_2295`. That
+    brings in 70 groups, histogram angular scatter, the kinetic data, and
+    row-varying multiplicity (fuel up to 1.18).
+  - Geometry: 1-D layers of 3.6 cm fuel and 0.8 cm water around a 1 cm
+    central water gap, out to |x| = 24, then water to ±60 (vacuum). y and
+    z are reflective.
+  - Slab k 1.40640 ± 0.00047, so `noise.keff` 1.4064 puts the game on the
+    plateau (about 650 generations/batch).
+  - Prescribed thermal source in the gap, phase π, 1 Hz. The detector is
+    water at x = 30–35.
+- **Windows:** 5 cm cells × CASMO-8, the same lower bound in every group,
+  imp = exp(−|x − 32.5|/15). Lower = imp(0)/(3 imp), from 1/3 at the
+  source to 0.04 at the detector, never reaching the cap.
+- **Cancellation:** the same 5 cm cells (nested), 70 groups.
+- **Runs:** 16 replicas × 10 × 2000. The first window gradient, L = 6 cm
+  (about 200× splitting), cost 10× more and was abandoned.
+
+| run | detector, against analog | fission, against analog |
+|---|---|---|
+| windows + cancellation | **+25.5 ± 4.1 %** | **+26.1 ± 4.2 %** |
+| windows, no cancellation | +0.7 ± 3.6 % | +0.9 ± 3.6 % |
+| cancellation, no windows | +5.4 ± 3.9 % | +5.6 ± 3.9 % |
+| analog (neither) | reference | reference |
+
+- **Reproduced, at about 6σ**, with the TRIGA pattern:
+  - windows alone are unbiased, cancellation alone is unbiased;
+  - together they over-multiply, by the same factor in the detector and
+    in fission.
+- **Excluded by this slab:**
+  - 8 window groups against 70 (the windows here do not depend on energy);
+  - the cap at 100 (not reached);
+  - 3-D geometry;
+  - windows from |G(ω)|.
+- **Left to bisect:**
+  - row-varying multiplicity;
+  - histogram angular scatter;
+  - 70 cancellation groups;
+  - the fuel/water heterogeneity;
+  - the real delayed data;
+  - the fuel's spectrum.
+
+  The delayed two-group slab had none of these and was clean.
+- **First step:** the constant-multiplicity copy of the library. It has
+  the same slab k (1.40647 ± 0.00050) and gets its own analog reference.
