@@ -539,3 +539,52 @@ windowed prescribed forward, 1 Hz, arc0).
 **Then:** rerun 9b reciprocity with the corrected forward library,
 `noise.keff` 1.001392, and adjoints with windows plus mesh W or no
 cancellation. This needs an amendment.
+
+### Round 8 results (2026-12-07): nesting does not remove the bias
+
+These are LS6 jobs 3646927–3646928, prescribed forward at 1 Hz, arc0.
+
+| run | against | ratio − 1 |
+|---|---|---|
+| windows, cancellation W (nested in the windows) | no windows, W | **+37.8 ± 0.6 %** |
+| no windows, W | no windows, A | +0.6 ± 0.4 % |
+| windows, no cancellation | no windows, A | −0.4 ± 0.5 % |
+
+The same holds at arc1–arc3 and det0, within 1 %.
+
+- **The prediction failed.** Bins nested in window cells (every site in a
+  bin shares one window) still give +38 %. So round 6's mechanism, plain
+  averaging mixing different windows, is wrong or incomplete.
+- **Established:**
+  - windows alone are unbiased;
+  - cancellation alone is unbiased on A, B and W;
+  - windows together with cancellation over-multiply, on every mesh tried.
+- **Excluded:**
+  - split copies reaching the fission bank: `Particle::split` pushes to
+    the particle's local secondary bank, transported in the same history;
+  - the post-cancellation bank roulette: in a flat-importance box, every
+    variant gives the exact total flux (10.0) within 0.5 %, roulette on
+    or off.
+- **A reproducer needs an importance gradient.** A one-group fissile slab
+  (exponential windows toward a detector, cancellation on the window
+  cells) gives +16 ± 11 % for windows with cancellation, against +3 ± 9 %
+  without windows. A higher-statistics run is in progress, for bisecting
+  locally.
+- **FOM at arc0, 1 Hz:**
+
+  | run | FOM |
+  |---|---|
+  | no windows, A | 0.34 |
+  | windows, no cancellation | 0.25 |
+  | no windows, W | 0.25 |
+  | windows, A (biased) | 0.16 |
+  | windows, W (biased) | 0.09 |
+
+  Windows bring no gain for this forward detector; the prescribed source
+  is already close to it.
+- **Operational rule until the mechanism is found:** do not combine noise
+  weight windows with cancellation. The 9b adjoints need windows (heavy
+  tails without them). Without cancellation they cost the same as mesh A
+  up to 10 Hz and are free of this bias (round 4: −6.6 ± 2.5 pcm, which J7
+  attributes to the forward double count).
+- The opt-in window-relative estimator run (job 3646929) has not reported.

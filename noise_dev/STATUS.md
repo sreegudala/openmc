@@ -23,11 +23,10 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 ## Next
 
 - All design stages are now passed. What remains is in the open items:
-  - round 8: windows with the window-nested cancellation mesh W (C++
-    change: rebuild on LS6);
-  - then rerun 9b reciprocity with the constant-multiplicity forward
-    library, `noise.keff` 1.001392, and adjoints with windows plus W or no
-    cancellation (needs an amendment);
+  - find the windows × cancellation mechanism (local slab reproducer);
+  - rerun 9b reciprocity with the constant-multiplicity forward library,
+    `noise.keff` 1.001392, and adjoints with windows and no cancellation
+    (needs an amendment);
   - report the OpenMC MG multiplicity double count upstream.
 
 ## Open items and known limitations
@@ -83,12 +82,17 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   - Plain averaging of windowed weights in a bin that mixes windows is
     biased: the windowed prescribed forward at 1 Hz is +2.4 % with mesh B,
     +14.9 % with A at 2000 particles per batch, and +47.9 % with A at 10⁴.
-  - With windows on, use a cancellation mesh nested in the window mesh
-    (`W`), or no cancellation.
+  - **Round 8 (2026-12-07): nesting does not fix it.** With cancellation
+    mesh W nested in the window cells, the windowed forward is still
+    +37.8 ± 0.6 %; W without windows is +0.6 ± 0.4 %. Mechanism unknown.
+  - Excluded: split copies (local secondary bank), and the bank roulette
+    (exact in a flat box).
+  - **Rule:** do not combine noise windows with cancellation. Windows
+    without cancellation are unbiased.
   - The window-relative estimator (`noise.cancellation_windowed`) is
     opt-in only. It diverges unless the window centres are ∝ 1/importance
     of the game (unit test).
-  - Round 8 tests W.
+  - A local 1-D slab reproducer is being built for bisection.
 - **`noise.keff` against the TRIGA model's k.** The plain forward vector k
   is 1.00148 ± 0.00001, which includes OpenMC's 9 pcm double count. With
   the constant-multiplicity library it is 1.001392 ± 0.000010 (J7). That
@@ -151,6 +155,10 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 
 ## Log
 
+- 2026-12-07: round 8. The windowed forward with cancellation nested in
+  the window mesh (W) is still +37.8 %; W without windows is +0.6 %. The
+  round-6 mechanism (averaging across windows) is wrong or incomplete.
+  Rule until resolved: no cancellation with noise windows.
 - 2026-12-05: J7 and round 6.
   - The adjoint gap's mesh-independent part is OpenMC's multiplicity
     double count in the forward game: constant-multiplicity forward k
