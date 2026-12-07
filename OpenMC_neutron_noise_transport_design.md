@@ -974,6 +974,16 @@ $$\delta d(\omega)=R^\mathsf T\delta\phi(\omega)=R^\mathsf T\mathcal L(\omega)^{
         - **Adjoints arc0, arc3, arc5:** 20 × 400 × 10⁴ at every F7 frequency, with a fresh seed (`--base-seed 5001`), so no pilot batches enter the gate. The expected σ is about 0.9 %, 4 % and 5 %, from the measured σ·√batches, which was constant from 25 to 400 batches at arc0. The cost is about 9, 4 and 4 node-hours at 1 Hz, and 1.3× that at 0.1 Hz (N5).
         - **Resolution.** σ of forward/contraction is about 1.3 % at arc0, so the gate resolves an offset of about 4 % there.
         - **Logged diagnostic.** The pilot left arc0's contraction 2.7 ± 0.8 % low at 1 Hz. In like-for-like eigenvalue runs, the transposed vector library's k was 16 ± 8 pcm below the forward. A transposed game less critical by $\Delta\rho$ would give forward/contraction $=1-\Delta\rho\,G_0(\omega)$. For 16–22 pcm, that is 2.2–3.6 % from 0.1 to 10 Hz, 0.9–1.2 % at 30 Hz and 0.1–0.2 % at 100 Hz. A purely statistical offset is flat at zero. `analyze` fits $\Delta\rho$ over all frequency–detector points and logs it with its χ². This is not a gate check.
+      - *Amendment (2026-12-07): corrected gate rerun.* The first gate (46/49, with disposition) is kept as recorded. The follow-ups in `stage9/stage9b_gate.md` (rounds 1–8 and J7) found two biases outside the transposition. This rerun removes both:
+        - **OpenMC's double count of row-varying multiplicity** made the forward game over-multiply by 9.2 ± 1.0 pcm, the mesh-independent part of the reciprocity offset. The forward runs therefore use the constant-multiplicity copy of the N5 vector library (`adjoint_noise_lib.constant_multiplicity_library`, `--fwd-lib cm`). It is the same data sampled as intended, and its transposed library is identical.
+        - **Noise weight windows combined with cancellation** over-multiply the game, on every cancellation mesh tried. The mechanism is still open. The adjoints therefore keep the random-ray CADIS windows but drop cancellation (`--adj-cancel none`), which is unbiased (rounds 4 and 6). The forward runs keep cancellation A and B without windows, unchanged.
+        - **`noise.keff` = 1.001392**, the k of the corrected forward library (σ 1.0 pcm, J7; 9a required σ ≤ 3 pcm), used by both games.
+        - **Sizes:**
+          - forward A and B: 20 × 25 × 10⁴ at every F7 frequency (`--tag _g2`);
+          - adjoints arc0, arc3, arc5: 20 × 400 × 10⁴ with a fresh seed (`--base-seed 7001 --tag _g2`).
+          - Uncancelled adjoints cost the same as mesh A up to 10 Hz, 1.7× at 30 Hz, and more than 24 h at 100 Hz, so 30 and 100 Hz get a 48 h limit.
+        - **Checks:** the 49 of 2026-11-26c, unchanged (`analyze --fwd-suffix _g2 --adj-suffix _cnone_s7001_g2 --keff 1.001392`).
+        - **Logged:** the Δρ fit of 2026-11-28, now expected to be 0 within about 3 pcm, and the G₀ comparison with the matched `noise.keff`.
 
 **Log and plot.** Bode plots of $\delta d/d_0$ per detector, forward and adjoint; $G(\omega)$ maps; cost per frequency; memory high-water mark.
 

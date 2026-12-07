@@ -596,3 +596,22 @@ The same holds at arc1–arc3 and det0, within 1 %.
   up to 10 Hz and are free of this bias (round 4: −6.6 ± 2.5 pcm, which J7
   attributes to the forward double count).
 - The opt-in window-relative estimator run (job 3646929) has not reported.
+
+## Gate rerun (amendment 2026-12-07, planned)
+
+Both biases found in the follow-ups are removed:
+- the forward uses the constant-multiplicity library;
+- the adjoints use the random-ray CADIS windows without cancellation;
+- `noise.keff` is 1.001392 in both games.
+
+The 49 checks are unchanged. Sizes, with fresh seeds:
+- forward A and B: 20 × 25 × 10⁴, `--tag _g2`;
+- adjoints: 20 × 400 × 10⁴, seed 7001, `--tag _g2`, with a 48 h limit at
+  30 and 100 Hz.
+
+**Predictions:**
+- reciprocity passes at every frequency;
+- the logged Δρ fit is 0 within about 3 pcm (round 4's uncancelled
+  −6.6 ± 2.5 minus J7's −9.2 ± 1.0);
+- δF/F₀ against G₀ δρ_N5 keeps its 1–2 % agreement, now with a matched
+  `noise.keff`.

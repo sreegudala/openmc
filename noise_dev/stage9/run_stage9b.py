@@ -50,6 +50,7 @@ forward replica r paired with adjoint replica r (harness.paired_correlated).
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -67,13 +68,15 @@ sys.path.insert(0, str(ROOT / "stage3"))
 
 from harness import (last_statepoint, paired_correlated,  # noqa: E402
                      run_replicas)
-from adjoint_noise_lib import pt_terms_complex  # noqa: E402
+from adjoint_noise_lib import (constant_multiplicity_library,  # noqa
+                               pt_terms_complex)
 import ref_g0  # noqa: E402
 import run_n5 as n5  # noqa: E402
 from run_stage3 import gen_ratio  # noqa: E402
 
 EPS = n5.EPS_ABS
-KEFF = n5.K_FORWARD["vector"][0]
+KEFF = n5.K_FORWARD["vector"][0]     # --keff overrides (amendment 2026-12-07)
+FWD_LIB = None                          # --fwd-lib cm sets the corrected copy
 F7 = n5.F7
 GATE_DETS = ("arc0", "arc3", "arc5")
 V0 = 2.2e5                          # cm/s, 1/v response normalisation
@@ -247,9 +250,17 @@ def ring_tally(cells, edges, phase, nr):
     return t
 
 
+def forward_library():
+    """The forward library: N5's vector file, or (--fwd-lib cm) its
+    constant-multiplicity copy, which OpenMC samples without the double
+    count of row-varying multiplicity (J7). The transposed library is the
+    same for both."""
+    return FWD_LIB or vector_library()
+
+
 def forward_model(f, kind, particles, batches, nskip, static_inactive,
                   wwmap=False, eps=EPS, radial=0):
-    lib = vector_library()
+    lib = forward_library()
     model = base_model(lib, particles, batches)
     cells = model.geometry.get_all_cells()
     cell = cells[n5.CENTRAL_CELL]
@@ -609,7 +620,7 @@ def gmap_windows(model, f, gmap_from):
 
 def prescribed_model(f, particles, batches, ww=None,
                      gmap_from=None, cancel="A", cancel_windowed=False):
-    model = base_model(vector_library(), particles, batches)
+    model = base_model(forward_library(), particles, batches)
     s = model.settings
     s.noise = {"frequency": f, "eta": eta(f), "keff": KEFF}
     if cancel != "none":
@@ -864,7 +875,7 @@ def analyze(args):
     log(f"EPS {EPS}, noise.keff {KEFF}, detectors {', '.join(names)}; "
         f"reciprocity detectors {', '.join(GATE_DETS)}")
     for f in F7:
-        pa = HERE / f"stage9b_fwd_A_{f:g}Hz.npz"
+        pa = HERE / f"stage9b_fwd_A{args.fwd_suffix}_{f:g}Hz.npz"
         if not pa.exists():
             continue
         log(f"\n## {f:g} Hz (eta {eta(f):g})")
@@ -936,7 +947,7 @@ def analyze(args):
         gate.append((f"sum|w| forward A {f:g} Hz", sumw_check(fa,
                                                                 "forward A")))
         # ---- two meshes
-        pb = HERE / f"stage9b_fwd_B_{f:g}Hz.npz"
+        pb = HERE / f"stage9b_fwd_B{args.fwd_suffix}_{f:g}Hz.npz"
         if pb.exists():
             # same seeds as A: the static phases are identical, so the
             # test is paired; delta d per static source particle (d0 at the
@@ -996,7 +1007,8 @@ def analyze(args):
     for name, ok in gate:
         if not ok:
             log(f"  FAIL {name}")
-    (HERE / "stage9b_log.md").write_text("\n".join(LOG) + "\n")
+    (HERE / f"stage9b_log{args.fwd_suffix}.md").write_text(
+        "\n".join(LOG) + "\n")
 
 
 def main():
@@ -1041,7 +1053,30 @@ def main():
                    "G(omega) map ({f:g} is the frequency)")
     p.add_argument("--adj-suffix", default="",
                    help="analyze: adjoint file suffix, e.g. _s5001")
+    p.add_argument("--fwd-suffix", default="",
+                   help="analyze: forward file suffix (the forward --tag)")
+    p.add_argument("--fwd-lib", choices=["plain", "cm"], default="plain",
+                   help="forward library: N5's file or its constant-"
+                   "multiplicity copy (amendment 2026-12-07)")
+    p.add_argument("--keff", type=float, default=None,
+                   help="noise.keff (default N5's 1.00137)")
     args = p.parse_args()
+    global KEFF, FWD_LIB
+    if args.keff is not None:
+        KEFF = args.keff
+    if args.fwd_lib == "cm":
+        work = HERE / "work_stage9b_lib"
+        work.mkdir(exist_ok=True)
+        dst = (work / "cm_vector.h5").resolve()
+        src = vector_library()
+        if not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime:
+            # several jobs may start together: write aside, then rename
+            tmp = dst.with_name(f".{dst.stem}.{os.getpid()}.h5")
+            r = constant_multiplicity_library(src, tmp)
+            os.replace(tmp, dst)
+            log(f"constant multiplicity: {r['rows_changed']} rows in "
+                f"{r['materials']} materials -> {dst.name}")
+        FWD_LIB = dst
     {"forward": run_forward, "windows": run_windows, "adjoint": run_adjoint,
      "prescribed": run_prescribed, "linearity": run_linearity,
      "analyze": analyze, "analyze-gap": analyze_gap}[args.mode](args)

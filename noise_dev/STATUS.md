@@ -23,10 +23,10 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 ## Next
 
 - All design stages are now passed. What remains is in the open items:
-  - find the windows × cancellation mechanism (local slab reproducer);
-  - rerun 9b reciprocity with the constant-multiplicity forward library,
-    `noise.keff` 1.001392, and adjoints with windows and no cancellation
-    (needs an amendment);
+  - 9b gate rerun (amendment 2026-12-07): constant-multiplicity forward,
+    adjoints with windows and no cancellation, `noise.keff` 1.001392, 35
+    LS6 jobs;
+  - find the windows × cancellation mechanism (two-group slab next);
   - report the OpenMC MG multiplicity double count upstream.
 
 ## Open items and known limitations
@@ -149,6 +149,7 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 | 2026-11-22b | 8 | Pin orientation resolved by symmetry (Abeille's used); gate adds the adjoint contraction ⟨χ, δS⟩ (P0 + P1, from tallies) as a second estimator; statistics sized from a measured forward σ |
 | 2026-11-23 | 8 | Vibration coefficient c_n derived; sampling rule (each side's own kernel and fission data, normalised by the collision material's Σt); `vibration` input |
 | 2026-11-26b | 9b on | Per-entry STD amplitude/phase tolerances must be exceeded at 3σ to fail (`std_criterion(..., significance=3)`); evaluation thresholds and all other tests unchanged; not retroactive (9a logged: 14/14 under it) |
+| 2026-12-07 | 9b | Corrected gate rerun: constant-multiplicity forward library (OpenMC's double count of row-varying multiplicity, −9.2 pcm), adjoints with windows but no cancellation (windows × cancellation bias), `noise.keff` 1.001392 (σ 1 pcm); same 49 checks; the first gate is kept as recorded |
 | 2026-11-28 | 9b | Gate sizes recorded: forward 20 × 25 × 10⁴, adjoints 20 × 400 × 10⁴ with a fresh seed (5001); logged diagnostic: reciprocity offset fitted as a transposed-game reactivity gap Δρ (forward/contraction = 1 − Δρ G₀), not gated |
 | 2026-11-27 | 9b | Σ\|w\| generation ratio fitted over the generations ≥ 10 % of the batches reach (was: every batch); ended chains add zero, so the sum is unbiased; far adjoints (arc3, arc5) had no generations under the old window; threshold unchanged |
 | 2026-11-26c | 9b | Configuration and gate: N5 library and absorber (ε = 0.1); 12 pool detectors forward, adjoints for arc0/arc3/arc5 (1/v response); contraction P0 + P1 on 1 cm voxels, paired with the forward; adjoint CADIS windows from ce_mg_triga's random-ray flux plus cancellation; meshes A (fuel-aligned) and B (halved); per frequency: reciprocity, Σ\|w\| bounded, A vs B paired; 49 checks; G₀ and static k logged |
