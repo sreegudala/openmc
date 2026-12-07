@@ -650,3 +650,34 @@ This is a local reproducer attempt.
   - windows built from the modulus of a complex G(ω) map.
 - **Next in the reproducer: delayed neutrons**, because they set the 1 Hz
   plateau.
+
+### Delayed two-group slab (2026-12-07): no bias
+
+- **Setup.** This is the two-group slab above, with two changes:
+  - it has the six TRIGA delayed families (TRIGA β, Keepin λ, born fast);
+  - `noise.keff` is the slab's own k, 0.92725 ± 0.00023.
+
+  The 1 Hz game therefore sits on the near-critical plateau. Chains run
+  about 800 fission generations per batch, against TRIGA's ~700. Windows
+  and cancellation are as above (2 cm cells × 2 groups, nested).
+- **Runs:** 16 replicas × 10 × 8000, 1 Hz.
+
+| run | thermal detector flux | against cancellation without windows |
+|---|---|---|
+| windows + cancellation | 73.02 − 7.47i ± 1.10 | +0.4 ± 2.1 % |
+| windows, no cancellation | 72.98 − 7.36i ± 1.07 | +0.4 ± 2.1 % |
+| cancellation, no windows | 72.71 − 7.47i ± 1.09 | reference |
+
+- **No bias.** The TRIGA bias (+38–48 %) is excluded here at more than
+  15σ. Delayed neutrons and near-critical amplification, together with two
+  groups, do not reproduce it.
+- **Not yet in a reproducer:**
+  - many groups (70 cancellation groups against 8 window groups);
+  - the (n,2n) multiplicity;
+  - 3-D heterogeneity;
+  - lower bounds capped at 100;
+  - windows built from |G(ω)|.
+- **Next:** a homogenized slab with the real 70-group N5 material, with
+  windows and cancellation set up as in TRIGA. This brings in the group
+  structure and the multiplicity together. If it reproduces the bias,
+  bisect within it. If not, the cause is 3-D or in the window map.

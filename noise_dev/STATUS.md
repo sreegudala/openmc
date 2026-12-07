@@ -94,7 +94,9 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
     of the game (unit test).
   - Neither a one-group fissile slab with a gradient (−1.1 ± 3.3 %) nor a
     two-group slab with fission born fast from thermal parents (−0.3 ±
-    0.6 %) reproduces it. Next candidate feature: delayed neutrons.
+    0.6 %) reproduces it. Nor does a near-critical delayed two-group slab
+    (keff = slab k, ~800 generations/batch; +0.4 ± 2.1 %). Next: a
+    homogenized slab with the real 70-group N5 material.
 - **`noise.keff` against the TRIGA model's k.** The plain forward vector k
   is 1.00148 ± 0.00001, which includes OpenMC's 9 pcm double count. With
   the constant-multiplicity library it is 1.001392 ± 0.000010 (J7). That
