@@ -1,0 +1,35 @@
+stage9/run_stage9b.py adjoint --freq 100 --detector arc0 --keff 1.001392 --adj-cancel none --adj-batches 400 --base-seed 7001 --tag _g2
+stage9/run_stage9b.py adjoint --freq 100 --detector arc5 --keff 1.001392 --adj-cancel none --adj-batches 400 --base-seed 7001 --tag _g2
+stage9/run_stage9b.py adjoint --freq 100 --detector arc3 --keff 1.001392 --adj-cancel none --adj-batches 400 --base-seed 7001 --tag _g2
+stage9/run_stage9b.py adjoint --freq 30 --detector arc0 --keff 1.001392 --adj-cancel none --adj-batches 400 --base-seed 7001 --tag _g2
+stage9/run_stage9b.py adjoint --freq 30 --detector arc5 --keff 1.001392 --adj-cancel none --adj-batches 400 --base-seed 7001 --tag _g2
+stage9/run_stage9b.py adjoint --freq 30 --detector arc3 --keff 1.001392 --adj-cancel none --adj-batches 400 --base-seed 7001 --tag _g2
+stage9/run_stage9b.py adjoint --freq 0.1 --detector arc0 --keff 1.001392 --adj-cancel none --adj-batches 400 --base-seed 7001 --tag _g2
+stage9/run_stage9b.py adjoint --freq 0.1 --detector arc5 --keff 1.001392 --adj-cancel none --adj-batches 400 --base-seed 7001 --tag _g2
+stage9/run_stage9b.py adjoint --freq 0.1 --detector arc3 --keff 1.001392 --adj-cancel none --adj-batches 400 --base-seed 7001 --tag _g2
+stage9/run_stage9b.py adjoint --freq 10 --detector arc0 --keff 1.001392 --adj-cancel none --adj-batches 400 --base-seed 7001 --tag _g2
+stage9/run_stage9b.py adjoint --freq 10 --detector arc5 --keff 1.001392 --adj-cancel none --adj-batches 400 --base-seed 7001 --tag _g2
+stage9/run_stage9b.py adjoint --freq 10 --detector arc3 --keff 1.001392 --adj-cancel none --adj-batches 400 --base-seed 7001 --tag _g2
+stage9/run_stage9b.py adjoint --freq 0.3 --detector arc0 --keff 1.001392 --adj-cancel none --adj-batches 400 --base-seed 7001 --tag _g2
+stage9/run_stage9b.py adjoint --freq 0.3 --detector arc5 --keff 1.001392 --adj-cancel none --adj-batches 400 --base-seed 7001 --tag _g2
+stage9/run_stage9b.py adjoint --freq 0.3 --detector arc3 --keff 1.001392 --adj-cancel none --adj-batches 400 --base-seed 7001 --tag _g2
+stage9/run_stage9b.py adjoint --freq 1 --detector arc0 --keff 1.001392 --adj-cancel none --adj-batches 400 --base-seed 7001 --tag _g2
+stage9/run_stage9b.py adjoint --freq 1 --detector arc5 --keff 1.001392 --adj-cancel none --adj-batches 400 --base-seed 7001 --tag _g2
+stage9/run_stage9b.py adjoint --freq 1 --detector arc3 --keff 1.001392 --adj-cancel none --adj-batches 400 --base-seed 7001 --tag _g2
+stage9/run_stage9b.py adjoint --freq 3 --detector arc0 --keff 1.001392 --adj-cancel none --adj-batches 400 --base-seed 7001 --tag _g2
+stage9/run_stage9b.py adjoint --freq 3 --detector arc5 --keff 1.001392 --adj-cancel none --adj-batches 400 --base-seed 7001 --tag _g2
+stage9/run_stage9b.py adjoint --freq 3 --detector arc3 --keff 1.001392 --adj-cancel none --adj-batches 400 --base-seed 7001 --tag _g2
+stage9/run_stage9b.py forward --freq 0.1 --mesh A --fwd-lib cm --keff 1.001392 --tag _g2
+stage9/run_stage9b.py forward --freq 0.1 --mesh B --fwd-lib cm --keff 1.001392 --tag _g2
+stage9/run_stage9b.py forward --freq 0.3 --mesh A --fwd-lib cm --keff 1.001392 --tag _g2
+stage9/run_stage9b.py forward --freq 0.3 --mesh B --fwd-lib cm --keff 1.001392 --tag _g2
+stage9/run_stage9b.py forward --freq 1 --mesh A --fwd-lib cm --keff 1.001392 --tag _g2
+stage9/run_stage9b.py forward --freq 1 --mesh B --fwd-lib cm --keff 1.001392 --tag _g2
+stage9/run_stage9b.py forward --freq 3 --mesh A --fwd-lib cm --keff 1.001392 --tag _g2
+stage9/run_stage9b.py forward --freq 3 --mesh B --fwd-lib cm --keff 1.001392 --tag _g2
+stage9/run_stage9b.py forward --freq 10 --mesh A --fwd-lib cm --keff 1.001392 --tag _g2
+stage9/run_stage9b.py forward --freq 10 --mesh B --fwd-lib cm --keff 1.001392 --tag _g2
+stage9/run_stage9b.py forward --freq 30 --mesh A --fwd-lib cm --keff 1.001392 --tag _g2
+stage9/run_stage9b.py forward --freq 30 --mesh B --fwd-lib cm --keff 1.001392 --tag _g2
+stage9/run_stage9b.py forward --freq 100 --mesh A --fwd-lib cm --keff 1.001392 --tag _g2
+stage9/run_stage9b.py forward --freq 100 --mesh B --fwd-lib cm --keff 1.001392 --tag _g2

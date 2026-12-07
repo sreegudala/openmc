@@ -39,6 +39,16 @@ sbatch -J s3b_p20k tacc/noise_job.slurm stage3/run_stage3.py \
 sbatch -J s4 tacc/noise_job.slurm stage4/run_stage4.py
 ```
 
+Many runs with at most N nodes at once (the partition has ten nodes):
+list the driver commands in a task file, one per line (the array index is
+the line number), and submit them as a throttled array. Logs land in
+`slurm_<name>_<arrayjob>_<task>.out`; the time limit is 96 h per task.
+
+```bash
+# Stage 9b corrected gate (amendment 2026-12-07): 35 runs, 2 nodes at once
+sbatch --array=1-35%2 -J s9b_g2 tacc/noise_array.slurm stage9/g2_tasks.txt
+```
+
 `run_stage3.py` options for reruns: `--freqs 1,10` (subset of the F7 grid
 for 3a/3b/3d), `--base-seed N` (replica r uses seed N + 7919 r), `--tag T`
 (work dir `work_T/`, log suffix `_T`, so it never overwrites the default

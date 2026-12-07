@@ -606,8 +606,12 @@ Both biases found in the follow-ups are removed:
 
 The 49 checks are unchanged. Sizes, with fresh seeds:
 - forward A and B: 20 × 25 × 10⁴, `--tag _g2`;
-- adjoints: 20 × 400 × 10⁴, seed 7001, `--tag _g2`, with a 48 h limit at
-  30 and 100 Hz.
+- adjoints: 20 × 400 × 10⁴, seed 7001, `--tag _g2`.
+
+All 35 runs go in one throttled job array with at most two nodes at once
+(`tacc/noise_array.slurm`, `stage9/g2_tasks.txt`, 96 h per task). They run
+longest first, the 100 Hz adjoints first. At about 220 node-hours, the
+wall time is about 4–5 days.
 
 **Predictions:**
 - reciprocity passes at every frequency;
