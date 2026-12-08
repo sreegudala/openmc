@@ -784,3 +784,25 @@ response is multiplied by R has ε = (1 − 1/R)/N.
   windows change the weight. Here 1 cm against 5 cm windows with L = 15 cm
   is clean. Without that, do not combine the two. The 9b gate rerun does
   not combine them and is unaffected.
+
+### Round 9 scaling (2026-12-08): 2.5 cm bins
+
+The setup is the same as the bisection: the plain library, 5 cm windows,
+and bins nested two per window cell.
+
+| bins | bias | ε per generation | quadratic, from 5 cm | linear, from 5 cm |
+|---|---|---|---|---|
+| 1 cm | +1.7 ± 3.3 % | (2.6 ± 5) e-5 | 1.2e-5 | 6.2e-5 |
+| 2.5 cm | +6.2 ± 3.8 % | (9.0 ± 5.5) e-5 | 7.8e-5 | 1.55e-4 |
+| 5 cm | +25.5 ± 4.1 % | (3.1 ± 0.5) e-4 | reference | reference |
+
+- The data fit ε ∝ h² (χ² ≈ 0.1) slightly better than ε ∝ h (χ² ≈ 1.8).
+  This is weak evidence (about 1.2σ at 2.5 cm). Both agree that halving
+  the bins cuts the bias at least 2×.
+- **Working rule:** keep the amplified bias below the gate's resolution.
+  - The bias is ε × N, with N the gens/batch of the game. With ε ≈ 1.2e-5
+    h² (h in cm, this slab's windows: weight ×1.4 per 5 cm cell), ε × N
+    < 1 % needs h < 1.1 cm at N = 650.
+  - The constant depends on the window gradient and the mean free path.
+    It must be checked in each new configuration by a windows-alone run
+    against windows + cancellation.

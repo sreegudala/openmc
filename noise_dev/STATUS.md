@@ -105,7 +105,8 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
     neutrons are ruled out (all ε ≈ 2–3.5e-4 per generation, amplified by
     the near-critical chain). Mechanism: averaging inside a bin where
     window history correlates weight with importance. Rule: bins ≪ window
-    weight-change length, else do not combine.
+    weight-change length, else do not combine. 2.5 cm bins: +6.2 ± 3.8 %,
+    consistent with ε ∝ h² (weakly preferred over ∝ h).
 - **`noise.keff` against the TRIGA model's k.** The plain forward vector k
   is 1.00148 ± 0.00001, which includes OpenMC's 9 pcm double count. With
   the constant-multiplicity library it is 1.001392 ± 0.000010 (J7). That
