@@ -772,9 +772,10 @@ response is multiplied by R has ε = (1 − 1/R)/N.
   - Without windows, weight does not depend on the path taken (no
     correlation). Without cancellation, nothing is averaged. Either alone
     is unbiased, as observed.
-  - The two-group slabs had about 1.3× window steps per cell and much
-    shorter chains in fission generations per bin crossing; their ε was
-    below detection (< 3e-5).
+  - The delayed two-group slab gives ε < 5e-5 (2σ: 4 % over 800
+    generations). It had 2 cm bins and a 1.28× window step per cell. Why
+    its ε is so much smaller is not established; bin size against mean
+    free path is the likely factor.
 - **Why the window-relative estimator cannot fix it.** It divides by the
   window centre, which is constant within a window cell. With nested bins
   it reduces to plain averaging, and the correlation lies inside the cell.
