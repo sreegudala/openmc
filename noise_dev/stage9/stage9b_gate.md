@@ -730,3 +730,56 @@ This is a local reproducer attempt.
   The delayed two-group slab had none of these and was clean.
 - **First step:** the constant-multiplicity copy of the library. It has
   the same slab k (1.40647 ± 0.00050) and gets its own analog reference.
+
+### Round 9 bisection (2026-12-07): the bias is set by the cancellation bin size
+
+Each variant is windows + cancellation against an analog run with the same
+library and `noise.keff`; 16 replicas × 10 × 2000, 1 Hz. The window cells
+are 5 cm.
+
+| variant | gens/batch | bias | ε per generation |
+|---|---|---|---|
+| plain library, 5 cm bins | 650 | +25.5 ± 4.1 % | 3.1e-4 |
+| constant multiplicity, 5 cm | 650 | +17.7 ± 4.6 % | 2.3e-4 |
+| isotropic scatter, 5 cm | 650 | +15.5 ± 3.6 % | 2.1e-4 |
+| no delayed, 5 cm (`noise.keff` 1.4101) | 1524 | +112 ± 13 % | 3.5e-4 |
+| plain library, **1 cm bins** | 570 | **+1.7 ± 3.3 %** | ~0 |
+| plain library, **10 cm bins** | — | **diverged** (Σ\|w\| ×100 at generation 2204) | — |
+
+ε comes from the analog gens/batch N: a game with 1 − r = 1/N whose
+response is multiplied by R has ε = (1 − 1/R)/N.
+
+- **Multiplicity, angular scatter and delayed neutrons are ruled out.**
+  Each still shows the bias. The per-generation error is about 2–3.5e-4
+  in all of them. The totals differ only through the amplification: the
+  no-delayed game runs 2.3× more generations and shows 2× the bias.
+- **The bin size controls it.**
+  - With 5 cm windows, 1 cm cancellation bins remove the bias.
+  - 10 cm bins make it large enough that the game runs away.
+  - TRIGA showed the same thing: mesh B, with A's intervals halved, gave
+    +2.4 %, against mesh A's +48 %.
+- **Mechanism (consistent with every run so far):** within a cancellation
+  bin, weight is correlated with importance.
+  - A window check sets a particle's weight from the window cell it
+    crossed from. Particles entering from the source side carry the
+    upstream, higher weights and collide near that face, which has the
+    lower importance.
+  - Plain averaging keeps Σw in the bin. It does not keep Σw·I, and it
+    moves weight toward the important face.
+  - The error is second order in the bin size: the weight gradient times
+    the importance gradient across the bin. It is about 3e-4 per
+    generation at 5 cm, and near-critical chains amplify it about 650×.
+  - Without windows, weight does not depend on the path taken (no
+    correlation). Without cancellation, nothing is averaged. Either alone
+    is unbiased, as observed.
+  - The two-group slabs had about 1.3× window steps per cell and much
+    shorter chains in fission generations per bin crossing; their ε was
+    below detection (< 3e-5).
+- **Why the window-relative estimator cannot fix it.** It divides by the
+  window centre, which is constant within a window cell. With nested bins
+  it reduces to plain averaging, and the correlation lies inside the cell.
+- **Rule (replaces the round 8 rule):** with noise weight windows, the
+  cancellation bins must be much smaller than the distance over which the
+  windows change the weight. Here 1 cm against 5 cm windows with L = 15 cm
+  is clean. Without that, do not combine the two. The 9b gate rerun does
+  not combine them and is unaffected.

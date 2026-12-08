@@ -99,7 +99,13 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   - **Round 9: reproduced locally.** A 1-D layered slab of the real N5
     fuel and water (`stage9/slab70_repro.py`) gives +25.5 ± 4.1 % with
     windows + cancellation, against +0.7 % with windows alone and +5.4 ±
-    3.9 % with cancellation alone. Bisecting now: multiplicity first.
+    3.9 % with cancellation alone.
+  - **Cause: cancellation bin size.** 1 cm bins under 5 cm windows: +1.7 ±
+    3.3 %; 10 cm bins diverge. Multiplicity, angular scatter and delayed
+    neutrons are ruled out (all ε ≈ 2–3.5e-4 per generation, amplified by
+    the near-critical chain). Mechanism: averaging inside a bin where
+    window history correlates weight with importance. Rule: bins ≪ window
+    weight-change length, else do not combine.
 - **`noise.keff` against the TRIGA model's k.** The plain forward vector k
   is 1.00148 ± 0.00001, which includes OpenMC's 9 pcm double count. With
   the constant-multiplicity library it is 1.001392 ± 0.000010 (J7). That
