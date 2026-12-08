@@ -234,6 +234,17 @@ void initialize()
     fatal_error("Weight window generators are not supported in noise mode.");
   }
 
+  // Windows correlate a site's weight with its position inside a
+  // cancellation bin, which plain averaging turns into a bias
+  // (cancel_and_roulette)
+  if (settings::weight_windows_on &&
+      settings::noise_cancellation_mesh != C_NONE) {
+    warning("Noise weight windows with weight cancellation are biased "
+            "unless the cancellation bins are much smaller than the distance "
+            "over which the windows change the weight. Check against a run "
+            "without cancellation.");
+  }
+
   // Inverse velocity must be supplied: OpenMC otherwise silently substitutes
   // an estimate from the group boundaries.
   if (settings::noise_omega > 0.0) {
@@ -872,16 +883,23 @@ int64_t sample_noise_source()
 //! the total complex weight per bin is preserved. Sites outside the mesh are
 //! left unchanged. Returns the number of sites removed by roulette.
 //!
-//! Weight windows make w ~ 1/importance, so plain averaging over a bin that
-//! mixes sites of different windows moves weight toward the important sites
-//! (a bias that grows with bin size and occupancy, Stage 9b rounds 5-6).
-//! With windows on, the cancellation mesh should therefore nest in the
-//! window mesh. Experimental (settings::noise_cancellation_windowed, off by
-//! default): each site's weight is taken relative to its window centre c,
-//! the bin averages w/c and each site gets c times that mean. This keeps
-//! sum(w I) only if c ~ 1/I for the game's own importance; otherwise it
-//! creates weight and the game can diverge (test_noise.py). Without windows
-//! c = 1 and this is plain averaging.
+//! Averaging keeps sum(w) in a bin but not sum(w I), with I the importance.
+//! It is unbiased only if a site's weight is uncorrelated with its
+//! importance within the bin. Weight windows break that: a particle carries
+//! the weight of the window cell it came from, so sites near the face it
+//! entered by are heavier, and averaging moves weight toward the important
+//! face. The error per generation grows with the bin size (about as its
+//! square) and near-critical chains amplify it; it persists when the bins
+//! nest in the window cells (Stage 9b rounds 8-9). With windows on, the bins
+//! must be much smaller than the distance over which the windows change the
+//! weight (initialize() warns). Experimental
+//! (settings::noise_cancellation_windowed, off by default): each site's
+//! weight is taken relative to its window centre c, the bin averages w/c and
+//! each site gets c times that mean. This keeps sum(w I) only if c ~ 1/I for
+//! the game's own importance; otherwise it creates weight and the game can
+//! diverge (test_noise.py). c is constant within a window cell, so this does
+//! not remove the within-cell bias above. Without windows c = 1 and this is
+//! plain averaging.
 int64_t cancel_and_roulette(SharedArray<SourceSite>& bank, int64_t id_base)
 {
   const auto& mesh = *model::meshes[settings::noise_cancellation_mesh];

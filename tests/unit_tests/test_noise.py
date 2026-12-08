@@ -476,6 +476,13 @@ def test_noise_cancellation_windowed_needs_cadis(run_in_tmpdir):
         _cancel_ww_flux([0.05, 0.5], True)
 
 
+def test_noise_cancellation_with_windows_warns(run_in_tmpdir, capfd):
+    """Windows with cancellation bias the game unless the bins are much
+    finer than the windows' weight changes (Stage 9b round 9): warn."""
+    _cancel_ww_model([0.2, 0.2], False).run(threads=2)
+    assert 'cancellation bins are much smaller' in capfd.readouterr().out
+
+
 def test_settings_noise_cancellation_windowed(run_in_tmpdir):
     s = openmc.Settings()
     s.noise = {'frequency': 1.0, 'cancellation_windowed': False}
