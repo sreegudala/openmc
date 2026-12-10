@@ -1,0 +1,7 @@
+stage9/run_stage9b.py adjoint --freq 30 --detector arc0 --keff 1.001392 --adj-cancel none --adj-batches 400 --base-seed 9001 --eta 3 --tag _h30e3
+stage9/run_stage9b.py adjoint --freq 30 --detector arc0 --keff 1.001392 --adj-cancel none --adj-batches 400 --base-seed 9001 --eta 1 --tag _h30e1
+stage9/run_stage9b.py adjoint --freq 30 --detector arc5 --keff 1.001392 --adj-cancel none --adj-batches 400 --base-seed 9001 --eta 3 --tag _h30e3
+stage9/run_stage9b.py adjoint --freq 30 --detector arc3 --keff 1.001392 --adj-cancel none --adj-batches 400 --base-seed 9001 --eta 3 --tag _h30e3
+stage9/run_stage9b.py adjoint --freq 30 --detector arc5 --keff 1.001392 --adj-cancel none --adj-batches 400 --base-seed 9001 --eta 1 --tag _h30e1
+stage9/run_stage9b.py adjoint --freq 30 --detector arc3 --keff 1.001392 --adj-cancel none --adj-batches 400 --base-seed 9001 --eta 1 --tag _h30e1
+stage9/run_stage9b.py forward --freq 30 --mesh A --fwd-lib cm --keff 1.001392 --base-seed 9001 --tag _h30

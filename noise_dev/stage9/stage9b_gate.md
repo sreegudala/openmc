@@ -864,3 +864,30 @@ LS6 array 3648954 ran 35 tasks, two nodes at a time, and all exited 0.
     The expected number is 1.6.
   - This applies to the first gate as well. Changing it would need a dated
     amendment.
+
+## Disposition of the rerun (2026-12-10)
+
+**Stage 9b passes, 46/49 with disposition** (decided 2026-12-10). This
+replaces the 2026-11-29 disposition's "known limitation": the adjoint gap
+is closed.
+- **Meshes, 1 Hz and 10 Hz: statistical.** Each is a single bin. The
+  integral and Hotelling tests are clean, and nothing repeats. A mesh check
+  fails 17.7 % of the time under the null.
+- **Reciprocity, 30 Hz: open, under a targeted check.** It recurs in the
+  same component in both gates. The check is not a gate change, and its
+  predictions are written down before the runs.
+  - **Runs** (`stage9/h30_tasks.txt`, fresh seeds 9001): forward A at
+    30 Hz, and adjoints arc0, arc3 and arc5 at η = 1 and at η = 3 (`--eta`,
+    tags `_h30e1`, `_h30e3`). Sizes as in the gate.
+  - **Analysis:** `analyze --fwd-suffix _h30 --adj-suffix
+    _cnone_s9001_h30e1`, and again with `_h30e3`. Only the 30 Hz
+    reciprocity line is read; the other frequencies are absent.
+  - **Reading:**
+    - *Both η pass, with the arc0 phase difference within 1σ of 0:* the
+      two failures were chance (pooled 2.4σ). Close.
+    - *η = 1 fails, η = 3 passes:* the uncancelled η = 1 game is too
+      heavy-tailed at half its cut-off frequency for the replica σ.
+      Run adjoints at η ≥ 3 from 30 Hz up.
+    - *Both fail, same sign:* a 30 Hz-specific difference between the
+      forward and adjoint games. Investigate before any adjoint noise
+      production at 30 Hz.

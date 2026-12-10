@@ -96,7 +96,12 @@ def log(msg=""):
     LOG.append(msg)
 
 
+ETA = None                          # --eta overrides (30 Hz check)
+
+
 def eta(f):
+    if ETA is not None:
+        return ETA
     return 1.0 if f <= 30 else 3.0
 
 
@@ -1060,10 +1065,14 @@ def main():
                    "multiplicity copy (amendment 2026-12-07)")
     p.add_argument("--keff", type=float, default=None,
                    help="noise.keff (default N5's 1.00137)")
+    p.add_argument("--eta", type=float, default=None,
+                   help="noise.eta at every frequency (default 1 up to "
+                   "30 Hz, 3 above); name the run with --tag")
     args = p.parse_args()
-    global KEFF, FWD_LIB
+    global KEFF, FWD_LIB, ETA
     if args.keff is not None:
         KEFF = args.keff
+    ETA = args.eta
     if args.fwd_lib == "cm":
         work = HERE / "work_stage9b_lib"
         work.mkdir(exist_ok=True)
