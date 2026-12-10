@@ -100,6 +100,12 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
     fuel and water (`stage9/slab70_repro.py`) gives +25.5 ± 4.1 % with
     windows + cancellation, against +0.7 % with windows alone and +5.4 ±
     3.9 % with cancellation alone.
+  - **Gate rerun (2026-12-10): 46/49, adjoint gap closed.** Δρ fit +3.8 ±
+    3.6 pcm (was −11.5 ± 3.7); static k +2 pcm from `noise.keff`. Fails:
+    meshes 1 Hz and 10 Hz (single far/mid bins, integral and Hotelling
+    clean), reciprocity 30 Hz (arc0 Re, the same component as the first
+    gate). Under the null, ≥ 3 of the 14 statistical checks fail with
+    probability 0.21. Disposition pending.
   - **Cause: cancellation bin size.** 1 cm bins under 5 cm windows: +1.7 ±
     3.3 %; 10 cm bins diverge. Multiplicity, angular scatter and delayed
     neutrons are ruled out (all ε ≈ 2–3.5e-4 per generation, amplified by

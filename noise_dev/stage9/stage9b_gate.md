@@ -806,3 +806,61 @@ and bins nested two per window cell.
   - The constant depends on the window gradient and the mean free path.
     It must be checked in each new configuration by a windows-alone run
     against windows + cancellation.
+
+## Gate rerun result (2026-12-10): 46/49, adjoint gap closed
+
+LS6 array 3648954 ran 35 tasks, two nodes at a time, and all exited 0.
+- Analysis: `run_stage9b.py analyze --fwd-suffix _g2 --adj-suffix
+  _cnone_s7001_g2 --keff 1.001392` → `stage9b_log_g2.md`.
+- Forward: constant-multiplicity library. Adjoints: CADIS windows, no
+  cancellation. `noise.keff` 1.001392 in both.
+
+| f (Hz) | reciprocity | meshes A/B | Σ\|w\| (5) | arc0 \|f/c\| − 1, phase | arc3 | arc5 |
+|---|---|---|---|---|---|---|
+| 0.1 | pass (p 0.39) | pass (p 0.998) | pass | −1.1 %, −0.37° | −3.1 %, +0.35° | +2.0 %, −1.12° |
+| 0.3 | pass (p 0.53) | pass (p 0.85) | pass | −0.3 %, −0.01° | +0.3 %, −0.10° | −3.5 %, −3.26° |
+| 1 | pass (p 0.30) | **fail**: arc5 Re t −3.44 (p 0.71) | pass | −0.3 %, +0.13° | −2.5 %, −0.66° | −11.7 %, +0.81° |
+| 3 | pass (p 0.37) | pass (p 0.95) | pass | +1.0 %, +0.01° | −0.8 %, −0.14° | −12.5 %, +1.50° |
+| 10 | pass (p 0.62) | **fail**: arc2 Re t +3.71 (p 0.95) | pass | +0.1 %, +0.01° | −1.4 %, +2.05° | −1.1 %, +2.95° |
+| 30 | **fail**: Re integral t +3.18 (p 0.032) | pass (p 0.99) | pass | −3.1 %, −1.09° | −4.5 %, −0.61° | +3.3 %, −0.78° |
+| 100 | pass (p 0.70) | pass (p 0.998) | pass | −0.8 %, −0.26° | −3.5 %, +0.22° | +22.3 %, +4.73° |
+
+**Both predictions hold:**
+- **The adjoint gap is closed.** The pre-registered Δρ fit gives **+3.8 ±
+  3.6 pcm**, χ² 13.2 / 20 (prediction: 0 within about 3 pcm). The first
+  gate gave −11.5 ± 3.7.
+- **`noise.keff` now matches.** Static k per frequency is 1.00131–1.00166.
+  The mean, 1.00141, is +2 pcm from `noise.keff`; the first gate was 11–15
+  pcm above.
+- **δF/F₀ against G₀ δρ_N5:** within 2.7 % and 0.72° at every frequency
+  (0.1 % on the plateau, 0.3–1 Hz).
+
+**The failures:**
+- **Meshes, 1 Hz and 10 Hz: consistent with chance.**
+  - 1 Hz: the largest bin is arc5 Re (−3.44), the farthest arc. The
+    neighbouring det5 Re goes the other way (+2.94).
+  - 10 Hz: arc2 Re (+3.71), with arc3 Re next (+2.92).
+  - In both, the integral and Hotelling tests are clean (p 0.71, 0.95).
+    No bin repeats across frequencies or against the first gate.
+- **Reciprocity, 30 Hz: arc0 Re +2.99 and the Re integral +3.18; Hotelling
+  p 0.032.**
+  - The first gate failed at 30 Hz in the same component: arc0 Re +2.74,
+    Hotelling p 0.0026, and still p 0.009 with its fitted gap removed.
+  - In both gates the forward lags the contraction at arc0 by about 1.1–
+    1.4°, which moves the Re part. Pooled, that is −1.26 ± 0.53°, 2.4σ.
+  - A constant time lag would scale with f, but 10 Hz and 100 Hz show
+    none. Something specific to 30 Hz is therefore possible, though
+    unproven.
+  - One candidate: 30 Hz is the highest frequency at η = 1. The uncancelled
+    adjoints there run at about half the collision scheme's cut-off
+    (58 Hz at η = 1). The arc3 adjoint's Σ\|w\| peak/first is 16, against
+    4–7 below 30 Hz. A heavy tail would make the replica σ unreliable.
+- **False-alarm rate of the gate as written.** The "1 % of bins" allowance
+  floors to zero below 100 bins.
+  - Under the null, by Monte Carlo with 20 replicas and the same test, a
+    mesh check (26 t values) fails 17.7 % of the time and a reciprocity
+    check (6 t values) 5.4 %.
+  - Over the 14 statistical checks, ≥ 3 failures has probability 0.21.
+    The expected number is 1.6.
+  - This applies to the first gate as well. Changing it would need a dated
+    amendment.
