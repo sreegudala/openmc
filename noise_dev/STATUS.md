@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-11-20.
+Updated: 2026-12-13.
 Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 
 ## Stages
@@ -22,12 +22,14 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 
 ## Next
 
-- All design stages are now passed. What remains is in the open items:
-  - 9b gate rerun (amendment 2026-12-07): constant-multiplicity forward,
-    adjoints with windows and no cancellation, `noise.keff` 1.001392, 35
-    LS6 jobs;
-  - find the windows × cancellation mechanism (delayed neutrons next);
-  - report the OpenMC MG multiplicity double count upstream.
+- All design stages are passed, and the follow-ups to 9b have reported:
+  - the corrected gate rerun closed the adjoint gap (2026-12-10);
+  - the windows × cancellation bias is set by the cancellation bin size
+    (2026-12-07); the within-bin mechanism is inferred, not tested directly;
+  - reciprocity at 30 Hz passes with fresh seeds (2026-12-13).
+- Optional: more statistics on the arc0 phase at 30 Hz (−0.56 ± 0.40°).
+- The OpenMC MG multiplicity double count stays a draft in `upstream/`. It
+  is not to be submitted to another repository.
 
 ## Open items and known limitations
 
