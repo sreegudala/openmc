@@ -107,6 +107,31 @@ neutrons. Noise mode is multigroup only.
 | `prep9b/` | Stage 9b preparation (amendment 2026-11-22): `run_n3c.py`, weight windows with complex weights (deep-penetration slab, adjoint efficiency). |
 | `tacc/` | SLURM job script, the Abeille build script, and TACC instructions (`tacc/README.md`). |
 
+## Known limits
+
+These are limits of the code as it stands, not open questions.
+
+- **Sampled noise sources run on one MPI process only.** A run with
+  `perturbations` (including vibration) and more than one process stops with
+  an error (`src/noise.cpp`). OpenMP threads are fine, and so is MPI with an
+  external source (Stage 1d, 1 against 4 ranks).
+- **Do not combine weight windows with cancellation.** Together they bias the
+  fission-generation game unless the cancellation bins are much smaller than
+  the distance over which the windows change: +25.5 ± 4.1 % with 5 cm bins
+  and +1.7 ± 3.3 % with 1 cm bins in the Stage 9b test slab. Each alone
+  agrees with the analog game there (+0.7 ± 3.6 % and +5.4 ± 3.9 %). The code warns but does not stop
+  (`stage9/stage9b_gate.md`, round 9).
+- **Cancellation bins must also resolve the noise itself.** At 10 kHz in a
+  one-group slab, 1 cm bins without windows shift the phase by up to 1.3°;
+  0.25 cm bins do not (Stage 4 high-frequency pilot).
+- **Adjoints on the TRIGA library need weight windows.** 181 of its 185
+  transposed materials have a second-moment radius above 1
+  (`prep9b/n5_log.md`).
+- **The Abeille reference is a patched build.** It carries one local fix
+  (`kcol` restored before `record_generation`). Without it the noise runs
+  can stop with "No fission neutrons were produced"; see
+  `tacc/build_abeille.sh`.
+
 ## Verification approach
 
 Each stage adds one piece of physics and must pass its gate before the next

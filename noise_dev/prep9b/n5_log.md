@@ -202,3 +202,35 @@ fit are those of the N5 entry above, which stands as recorded.
   misfit is expected in kind from space-dependent kinetics or a 1–2 %
   β_eff/Λ_eff difference between multigroup and CE. These runs do not
   separate them.
+
+## Second-moment radius of every material (2026-12-14, brief R8)
+
+`prep9b/second_moment.py`, full table in `prep9b/n5_log_second_moment.md`.
+`adjoint_noise_lib.second_moment_radius` is used unchanged, so there is no
+changelog line. 185 materials, CASMO-70.
+
+| library | radius ≥ 1 | largest |
+|---|---|---|
+| forward, plain (as OpenMC samples it) | 0 | 1.000 (air, just below 1) |
+| forward, constant multiplicity | 0 | 1.000 (air, just below 1) |
+| transposed, vector or matrix form | **181 of 185** | 2.77 (air) |
+
+| transposed, by material | radius | dominant group |
+|---|---|---|
+| fuel (114) | 1.79–1.90 | 0.10–0.14 eV |
+| graphite | 1.52–1.54 | 0.625–0.78 eV |
+| pool and core water | 1.39–1.40 | 0.10–0.14 eV |
+| aluminium, steel, zirconium, molybdenum | 1.09–2.29 | varies |
+| control-rod absorber (4) | 0.71–0.72 | 9–25 keV |
+
+- **Only the control-rod absorbers are below 1.** The vector and matrix
+  forms give the same values because the radius uses scattering only.
+- **Meaning.** In an infinite medium, without splitting, the variance of the
+  adjoint score would be infinite in every other material. The reactor is
+  finite and the 9b adjoints use weight windows, so this is not a statement
+  about those runs' variance. It is the reason an adjoint on this library
+  should not be run without windows.
+- **Cause:** the transposed multiplicity reaches 2.1–2.9 in the thermal
+  groups, where self-transfer is also likely.
+- **Limits of the number:** static (ω = 0), no fission, no leakage, implicit
+  capture.

@@ -26,7 +26,7 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   R5–R10 January 31, and R11 waits for the user.
   - R1 (high-frequency limit): no existing result covers it with fission. A
     slab test is in pilot (`stage4/run_highfreq.py`).
-  - R2 and R3: done 2026-12-14.
+  - R2, R3, R8 and R9: done 2026-12-14.
   - R4: done 2026-12-14 (`make_figures.py`; PDFs in git, PNGs ignored by
     the repository's `.gitignore` and made by the same script). Figure 1
     Bode, 2 pool lag, 3 Σ|w| TRIGA, 4 z histograms, 5 Σ|w| stages 3 and 5.
@@ -47,7 +47,9 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 - **Variance of transposed libraries.** A multiplicity above 1 can make the
   second moment infinite (`adjoint_noise_lib.second_moment_radius` ≥ 1; N3x
   has 2.05). Check this for every adjoint test material; the TRIGA library
-  needs windows (N3c, implemented 2026-11-22).
+  needs windows (N3c, implemented 2026-11-22). Checked for all 185 N5
+  materials 2026-12-14: 181 transposed ones are ≥ 1, all but the control-rod
+  absorbers (`prep9b/n5_log.md`).
 - **OpenMC MG multiplicity (found in ce_mg_triga 540ab07; confirmed in
   this source 2026-12-04, `scattdata.cpp`).** MGMC samples
   the outgoing group from the nu-scatter row and then multiplies by M,
@@ -173,9 +175,8 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   ⟨χ, δS⟩ as a second estimator (amendment 2026-11-22b).
 - **Abeille local patch.** The reference build carries one fix (kcol
   restored before `record_generation`); see `tacc/build_abeille.sh`.
-- **Plots.** The design doc asks for Bode plots, z histograms and
-  $\sum|w|$ curves per stage. They have not been produced yet; the logs
-  hold the numbers.
+- **Plots.** Produced 2026-12-14 (`make_figures.py`, brief R4). The z
+  histograms cover stages 2, 4, 6b, 7a and 8a; the others are in the logs.
 - **Heavy-tailed statistics.** Twice (3b, 5a), 20 small replicas
   understated the spread. Gate runs now use at least 20000 particles per
   replica, and misses are rerun with fresh seeds before being treated as
@@ -208,6 +209,11 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
     2.5° at 80.8 cm (`stage9/stage9b_gate.md`).
   - R3: the G₀ tilt remains with the pinned k (`prep9b/n5_log.md`).
   - R4: figures 1–5 in `figures/`, from `make_figures.py`.
+  - R8: second-moment radius of all 185 N5 materials: 181 transposed ones
+    at or above 1 (fuel 1.8–1.9), no forward one.
+  - R9: known limits recorded in `README.md`.
+  - R1 pilot: 1 cm cancellation bins bias the one-group slab at 10 kHz (up
+    to 1.3°, 7.7σ); 0.25 cm bins pass.
 - 2026-12-07: round 8. The windowed forward with cancellation nested in
   the window mesh (W) is still +37.8 %; W without windows is +0.6 %. The
   round-6 mechanism (averaging across windows) is wrong or incomplete.
