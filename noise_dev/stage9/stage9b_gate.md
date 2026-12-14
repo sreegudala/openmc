@@ -943,3 +943,25 @@ the FOM is 2.6× (arc0), 2.2× (arc3) and 2.4× (arc5) that of η = 1. Use
 unchanged, so earlier commands still reproduce.
 
 The 9b disposition stands.
+
+## 30 Hz phase measurement (planned 2026-12-13)
+
+This measures the arc0 phase of forward / contraction at 30 Hz. It is not a
+gate check. Everything below is fixed before the runs.
+- **Runs** (`stage9/p30_tasks.txt`, 6 tasks, gate sizes): two arc0 adjoints
+  at η = 3 (seeds 9101, 9201) and four forwards on mesh A (seeds 9101,
+  9201, 9301, 9401).
+- **Analysis:** `python stage9/phase30.py`. Replicas are pooled with equal
+  weight; a forward replica enters through δd and F₀ together.
+- **Primary result:** all fresh η = 3 data (the 30 Hz check's forward and
+  η = 3 adjoint plus the new runs). The expected error is ±0.23°. The gate
+  rerun is left out because it raised the question, and η = 1 because it is
+  the noisier game.
+- **Secondary:** the new runs alone, expected ±0.27°. They have not been
+  seen in any form.
+- **Reading of the primary phase:**
+  - *below 2σ:* no lag detected. Quote the 95 % interval and close.
+  - *2–3σ:* unresolved. Quote the value and stop; no further extension.
+  - *3σ or more, and the new runs alone have the same sign:* the lag is
+    real. Investigate the 30 Hz forward (cancellation, η) before using
+    30 Hz phases to better than 1°.

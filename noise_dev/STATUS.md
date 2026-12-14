@@ -27,7 +27,8 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   - the windows × cancellation bias is set by the cancellation bin size
     (2026-12-07); the within-bin mechanism is inferred, not tested directly;
   - reciprocity at 30 Hz passes with fresh seeds (2026-12-13).
-- Optional: more statistics on the arc0 phase at 30 Hz (−0.56 ± 0.40°).
+- Running: the arc0 phase at 30 Hz to about ±0.23° (`stage9/p30_tasks.txt`,
+  `stage9/phase30.py`; decision rule in `stage9/stage9b_gate.md`).
 - The OpenMC MG multiplicity double count stays a draft in `upstream/`. It
   is not to be submitted to another repository.
 
