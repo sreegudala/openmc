@@ -24,8 +24,9 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 
 - Current brief: `briefs/noise_next_brief.md`. R1–R4 are due January 6,
   R5–R10 January 31, and R11 waits for the user.
-  - R1 (high-frequency limit): no existing result covers it with fission. A
-    slab test is in pilot (`stage4/run_highfreq.py`).
+  - R1 (high-frequency limit): no existing result covers it with fission.
+    Amendment 2026-12-14 fixes the test; the gate is running locally
+    (`stage4/run_highfreq.py`).
   - R2, R3, R8 and R9: done 2026-12-14.
   - R6: table from the 9b runs in `stage9/cost_model.md`. The no-window and
     low-frequency η = 3 entries need LS6 (`stage9/r6_tasks.txt`, 8 tasks,
@@ -197,6 +198,7 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 | 2026-11-22b | 8 | Pin orientation resolved by symmetry (Abeille's used); gate adds the adjoint contraction ⟨χ, δS⟩ (P0 + P1, from tallies) as a second estimator; statistics sized from a measured forward σ |
 | 2026-11-23 | 8 | Vibration coefficient c_n derived; sampling rule (each side's own kernel and fission data, normalised by the collision material's Σt); `vibration` input |
 | 2026-11-26b | 9b on | Per-entry STD amplitude/phase tolerances must be exceeded at 3σ to fail (`std_criterion(..., significance=3)`); evaluation thresholds and all other tests unchanged; not retroactive (9a logged: 14/14 under it) |
+| 2026-12-14 | 4 | High-frequency limit with fission (brief R1): slabs 4a and 4b at 1, 3, 10 kHz, η = 5, cancellation on 0.25 cm bins, STD-C with 2 % and 1°; a case failing only the \|z\| < 3 clause is rerun once with 60 replicas |
 | 2026-12-07 | 9b | Corrected gate rerun: constant-multiplicity forward library (OpenMC's double count of row-varying multiplicity, −9.2 pcm), adjoints with windows but no cancellation (windows × cancellation bias), `noise.keff` 1.001392 (σ 1 pcm); same 49 checks; the first gate is kept as recorded |
 | 2026-11-28 | 9b | Gate sizes recorded: forward 20 × 25 × 10⁴, adjoints 20 × 400 × 10⁴ with a fresh seed (5001); logged diagnostic: reciprocity offset fitted as a transposed-game reactivity gap Δρ (forward/contraction = 1 − Δρ G₀), not gated |
 | 2026-11-27 | 9b | Σ\|w\| generation ratio fitted over the generations ≥ 10 % of the batches reach (was: every batch); ended chains add zero, so the sum is unbiased; far adjoints (arc3, arc5) had no generations under the old window; threshold unchanged |

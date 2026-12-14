@@ -701,6 +701,13 @@ Fission handling is **not** changed in this stage.
 
 **Pass.** STD on mesh cells where $|\delta\phi|>10\ \%$ of its maximum. For 4c, amplitude within 2 % and phase within 1°.
 
+- *Amendment (2026-12-14, Stage 4): high-frequency limit with fission, recorded before the gate runs.* No earlier result covers it: the slabs with fission stop at 100 Hz, the infinite-medium 10 kHz cases were too noisy for the tolerances, and N3c's 1 and 10 kHz case has no fission.
+  - **Cases.** hf1 is the 4a slab and hf2 the 4b slab, with their sources, at 1, 3 and 10 kHz; $\eta=5$, weight cancellation on 0.25 cm bins; 20 replicas × 20 batches × 20000 particles, `stage4/run_highfreq.py --base-seed 970001`. Reference: `ref_sn1d.py`, 16 cells/cm, S64.
+  - **Gate, six checks.** STD-C on the bins above 10 % of the maximum, with 2 % and 1°, as in Stage 4. The reference must change by less than 0.2 % and 0.1° against 8 cells/cm, S32.
+  - **Rerun rule.** With the measured covariance, STD-C at 20 replicas fails an unbiased case 13 % (hf1) or 18 % (hf2) of the time, all but about 1 % of it through the $|z|<3$ clause, so one of six would fail with probability about 0.64 (`stage4/highfreq_null.py`). A case that fails only on $|z|<3$ is therefore rerun once, with 60 replicas and seed 980001, under the same criterion, and that result stands. A miss in amplitude, phase, the integral, Hotelling or the reference is a failure with no rerun.
+  - **Logged.** The change that fission makes to the slab integral of the source group, which should fall as $1/\omega$ toward the non-multiplying limit.
+  - **Why 0.25 cm.** In the pilots (seeds 900001 on), 1 cm bins biased hf1 at 10 kHz by up to 1.3° (7.7σ); 0.5 cm gave 3.2σ; 0.25 and 0.1 cm showed no bias there, or at 3 kHz with 60 replicas.
+
 **Log and plot.** Amplitude and phase profiles against $x$ with both references; $k_\text{eff}$ of OpenMC and of the script.
 
 **Note on $k_\text{eff}$.** The noise operator is singular at $\omega=0$, so an error $\delta k$ acts like a spurious reactivity amplified by $|G_0|$. Converge the static $k_\text{eff}$ so that $\delta k/k\ll\beta|\delta\rho|$ for your perturbation, and log the sensitivity by rerunning 4a at 0.1 Hz with $k\pm2\sigma_k$. This is a derived caution, not a published criterion.
