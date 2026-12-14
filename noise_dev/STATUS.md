@@ -22,6 +22,13 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 
 ## Next
 
+- Current brief: `briefs/noise_next_brief.md`. R1–R4 are due January 6,
+  R5–R10 January 31, and R11 waits for the user.
+  - R1 (high-frequency limit): no existing result covers it with fission. A
+    slab test is in pilot (`stage4/run_highfreq.py`).
+  - R2 and R3: done 2026-12-14.
+  - R4: the two TRIGA figures are done, plus Σ|w| for the TRIGA games
+    (`make_figures.py`). The per-stage z histograms and Σ|w| curves remain.
 - All design stages are passed, and the follow-ups to 9b have reported:
   - the corrected gate rerun closed the adjoint gap (2026-12-10);
   - the windows × cancellation bias is set by the cancellation bin size
@@ -54,6 +61,13 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   Hz (χ² 72 / 13). It is best explained by a 17 ± 2 pcm offset between
   `noise.keff` and the model's k (χ² 22 / 12), or less well by β_eff/Λ
   2.7 % lower in multigroup.
+  Refitted 2026-12-14 with the pinned k (brief R3): the tilt remains,
+  −0.57 ± 0.18 % per decade, χ² 97.7 / 13. A k offset is not the whole
+  explanation (+10 ± 1.4 pcm is still fitted where 0 is expected).
+- **Pool-detector lag (brief R2, 2026-12-14).** The detectors lag the core
+  by about 0.8 ms at r = 55.8 cm, falling to about 0.5 ms at 80.8 cm. The
+  cause (thermal storage in reflector and pool) is inferred, not tested.
+  The detectors cover only two azimuths, so no azimuthal trend is available.
 
 - **TRIGA adjoint gap (Stage 9b).** The adjoint noise results are low by
   a reactivity-like gap, so the offset scales with G₀. It has two parts
@@ -185,6 +199,12 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 
 ## Log
 
+- 2026-12-14: R2, R3 and the TRIGA figures (brief `noise_next_brief.md`).
+  - R2: the pool-detector lag is still there in the corrected rerun and it
+    shrinks with distance: at 100 Hz, −26.2 ± 0.2° at 55.8 cm and −16.3 ±
+    2.5° at 80.8 cm (`stage9/stage9b_gate.md`).
+  - R3: the G₀ tilt remains with the pinned k (`prep9b/n5_log.md`).
+  - Figures 1–3 in `figures/`, from `make_figures.py`.
 - 2026-12-07: round 8. The windowed forward with cancellation nested in
   the window mesh (W) is still +37.8 %; W without windows is +0.6 %. The
   round-6 mechanism (averaging across windows) is wrong or incomplete.

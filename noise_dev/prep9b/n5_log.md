@@ -162,3 +162,43 @@ seeds, 100k × (100 + 200) per seed.
   `noise.keff`, so it largely cancels there. If 9b's absolute responses
   are to be quoted below 3 Hz, a dedicated vector-form k of this model to
   about ±2 pcm should come first.
+
+## G₀ refit with the pinned k (2026-12-14, brief R3): the tilt remains
+
+`prep9b/refit_g0.py`, log `prep9b/n5_log_refit.md`, figure
+`figures/fig1_triga_bode`. No new runs: δF/F₀ from the corrected 9b forwards
+(constant-multiplicity library, `noise.keff` = 1.001392, σ 1 pcm), 40
+replicas per frequency and 140 at 30 Hz. The model, the perturbation and the
+fit are those of the N5 entry above, which stands as recorded.
+
+- **One real δρ, IFP β_eff and Λ_eff:** δρ = −32.07 ± 0.05 pcm, χ² 97.7 / 13
+  (χ²/n 7.5). N5 had −32.64 ± 0.07 and 72.3 / 13.
+
+  | f (Hz) | 0.1 | 0.3 | 1 | 3 | 10 | 30 | 100 |
+  |---|---|---|---|---|---|---|---|
+  | amplitude − 1 (%) | +0.40 ± 0.51 | +1.30 ± 0.66 | +0.92 ± 0.74 | +1.40 ± 0.61 | +1.18 ± 0.55 | −0.82 ± 0.22 | +0.87 ± 0.66 |
+  | phase (°) | −0.17 ± 0.08 | −0.14 ± 0.09 | −0.03 ± 0.03 | −0.15 ± 0.06 | −0.75 ± 0.15 | −0.42 ± 0.10 | +0.31 ± 0.16 |
+
+- **The tilt is smaller but still there:** −0.57 ± 0.18 % per decade (N5:
+  −0.98 ± 0.26), a range of 2.2 % (3.5 %). The two slopes differ by only
+  1.3σ, so the reduction itself is not established. χ² is larger because the
+  errors are smaller.
+- **The phase misfit carries much of the χ².** −0.75 ± 0.15° at 10 Hz and
+  −0.42 ± 0.10° at 30 Hz. The first 9b gate shows the same (−0.87 ± 0.10° and
+  −0.96 ± 0.20°), so it is reproducible.
+- **A wrong `noise.keff` is not the whole explanation.** N5's best diagnostic
+  was a reactivity offset of +17 ± 2 pcm. About 11 pcm of that is now
+  accounted for: the plain library's k sits that far above 1.00137 because of
+  the multiplicity double count. With k pinned to 1 pcm the offset should be
+  zero, and it is +10.3 ± 1.4 pcm (χ² 42.5 / 12).
+- **Diagnostic only, not adopted:** Λ × 1.019 ± 0.003 gives χ² 38.0 / 12. No
+  one-parameter change brings the fit to an acceptable χ².
+- **Weighting.** Using the amplitude–phase covariance instead of independent
+  Re and Im errors changes none of this (δρ −31.96, χ² 86.5 / 13). With only
+  the gate's 40 replicas at 30 Hz the slope is −0.25 ± 0.20 % per decade, so
+  the slope rests largely on the precise 30 Hz point; χ² is still 57.9 / 13.
+- **What still holds:** the response follows G₀ within 1.4 % and 0.75° from
+  0.1 to 100 Hz, and the physical β is rejected (χ² 1197 / 13). The remaining
+  misfit is expected in kind from space-dependent kinetics or a 1–2 %
+  β_eff/Λ_eff difference between multigroup and CE. These runs do not
+  separate them.

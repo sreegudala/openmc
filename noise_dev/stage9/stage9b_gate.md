@@ -984,3 +984,57 @@ LS6 array 3676490, six tasks, all exited 0. From `stage9/phase30.py`:
   With the fresh η = 1 adjoint included it is −0.51 ± 0.47 % (post hoc).
   An offset of up to about 2 % at 30 Hz is therefore not excluded. No
   further runs are planned for it.
+
+## Pool-detector lag relative to the core (2026-12-14, brief R2)
+
+`stage9/pool_lag.py`, log `stage9/stage9b_log_pool_lag.md`, figure
+`figures/fig2_triga_pool_lag`. No new runs: the corrected rerun's forwards on
+meshes A and B (40 replicas per frequency), plus the five fresh 30 Hz
+forwards (140 in all). Here the reference is the noise itself, δd relative to
+δF, not G₀ δρ. The amplitude is |δd/δF| over its own 0.1–3 Hz mean, which
+avoids the poorly sampled d₀ of the far detectors.
+
+- **The lag is still there in the corrected rerun.** Every detector lags the
+  core at 30 Hz (3.9σ or more). At 100 Hz all do, but det4 and det5 only at
+  2.5σ and 2.0σ.
+- **It does not grow with distance. It shrinks.** The arc phase changes by
+  +0.195 ± 0.006 °/cm at 30 Hz and +0.50 ± 0.03 °/cm at 100 Hz; the point
+  detectors give +0.200 ± 0.016 and +0.58 ± 0.08. A travel delay through the
+  pool would have the opposite sign. The errors treat the detectors as
+  independent, and a straight line is only a summary (χ² 74 / 4 for the arcs
+  at 30 Hz): about 40 % of the change is in the first 5 cm.
+
+  | detector | r (cm) | phase 10 Hz (°) | 30 Hz | 100 Hz | delay 10 Hz (ms) | 30 Hz | 100 Hz | amplitude 100 Hz |
+  |---|---|---|---|---|---|---|---|---|
+  | det0 | 55.8 | −2.83 ± 0.05 | −8.35 ± 0.07 | −25.50 ± 0.41 | 0.79 ± 0.01 | 0.77 ± 0.01 | 0.71 ± 0.01 | 0.887 ± 0.006 |
+  | det1 | 60.8 | −2.27 ± 0.08 | −6.80 ± 0.13 | −22.38 ± 0.76 | 0.63 ± 0.02 | 0.63 ± 0.01 | 0.62 ± 0.02 | 0.923 ± 0.010 |
+  | det2 | 65.8 | −2.28 ± 0.17 | −6.61 ± 0.25 | −20.66 ± 1.49 | 0.63 ± 0.05 | 0.61 ± 0.02 | 0.57 ± 0.04 | 0.967 ± 0.021 |
+  | det3 | 70.8 | −2.06 ± 0.33 | −5.91 ± 0.48 | −16.93 ± 1.68 | 0.57 ± 0.09 | 0.55 ± 0.04 | 0.47 ± 0.05 | 0.989 ± 0.041 |
+  | det4 | 75.8 | −0.87 ± 0.71 | −4.62 ± 0.79 | −10.74 ± 4.24 | 0.24 ± 0.20 | 0.43 ± 0.07 | 0.30 ± 0.12 | 1.036 ± 0.072 |
+  | det5 | 80.8 | −2.61 ± 0.77 | −5.13 ± 1.31 | −11.37 ± 5.67 | 0.73 ± 0.21 | 0.48 ± 0.12 | 0.32 ± 0.16 | 1.040 ± 0.103 |
+  | arc0 | 55.8 | −2.90 ± 0.02 | −8.57 ± 0.03 | −26.21 ± 0.16 | 0.81 ± 0.01 | 0.79 ± 0.00 | 0.73 ± 0.00 | 0.888 ± 0.003 |
+  | arc1 | 60.8 | −2.40 ± 0.03 | −7.23 ± 0.05 | −22.15 ± 0.30 | 0.67 ± 0.01 | 0.67 ± 0.00 | 0.62 ± 0.01 | 0.920 ± 0.003 |
+  | arc2 | 65.8 | −2.29 ± 0.05 | −6.48 ± 0.09 | −21.26 ± 0.39 | 0.64 ± 0.01 | 0.60 ± 0.01 | 0.59 ± 0.01 | 0.950 ± 0.008 |
+  | arc3 | 70.8 | −2.01 ± 0.10 | −5.99 ± 0.17 | −19.76 ± 0.82 | 0.56 ± 0.03 | 0.55 ± 0.02 | 0.55 ± 0.02 | 0.945 ± 0.018 |
+  | arc4 | 75.8 | −2.06 ± 0.18 | −5.23 ± 0.27 | −17.41 ± 1.27 | 0.57 ± 0.05 | 0.48 ± 0.03 | 0.48 ± 0.04 | 0.961 ± 0.028 |
+  | arc5 | 80.8 | −1.77 ± 0.27 | −5.22 ± 0.37 | −16.34 ± 2.47 | 0.49 ± 0.08 | 0.48 ± 0.03 | 0.45 ± 0.07 | 1.004 ± 0.037 |
+
+- **Delay.** About 0.8 ms at 55.8 cm, falling to about 0.5 ms at 80.8 cm. It
+  is nearly the same at 10 and 30 Hz and up to 10 % shorter at 100 Hz near
+  the core, where the amplitude also falls by 11 %. One storage pole fits
+  better than a pure delay there, but neither is adequate for the inner
+  detectors (arc0: χ² 1062 and 2864 for 12). So the delays are descriptions
+  at each frequency, not a fitted model.
+- **Cause, inferred, not tested:** thermal neutrons held up in the reflector
+  and near pool, with the far detectors fed more by fast neutrons that
+  thermalise locally. A tally of the phase by group would test it.
+- **Azimuth.** There are only two: points at 210°, arcs at 140–165°. At equal
+  radius the points lag less, by 0.24 ± 0.06° at 30 Hz and 0.65 ± 0.36° at
+  100 Hz. The two sets also differ in size and height, so this is not
+  evidence of an azimuthal trend, and these runs cannot give one.
+- **Low frequency, unexplained.** From 0.1 to 1 Hz the two inner radii sit
+  between −0.2° and −0.4° (σ 0.01–0.07°), with no clear trend, where a 0.8 ms delay would give −0.03° at
+  0.1 Hz. It is well inside every tolerance used here.
+- **Corrects the first gate's note above** ("about 0.8–1 ms at every
+  frequency"). That was arc0 and det0 only, and against G₀ δρ. Against δF it
+  is 0.7–0.8 ms there, and less farther out.
