@@ -52,3 +52,33 @@ batches, seeds 1 + 7919 r. Log: `stage4_log_4a_4b_4c_ksens.md`.
   unbiased results.
 
 Stage 4: PASSED.
+
+## High-frequency limit with fission (2026-12-14, brief R1)
+
+Gate: design doc, Stage 4, amendment 2026-12-14, committed (8701d4f95)
+before the runs. Local, 12 threads; η = 5; cancellation on 0.25 cm bins;
+20 replicas × 20 batches × 20000 particles, seed 970001. Log:
+`stage4_log_highfreq.md`; pilots: `stage4_log_highfreq_*.md`.
+
+**Gate run: 4/6.**
+
+| Case | bins \|z\| ≥ 3 | max \|z\| | max amp err | max phase err | integral z (Re, Im) | Hotelling p | result |
+|---|---|---|---|---|---|---|---|
+| hf1 1 kHz | 0 / 46 | 2.89 | 0.57 % | 0.61° | −2.40, −0.05 | 0.75 | pass |
+| hf1 3 kHz | 0 / 26 | 1.40 | 0.26 % | 0.28° | −0.50, −0.36 | 0.98 | pass |
+| hf1 10 kHz | 1 / 14 | 3.29 | 0.74 % | 0.35° | +1.50, −0.05 | 0.33 | **fail** |
+| hf2 1 kHz | 2 / 272 | 4.45 | 0.42 % | 0.30° | −0.85, +0.07 | 1.00 | pass |
+| hf2 3 kHz | 0 / 160 | 2.64 | 0.98 % | 0.48° | −0.23, −1.09 | 0.99 | pass |
+| hf2 10 kHz | 2 / 100 | 3.96 | 0.79 % | 0.33° | −1.14, −0.87 | 0.98 | **fail** |
+
+- **Both failures are in the \|z\| < 3 clause only.** Amplitude, phase,
+  integral, Hotelling and the reference pass. By the rule in the amendment
+  each is rerun once, with 60 replicas and seed 980001, and that result
+  stands.
+- **The fission effect falls as 1/ω** (logged). Fission changes the slab
+  integral of the source group by 3.64, 1.17 and 0.351 (hf1) and 5.14, 1.57
+  and 0.459 (hf2) at 1, 3 and 10 kHz, relative to no fission. It is still
+  35–46 % at 10 kHz, so these runs approach the non-multiplying limit but do
+  not reach it.
+
+**Rerun:** running when this entry was written.
