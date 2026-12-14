@@ -965,3 +965,22 @@ gate check. Everything below is fixed before the runs.
   - *3σ or more, and the new runs alone have the same sign:* the lag is
     real. Investigate the 30 Hz forward (cancellation, η) before using
     30 Hz phases to better than 1°.
+
+## 30 Hz phase result (2026-12-14): no lag, closed
+
+LS6 array 3676490, six tasks, all exited 0. From `stage9/phase30.py`:
+
+| data | replicas (forward, adjoint) | phase | amplitude |
+|---|---|---|---|
+| **primary: all fresh, η = 3** | 100, 60 | **+0.03 ± 0.23°** (0.1σ) | −1.06 ± 0.48 % |
+| new runs only | 80, 40 | +0.24 ± 0.28° (0.9σ) | −0.82 ± 0.60 % |
+| gate rerun, η = 1 (raised the question) | 20, 20 | −1.11 ± 0.52° | −3.19 ± 1.08 % |
+
+- **By the rule fixed before the runs (below 2σ), no lag is detected.** The
+  95 % interval is −0.4° to +0.5°. This closes the 30 Hz question. The
+  earlier lag came mostly from the gate rerun's adjoint (contraction phase
+  120.80 ± 0.47°; the four fresh adjoints give 119.5–119.9°).
+- **Amplitude, not covered by the rule:** −1.06 ± 0.48 % at η = 3, 2.2σ.
+  With the fresh η = 1 adjoint included it is −0.51 ± 0.47 % (post hoc).
+  An offset of up to about 2 % at 30 Hz is therefore not excluded. No
+  further runs are planned for it.
