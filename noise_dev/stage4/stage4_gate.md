@@ -112,3 +112,12 @@ cells/cm, S128), summed over Im at 14.5 and 15.5 cm, divided by its σ.
 - Chance predicts below 2σ at both.
 - At 3σ or more at 0.1 cm, the cause is something else.
 - Anything in between is undecided. No outcome changes the gate result.
+
+*Added with the 1 cm and 0.5 cm results in, before those at 0.25 and 0.1 cm*
+(`highfreq_bins.py`). The statistic is +0.633 ± 0.037 % of the reference at
+1 cm (17σ) and +0.197 ± 0.050 % at 0.5 cm (4σ).
+- Scaled to 0.25 cm, h² gives +0.040 % and h gives +0.151 %. The two points
+  alone prefer h² (χ² 0.6 against 5.0, 1 degree of freedom).
+- **The plan above overlooked the power of the test.** With 240 replicas σ
+  is about 0.025 %, so an h² bias would be only about 1.6σ at 0.25 cm. "Below
+  2σ at both" therefore does not exclude it, and must not be read as chance.
