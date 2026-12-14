@@ -82,3 +82,33 @@ before the runs. Local, 12 threads; η = 5; cancellation on 0.25 cm bins;
   not reach it.
 
 **Rerun:** running when this entry was written.
+
+**Rerun result (60 replicas, seed 980001; `stage4_log_highfreq_rerun.md`):
+hf2 passes, hf1 fails. The gate ends at 5/6, not passed.**
+
+| Case | bins \|z\| ≥ 3 | max \|z\| | max amp err | max phase err | integral z (Re, Im) | Hotelling p | result |
+|---|---|---|---|---|---|---|---|
+| hf1 10 kHz | 1 / 14 | 3.37 | 0.22 % | 0.16° | −0.05, +1.83 | 0.035 | **fail** |
+| hf2 10 kHz | 0 / 100 | 2.28 | 0.47 % | 0.20° | +1.74, −1.18 | 1.00 | pass |
+
+*The hf1 miss, examined after the fact* (`highfreq_hf1_diag.py`; this does
+not change the result):
+- **Not the reference.** The gate's S_N is within 0.042 % and 0.021° of
+  32 cells/cm with S128, and z against that is still 3.17.
+- **Different bins in the two runs.** The gate run missed at 17.5 cm (Re),
+  the rerun at 15.5 cm (Im).
+- **But the pooled runs point at the source.** With all 80 replicas, Im at
+  14.5 and 15.5 cm is +3.4σ and +3.3σ, the same sign in both runs. The size
+  is at most about 0.2 % and 0.05°.
+- **So a small real bias is possible.** A leftover of the cancellation-bin
+  bias (1.3° with 1 cm bins) would look like this.
+
+**Bin-size test, planned before running it.** hf1 at 10 kHz, fresh seeds:
+1 cm and 0.5 cm bins with 60 replicas (seeds 1000001, 1100001), 0.25 cm and
+0.1 cm with 240 (1200001, 1300001). Statistic: the deviation from S_N (32
+cells/cm, S128), summed over Im at 14.5 and 15.5 cm, divided by its σ.
+- Bin-size bias predicts a deviation at 0.25 cm of the same sign (+) at 3σ
+  or more, and none (below 2σ) at 0.1 cm.
+- Chance predicts below 2σ at both.
+- At 3σ or more at 0.1 cm, the cause is something else.
+- Anything in between is undecided. No outcome changes the gate result.
