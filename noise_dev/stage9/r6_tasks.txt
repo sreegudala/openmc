@@ -1,0 +1,8 @@
+stage9/run_stage9b.py adjoint --keff 1.001392 --base-seed 9501 --tag _r6 --freq 1 --detector arc0 --ww none --adj-cancel none --adj-batches 50
+stage9/run_stage9b.py adjoint --keff 1.001392 --base-seed 9501 --tag _r6 --freq 1 --detector arc3 --ww none --adj-cancel none --adj-batches 50
+stage9/run_stage9b.py adjoint --keff 1.001392 --base-seed 9501 --tag _r6 --freq 1 --detector arc0 --ww none --adj-cancel A --adj-batches 50
+stage9/run_stage9b.py adjoint --keff 1.001392 --base-seed 9501 --tag _r6 --freq 100 --detector arc0 --ww none --adj-cancel A --adj-batches 50
+stage9/run_stage9b.py adjoint --keff 1.001392 --base-seed 9501 --tag _r6e3 --freq 30 --detector arc0 --ww none --adj-cancel none --adj-batches 50 --eta 3
+stage9/run_stage9b.py adjoint --keff 1.001392 --base-seed 9501 --tag _r6e3 --freq 1 --detector arc0 --adj-cancel none --adj-batches 100 --eta 3
+stage9/run_stage9b.py adjoint --keff 1.001392 --base-seed 9501 --tag _r6e3 --freq 10 --detector arc0 --adj-cancel none --adj-batches 100 --eta 3
+stage9/run_stage9b.py adjoint --keff 1.001392 --base-seed 9501 --tag _r6e3 --freq 10 --detector arc3 --adj-cancel none --adj-batches 100 --eta 3

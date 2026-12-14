@@ -27,6 +27,9 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   - R1 (high-frequency limit): no existing result covers it with fission. A
     slab test is in pilot (`stage4/run_highfreq.py`).
   - R2, R3, R8 and R9: done 2026-12-14.
+  - R6: table from the 9b runs in `stage9/cost_model.md`. The no-window and
+    low-frequency η = 3 entries need LS6 (`stage9/r6_tasks.txt`, 8 tasks,
+    not yet run).
   - R4: done 2026-12-14 (`make_figures.py`; PDFs in git, PNGs ignored by
     the repository's `.gitignore` and made by the same script). Figure 1
     Bode, 2 pool lag, 3 Σ|w| TRIGA, 4 z histograms, 5 Σ|w| stages 3 and 5.
@@ -212,6 +215,9 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   - R8: second-moment radius of all 185 N5 materials: 181 transposed ones
     at or above 1 (fuel 1.8–1.9), no forward one.
   - R9: known limits recorded in `README.md`.
+  - R6: at 1 Hz an adjoint to 1 % costs 5 (arc0), 24 (arc3) and 150 (arc5)
+    node-hours with windows; the forward costs 0.7–2.7 for the same arcs and
+    gives all detectors at once (`stage9/cost_model.md`).
   - R1 pilot: 1 cm cancellation bins bias the one-group slab at 10 kHz (up
     to 1.3°, 7.7σ); 0.25 cm bins pass.
 - 2026-12-07: round 8. The windowed forward with cancellation nested in
