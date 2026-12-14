@@ -31,6 +31,10 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   - R6: table from the 9b runs in `stage9/cost_model.md`. The no-window and
     low-frequency η = 3 entries need LS6 (`stage9/r6_tasks.txt`, 8 tasks,
     not yet run).
+  - R7: `stage9/windows_x_cancellation.md`; the mechanism stays inferred.
+  - R10: `upstream/PR_PLAN.md`. Drafts: `upstream/femffusion_report.md`,
+    `upstream/abeille_report.md`. Nothing is posted.
+  - Open: R1 gate, R5 (numbers file), R6 gaps, R11 (waits for the user).
   - R4: done 2026-12-14 (`make_figures.py`; PDFs in git, PNGs ignored by
     the repository's `.gitignore` and made by the same script). Figure 1
     Bode, 2 pool lag, 3 Σ|w| TRIGA, 4 z histograms, 5 Σ|w| stages 3 and 5.
@@ -62,6 +66,10 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   N1 makes M constant along every row, so the adjoint libraries here are
   not affected, and `effective_operator` models the same sampling. Check
   any forward library with (n,2n), such as the N5 library above 6 MeV.
+- **Negative real weights in ordinary runs.** The norm-based roulette also
+  applies to them outside noise mode, where OpenMC used to kill them
+  (`physics_common.cpp`; found by reading the code, 2026-12-14). Make it
+  conditional on noise mode before any upstream PR.
 - **N5, shared TRIGA library.** Regenerate the CASMO-70 library once in
   ce_mg_triga (`step1d_mgxs.py`) with inverse velocity, delayed
   nu-fission and χ_d per family, β and tallied λ_k. Both projects then use
@@ -220,6 +228,7 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   - R6: at 1 Hz an adjoint to 1 % costs 5 (arc0), 24 (arc3) and 150 (arc5)
     node-hours with windows; the forward costs 0.7–2.7 for the same arcs and
     gives all detectors at once (`stage9/cost_model.md`).
+  - R7, R10 and the FEMFFUSION and Abeille drafts written.
   - R1 pilot: 1 cm cancellation bins bias the one-group slab at 10 kHz (up
     to 1.3°, 7.7σ); 0.25 cm bins pass.
 - 2026-12-07: round 8. The windowed forward with cancellation nested in
