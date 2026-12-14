@@ -891,3 +891,55 @@ is closed.
     - *Both fail, same sign:* a 30 Hz-specific difference between the
       forward and adjoint games. Investigate before any adjoint noise
       production at 30 Hz.
+
+## 30 Hz check result (2026-12-13): passes at both η; a small phase lag is not excluded
+
+LS6 arrays 3661879 (tasks 1-3) and 3674746 (tasks 4-7, resubmitted after a
+reservation); all seven exited 0. Logs: `stage9b_log_h30e1.md`,
+`stage9b_log_h30e3.md`. The "FAIL meshes" line in both only means that no
+mesh B forward was run.
+
+| adjoint | reciprocity | max \|t\| | integral t | Hotelling p |
+|---|---|---|---|---|
+| gate rerun, η = 1 | fail | 2.99 | +3.18 −2.14 | 0.032 |
+| fresh, η = 1 | **pass** | 2.04 | +0.05 +2.21 | 0.048 |
+| fresh, η = 3 | **pass** | 2.09 | +1.93 −0.69 | 0.295 |
+
+arc0, forward against contraction (errors of the two means combined; both
+fresh rows share one forward):
+
+| adjoint | amplitude | phase |
+|---|---|---|
+| gate rerun, η = 1 | −3.1 ± 1.0 % | −1.09 ± 0.53° |
+| fresh, η = 1 | +1.4 ± 1.1 % | −0.43 ± 0.54° |
+| fresh, η = 3 | −1.4 ± 1.0 % | −0.63 ± 0.44° |
+| fresh, combined | −0.2 ± 0.8 % | −0.56 ± 0.40° (1.4σ) |
+
+**Against the reading written before the runs:** the outcome is between the
+cases.
+- "Both η pass" holds. "arc0 phase within 1σ of 0" holds at η = 1 (0.8σ)
+  and not at η = 3 (1.4σ). So this is not the clean close defined there.
+- "η = 1 fails, η = 3 passes" and "both fail" did not happen.
+
+**What it shows:**
+- The gate failure does not repeat. The amplitude offset is gone
+  (−0.2 ± 0.8 %).
+- The phase is unresolved. The fresh value is consistent with zero and also
+  with the −1.26 ± 0.53° that prompted the check. At 95 % the lag is
+  between about −1.4° and +0.2°. The gate rerun and the fresh runs together
+  give −0.76 ± 0.32° (2.4σ), but that includes the data that raised the
+  question.
+- The heavy-tail explanation is neither confirmed nor excluded. η = 1
+  passed. Its Hotelling p is low in both corrected runs, however (0.032,
+  0.048; Fisher 0.011, post hoc), and the fresh arc3 phase at η = 1 is
+  −4.4 ± 1.3°, which neither the gate rerun (−0.6 ± 1.6°) nor η = 3
+  (+0.5 ± 1.5°) shows.
+- Static k in the fresh forward is 1.00177 ± 0.00020, +38 pcm (1.9σ) from
+  `noise.keff`.
+
+**η = 3 is cheaper at 30 Hz.** The adjoint runs take 1.5-1.7× less time, and
+the FOM is 2.6× (arc0), 2.2× (arc3) and 2.4× (arc5) that of η = 1. Use
+`--eta 3` for uncancelled adjoints at 30 Hz. The driver's default is
+unchanged, so earlier commands still reproduce.
+
+The 9b disposition stands.
