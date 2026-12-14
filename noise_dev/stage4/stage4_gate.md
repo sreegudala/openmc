@@ -121,3 +121,18 @@ cells/cm, S128), summed over Im at 14.5 and 15.5 cm, divided by its σ.
 - **The plan above overlooked the power of the test.** With 240 replicas σ
   is about 0.025 %, so an h² bias would be only about 1.6σ at 0.25 cm. "Below
   2σ at both" therefore does not exclude it, and must not be read as chance.
+
+**Result at 0.25 cm (240 replicas, seed 1200001): no deviation,
++0.017 ± 0.024 % (0.7σ).** The worst gated bin is 2.36σ, and the case passes
+STD-C (`stage4_log_highfreq_bins4.md`).
+- The plan's bin-size prediction, 3σ or more at 0.25 cm, did not come true.
+- It excludes a bias proportional to h (+0.151 %, 5.6σ away). One
+  proportional to h² (+0.040 %, 1σ away) remains possible.
+- The two earlier runs gave +0.130 ± 0.059 % and +0.159 ± 0.044 %, pooled
+  about 3σ above this one. They suggested the test, so they are not
+  independent evidence.
+
+**0.1 cm:** stopped by a 5000 s limit after 115 of 240 replicas, because
+other jobs were using the machine. The remaining 125 are run with the model
+files and seeds already written (`highfreq_finish.py`), without looking at
+the part that is done.
