@@ -6,9 +6,10 @@ within 15 cm of the vacuum wall shaded, and series that still read in
 greyscale (own marker and line style).
 
 Inputs: prep9b/n5_refit.json (refit_g0.py), stage9/stage9b_pool_lag.json
-(pool_lag.py), and the 9b forward and adjoint npz files for figure 3.
+(pool_lag.py), the 9b forward and adjoint npz files for figure 3, and the
+stage 2-8 result files for figures 4 and 5 (the npz files are not in git).
 
-    python make_figures.py [--only 1 2 3]"""
+    python make_figures.py [--only 1 2 ...]"""
 import argparse
 import json
 from pathlib import Path
@@ -155,11 +156,88 @@ def fig3():
     save(fig, "fig3_triga_sumw")
 
 
+def zscores(vals, ref, cut=None):
+    """z of the replica mean, Re and Im, where |ref| > cut * max."""
+    m = np.ones(ref.shape, bool) if cut is None else (
+        np.abs(ref) > cut * np.abs(ref).max())
+    d, n = vals.mean(0) - ref, np.sqrt(len(vals))
+    return np.concatenate(
+        [(d.real / (vals.real.std(0, ddof=1) / n))[m],
+         (d.imag / (vals.imag.std(0, ddof=1) / n))[m]])
+
+
+def fig4():
+    """z against the reference, per stage with stored values."""
+    s4 = [np.load(HERE / "stage4" / f"stage4{c}.npz") for c in (
+        "a_0.1Hz", "a_1Hz", "a_10Hz", "a_100Hz_p80k_100Hz", "b_1Hz_fixed",
+        "b_10Hz_fixed")]
+    d6 = np.load(HERE / "stage6" / "stage6_vals_6a_6b_nskip.npz")
+    d7 = np.load(HERE / "stage7" / "stage7_vals_7a.npz")
+    d8 = np.load(HERE / "stage8" / "stage8_vals_8a_8b.npz")
+    sets = [
+        ("Stage 2, no fission", np.load(
+            HERE / "stage2" / "stage2_z_2a_2b_f7.npy"), False),
+        ("Stage 4, slabs", np.concatenate(
+            [zscores(d["vals"], d["ref"], 0.1) for d in s4]), True),
+        ("Stage 6b, sampled source", np.concatenate(
+            [zscores(v[..., 1] / v[..., 0], d6[f"6b_{f}_ref"], 0.1)
+             for f in ("0.1", "1", "10", "100")
+             for v in [d6[f"6b_{f}_vals"]]]), True),
+        ("Stage 7a, adjoint", np.concatenate(
+            [zscores(d7[k], d7[k[:-2] + "ref"]) for k in d7.files
+             if k.endswith("_tl")]), True),
+        ("Stage 8a, vibration", np.concatenate(
+            [zscores(d8[f"fwd_n{n}_e0.2_field"], d8[f"ref_n{n}_e0.2_field"],
+                     0.1) for n in (1, 2)]), True)]
+    fig, ax = plt.subplots(1, 5, figsize=(15, 3.1), sharex=True,
+                           gridspec_kw={"wspace": 0.25})
+    x = np.linspace(-5, 5, 200)
+    for a, (name, z, corr) in zip(ax, sets):
+        a.hist(z, np.arange(-5, 5.1, 0.5), density=True, color="0.75",
+               edgecolor="white", lw=1)
+        a.plot(x, np.exp(-x**2 / 2) / np.sqrt(2 * np.pi),
+               color=STY[1]["color"], lw=1.8)
+        a.set(xlabel="z = (OpenMC − reference) / σ", xlim=(-5, 5))
+        a.set_title(name, fontsize=10)
+        a.text(0.03, 0.97, f"n = {len(z)}\nmean {z.mean():+.2f}\nsd "
+               f"{z.std():.2f}\nmax |z| {np.abs(z).max():.1f}"
+               + ("\ncorrelated" if corr else ""), fontsize=7.5, va="top",
+               transform=a.transAxes)
+        a.set_ylim(0, 0.75)
+    ax[0].set_ylabel("density")
+    save(fig, "fig4_z_histograms")
+
+
+def fig5():
+    """Sum of |w| per generation, infinite medium (stages 3 and 5)."""
+    d3 = np.load(HERE / "stage3" / "stage3_gen_3b_p20k.npz")
+    d5 = np.load(HERE / "stage5" / "stage5_vals_5a_5c_p80k.npz")
+    fig, ax = plt.subplots(1, 2, figsize=(10, 3.8), sharey=True,
+                           gridspec_kw={"wspace": 0.08})
+    for a, d, keys, title in (
+            (ax[0], d3, (("3b_0.1Hz_eta1.0", "0.1 Hz"), ("3b_3Hz_eta1.0",
+             "3 Hz"), ("3b_100Hz_eta3.0", "100 Hz (η = 3)")),
+             "(a) Stage 3, no cancellation"),
+            (ax[1], d5, (("5a_0.1Hz", "0.1 Hz"), ("5a_10.0Hz", "10 Hz"),
+                         ("5a_100.0Hz", "100 Hz")),
+             "(b) Stage 5, with cancellation")):
+        for k, (key, lab) in enumerate(keys):
+            y, n = d[key + "_S"], d[key + "_NB"]
+            m = n >= 0.1 * n[0]
+            a.plot(np.arange(len(y))[m], (y / y[0])[m], lw=1.8,
+                   color=STY[k]["color"], ls=STY[k]["ls"], label=lab)
+        a.set(yscale="log", xlabel="fission generation")
+        a.set_title(title, fontsize=10)
+        a.legend()
+    ax[0].set_ylabel(r"$\Sigma|w|$ / first generation")
+    save(fig, "fig5_sumw_stages")
+
+
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--only", type=int, nargs="+", default=[1, 2, 3])
+    p.add_argument("--only", type=int, nargs="+", default=[1, 2, 3, 4, 5])
     for n in p.parse_args().only:
-        {1: fig1, 2: fig2, 3: fig3}[n]()
+        {1: fig1, 2: fig2, 3: fig3, 4: fig4, 5: fig5}[n]()
 
 
 if __name__ == "__main__":

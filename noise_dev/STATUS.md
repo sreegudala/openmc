@@ -27,8 +27,11 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   - R1 (high-frequency limit): no existing result covers it with fission. A
     slab test is in pilot (`stage4/run_highfreq.py`).
   - R2 and R3: done 2026-12-14.
-  - R4: the two TRIGA figures are done, plus Σ|w| for the TRIGA games
-    (`make_figures.py`). The per-stage z histograms and Σ|w| curves remain.
+  - R4: done 2026-12-14 (`make_figures.py`; PDFs in git, PNGs ignored by
+    the repository's `.gitignore` and made by the same script). Figure 1
+    Bode, 2 pool lag, 3 Σ|w| TRIGA, 4 z histograms, 5 Σ|w| stages 3 and 5.
+    Not drawn: z for stages 3 and 5 (references not stored with the values)
+    and 9a (SP3 reference, whose own error is comparable).
 - All design stages are passed, and the follow-ups to 9b have reported:
   - the corrected gate rerun closed the adjoint gap (2026-12-10);
   - the windows × cancellation bias is set by the cancellation bin size
@@ -204,7 +207,7 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
     shrinks with distance: at 100 Hz, −26.2 ± 0.2° at 55.8 cm and −16.3 ±
     2.5° at 80.8 cm (`stage9/stage9b_gate.md`).
   - R3: the G₀ tilt remains with the pinned k (`prep9b/n5_log.md`).
-  - Figures 1–3 in `figures/`, from `make_figures.py`.
+  - R4: figures 1–5 in `figures/`, from `make_figures.py`.
 - 2026-12-07: round 8. The windowed forward with cancellation nested in
   the window mesh (W) is still +37.8 %; W without windows is +0.6 %. The
   round-6 mechanism (averaging across windows) is wrong or incomplete.
