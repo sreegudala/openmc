@@ -19,6 +19,8 @@ gate file named, and the number of passes includes them as failures.
 | 8 | 4 | Point-kinetic limit, 1 Hz | 0.43 %, 0.01° | `stage4/stage4_gate.md` | 3592829 |
 | 9 | 4 | Slabs with fission against S_N, 1 and 3 kHz, largest bin error | 0.98 %, 0.61° (4/4) | `stage4/stage4_gate.md` | local |
 | 10 | 4 | Same, 10 kHz, 60 replicas | two groups 0.47 %, 0.20° (pass); one group 0.22 %, 0.16° (**fails** \|z\| < 3, 3.37) | `stage4/stage4_gate.md` | local |
+| 10a | 4 | Bin-size bias, one group, 10 kHz, Im at the source: 1 cm / 0.5 cm bins (60 replicas) | +0.633 ± 0.037 % / +0.197 ± 0.050 % | `stage4/stage4_log_highfreq_bins.md` | local |
+| 10b | 4 | Same, 0.25 cm / 0.1 cm bins (240 replicas) | +0.017 ± 0.024 % / −0.004 ± 0.028 % | `stage4/stage4_log_highfreq_bins.md` | local |
 | 11 | 4 | Change of the slab integral by fission, 1 / 3 / 10 kHz | 3.64 / 1.17 / 0.351 (one group); 5.14 / 1.57 / 0.459 (two groups); S_N | `stage4/stage4_gate.md` | local |
 | 12 | 5 | Cancellation, infinite medium, largest error | 0.2 %, 0.11° (6/6) | `stage5/stage5_gate.md` | 3594120 |
 | 13 | 5 | Generation ratio with cancellation, 100 Hz | 0.99232 against physical K 0.99241 | `stage5/stage5_gate.md` | 3594120 |
@@ -96,8 +98,9 @@ gate file named, and the number of passes includes them as failures.
 - **Not established:** the cause of the G₀ tilt (49), the cause of the pool
   lag (51–53), the h² law and the mechanism behind 57–59, and the cause of
   Abeille's excess (33).
-- **The high-frequency gate did not pass** (5/6): row 10, one group. Quote
-  the size of the error, not "passed", until the bin-size test is in.
+- **The high-frequency gate did not pass** (5/6): row 10, one group. The
+  follow-up (10a, 10b) points to chance, but the gate result stands. Quote
+  the sizes of the errors, not "passed".
 - **No job number on file** for 2 and 14–16. For 14–16 `stage5_gate.md`
   gives the commit, 484a26d0d.
 - **7c, scattering case** is left out: the forward estimate had no power

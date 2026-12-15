@@ -136,3 +136,27 @@ STD-C (`stage4_log_highfreq_bins4.md`).
 other jobs were using the machine. The remaining 125 are run with the model
 files and seeds already written (`highfreq_finish.py`), without looking at
 the part that is done.
+
+**Result at 0.1 cm (240 replicas, seed 1300001): no deviation,
+−0.004 ± 0.028 % (−0.15σ).** The worst gated bin is 1.59σ, and the case passes
+STD-C with 0.10 % and 0.04° at most (`stage4_log_highfreq_bins.md`).
+- Replicas 115–239 ran after the roulette change (c3f0500d6), which does
+  not touch noise mode. A replica rerun with the new build matched its
+  stored result to 1.8e-15, inside the 3.4e-15 between two runs of one
+  build.
+
+**Conclusion of the bin-size test.**
+- The outcome is the one the plan assigned to chance: below 2σ at both
+  0.25 cm and 0.1 cm.
+- **The hf1 10 kHz misses are most likely chance.** The two earlier
+  0.25 cm runs are about 3σ above the fresh one, but they were the ones that
+  prompted the test.
+- **A small bin-size residual is not excluded.** As noted before the
+  results, the test cannot see the +0.04 % that h² scaling predicts at
+  0.25 cm. Its 2σ bound is 0.065 % at 0.25 cm and 0.06 % at 0.1 cm, well
+  inside the 2 % tolerance.
+- **The bin-size bias at coarse bins is real:** +0.63 % (17σ) at 1 cm and
+  +0.20 % (4σ) at 0.5 cm in this statistic, up to 1.3° in phase at 1 cm.
+- **None of this changes the gate.** R1 stays at 5/6, not passed: it fails
+  by the criterion fixed in advance, and the follow-up does not overturn
+  that.

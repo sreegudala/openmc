@@ -122,8 +122,11 @@ These are limits of the code as it stands, not open questions.
   agrees with the analog game there (+0.7 ± 3.6 % and +5.4 ± 3.9 %). The code warns but does not stop
   (`stage9/stage9b_gate.md`, round 9).
 - **Cancellation bins must also resolve the noise itself.** At 10 kHz in a
-  one-group slab, 1 cm bins without windows shift the phase by up to 1.3°;
-  0.25 cm bins do not (Stage 4 high-frequency pilot).
+  one-group slab, without windows, the response next to the source is off by
+  +0.63 % (17σ) with 1 cm bins, with phase errors up to 1.3°, and by +0.20 %
+  (4σ) with 0.5 cm. With 0.25 and 0.1 cm bins no deviation is found (below
+  0.065 % at 2σ; `stage4/stage4_gate.md`). Check a new configuration by
+  halving the bins.
 - **Adjoints on the TRIGA library need weight windows.** 181 of its 185
   transposed materials have a second-moment radius above 1
   (`prep9b/n5_log.md`).

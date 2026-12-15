@@ -27,8 +27,9 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   - R1 (high-frequency limit): no existing result covers it with fission.
     **Gate not passed, 5/6** (2026-12-14). The one-group slab at 10 kHz
     misses |z| < 3 in the gate run and in its one rerun (3.37σ; 0.22 % and
-    0.16° at most). A bin-size test of the cause is running
-    (`stage4/stage4_gate.md`).
+    0.16° at most). A bin-size test then found the bias at 1 and 0.5 cm
+    bins, and none at 0.25 or 0.1 cm with 240 replicas, so the misses are
+    most likely chance (`stage4/stage4_gate.md`). Done.
   - R2, R3, R8 and R9: done 2026-12-14.
   - R6: table from the 9b runs in `stage9/cost_model.md`. The no-window and
     low-frequency η = 3 entries need LS6 (`stage9/r6_tasks.txt`, 8 tasks,
@@ -37,7 +38,7 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   - R10: `upstream/PR_PLAN.md`. Drafts: `upstream/femffusion_report.md`,
     `upstream/abeille_report.md`. Nothing is posted.
   - R5: `paper/paper_numbers.md`.
-  - Open: R1 bin-size test, R6 gaps, R11 (waits for the user).
+  - Open: R6 gaps, R11 (waits for the user).
   - R4: done 2026-12-14 (`make_figures.py`; PDFs in git, PNGs ignored by
     the repository's `.gitignore` and made by the same script). Figure 1
     Bode, 2 pool lag, 3 Σ|w| TRIGA, 4 z histograms, 5 Σ|w| stages 3 and 5.
@@ -240,6 +241,7 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   - R5: numbers file written; R1 gate run 4/6, 10 kHz rerun started.
   - R1 rerun: hf2 passes, hf1 fails; the gate ends at 5/6.
   - Roulette of negative weights restricted to noise mode.
+  - R1 bin-size test: bias at 1 and 0.5 cm, none at 0.25 or 0.1 cm.
   - R1 pilot: 1 cm cancellation bins bias the one-group slab at 10 kHz (up
     to 1.3°, 7.7σ); 0.25 cm bins pass.
 - 2026-12-07: round 8. The windowed forward with cancellation nested in
