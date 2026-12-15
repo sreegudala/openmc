@@ -111,7 +111,7 @@ before PR 1.
 
 | Change | Effect outside noise mode |
 |---|---|
-| **Roulette of negative weights** (`physics_common.cpp`) | **Behaviour changes.** A negative real weight used to be below the cutoff always and was killed by the roulette. It is now treated by its modulus and can survive. From reading the code, not from a run. Make the new branch conditional on noise mode before PR 1. |
+| Roulette of negative weights (`physics_common.cpp`) | Fixed 2026-12-14: the norm-based branch is now conditional on noise mode, so a negative weight is killed as before. Needs a test with a negative-weight source |
 | `SourceSite` has a new field, and the MPI type has 16 entries | 8 more bytes per site in memory; file layout unchanged |
 | `h5banktype` packs file offsets explicitly | Intended to be the same layout; `wgt_im` is written only in noise mode |
 | Source files with `wgt_im` | Accepted in any mode. An ordinary run should refuse or ignore it; a guard is needed |

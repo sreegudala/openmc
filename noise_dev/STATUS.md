@@ -69,10 +69,15 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   N1 makes M constant along every row, so the adjoint libraries here are
   not affected, and `effective_operator` models the same sampling. Check
   any forward library with (n,2n), such as the N5 library above 6 MeV.
-- **Negative real weights in ordinary runs.** The norm-based roulette also
-  applies to them outside noise mode, where OpenMC used to kill them
-  (`physics_common.cpp`; found by reading the code, 2026-12-14). Make it
-  conditional on noise mode before any upstream PR.
+- **Negative real weights in ordinary runs: fixed 2026-12-14.** The
+  norm-based roulette applied outside noise mode too, where OpenMC kills a
+  negative weight. It is now conditional on noise mode
+  (`src/physics_common.cpp`). Noise runs are unchanged: a 10 kHz replica
+  rerun with the new build differs from its stored result by 1.8e-15,
+  less than two runs of the same build differ (3.4e-15, thread summation
+  order). Checked: 39 noise unit tests, regression test
+  `mg_survival_biasing`. Not tested: an ordinary run with negative
+  weights, and the continuous-energy regression tests (no NNDC data here).
 - **N5, shared TRIGA library.** Regenerate the CASMO-70 library once in
   ce_mg_triga (`step1d_mgxs.py`) with inverse velocity, delayed
   nu-fission and χ_d per family, β and tallied λ_k. Both projects then use
@@ -234,6 +239,7 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   - R7, R10 and the FEMFFUSION and Abeille drafts written.
   - R5: numbers file written; R1 gate run 4/6, 10 kHz rerun started.
   - R1 rerun: hf2 passes, hf1 fails; the gate ends at 5/6.
+  - Roulette of negative weights restricted to noise mode.
   - R1 pilot: 1 cm cancellation bins bias the one-group slab at 10 kHz (up
     to 1.3°, 7.7σ); 0.25 cm bins pass.
 - 2026-12-07: round 8. The windowed forward with cancellation nested in
