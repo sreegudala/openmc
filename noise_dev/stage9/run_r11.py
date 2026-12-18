@@ -44,8 +44,11 @@ import run_n5 as n5  # noqa: E402
 from harness import run_replicas  # noqa: E402
 
 # det0..bp240_61: the first pilot; az130, az270 (and az90): the installed
-# channels (brief amendment 2026-12-18); bp180_61: candidate extra channel
-DETS = ("det0", "det3", "az90", "bp240_61", "az130", "az270", "bp180_61")
+# channels (brief amendment 2026-12-18); bp180_61 and E-11: candidates for
+# the extra channel (E-11 chosen, r11_channel_choice.md)
+DETS = ("det0", "det3", "az90", "bp240_61", "az130", "az270", "bp180_61",
+        "E-11")
+INCORE = ("E-11",)                 # ce_mg_triga step10d in-core counter
 R_DET, H_DET = 1.27, 10.0          # cm, ce_mg_triga's point detectors
 KEFF = 1.001392                    # noise.keff of the corrected 9b gate
 ETA = 3.0
@@ -64,17 +67,39 @@ def segments():
     return [s["cell_id"] for s in z["fuel_segments"]]
 
 
+def incore_detector(name):
+    """ce_mg_triga's in-core counter (step10d_incore.py): its model (the
+    layout model plus the void canister, same materials), the counter
+    cylinder, and its stored response (He-3 (n,p) with self-shielding,
+    per group, highest energy first, as the library)."""
+    d = n5.triga_dir() / "results" / "incore"
+    a = json.loads((d / "adjoint" / name / "adjoint.json").read_text())
+    ph = a["placeholder"]
+    xy = json.loads((d / "sites.json").read_text())["sites"][name]["xy_cm"]
+    r, h = ph["detector_radius_cm"], ph["active_length_cm"]
+    return {"name": name, "xyz": np.array([*xy, ph["z_centre_cm"]]),
+            "material": "void (counter)", "r": r, "h": h,
+            "volume": np.pi * r**2 * h,
+            "response": np.array(a["response"]),
+            "model": d / "adjoint" / name / "model.xml"}
+
+
 def detector(name):
+    if name in INCORE:
+        return incore_detector(name)
     _, z = layout()
     d = next(x for x in z["detectors"] if x["name"] == name)
     model = openmc.Model.from_model_xml(layout()[0])
     fill = model.geometry.get_all_cells()[d["cell_id"]].fill
     return {"name": name, "xyz": np.array(d["xyz_cm"]),
             "material": f"{fill.name}_{fill.id}",
-            "volume": np.pi * R_DET**2 * H_DET}
+            "r": R_DET, "h": H_DET, "volume": np.pi * R_DET**2 * H_DET,
+            "model": layout()[0]}
 
 
 def response(det):
+    if "response" in det:
+        return det["response"]
     with h5py.File(s9.vector_library(), "r") as f:
         g = f[det["material"]]
         invv = g[next(k for k in g if k != "kTs")]["inverse-velocity"][()]
@@ -104,17 +129,18 @@ def nofission_library(src, work):
 
 def cylinder_points(det, n, seed=1):
     rng = np.random.default_rng(seed)
-    r = R_DET * np.sqrt(rng.uniform(size=n))
+    r = det["r"] * np.sqrt(rng.uniform(size=n))
     t = rng.uniform(0, 2 * np.pi, n)
+    h = det["h"]
     return det["xyz"] + np.stack([r * np.cos(t), r * np.sin(t),
-                                  rng.uniform(-H_DET / 2, H_DET / 2, n)], 1)
+                                  rng.uniform(-h / 2, h / 2, n)], 1)
 
 
 def source(det, edges, R):
     space = openmc.stats.CylindricalIndependent(
-        r=openmc.stats.PowerLaw(0.0, R_DET, 1),
+        r=openmc.stats.PowerLaw(0.0, det["r"], 1),
         phi=openmc.stats.Uniform(0.0, 2 * np.pi),
-        z=openmc.stats.Uniform(-H_DET / 2, H_DET / 2),
+        z=openmc.stats.Uniform(-det["h"] / 2, det["h"] / 2),
         origin=tuple(det["xyz"]))
     mid = np.sqrt(np.maximum(edges[:-1], 1e-5) * edges[1:])[::-1]
     return openmc.IndependentSource(
@@ -128,12 +154,19 @@ def model_for(det, f, particles, batches, nofission):
     lib = n5.adjoint_library("vector", work)
     if nofission:
         lib = nofission_library(lib, work)
-    model = openmc.Model.from_model_xml(layout()[0])
+    model = openmc.Model.from_model_xml(det["model"])
     model.tallies = openmc.Tallies([])
     model.convert_to_multigroup(method="material_wise", groups="CASMO-70",
                                 mgxs_path=str(lib),
                                 overwrite_mgxs_library=False)
     model.materials.cross_sections = str(lib)
+    if det["name"] in INCORE:
+        # the stored model is ce_mg_triga's MG adjoint run: drop its seed,
+        # statepoint list and window checkpoints
+        old = model.settings
+        model.settings = openmc.Settings()
+        model.settings.temperature = old.temperature
+        model.settings.energy_mode = "multi-group"
     s = model.settings
     s.run_mode = "fixed source"
     s.particles, s.batches, s.inactive = particles, batches, 0

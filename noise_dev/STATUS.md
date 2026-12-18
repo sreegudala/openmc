@@ -52,8 +52,10 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
     - Size: 9 new tasks (`stage9/r11b_tasks.txt`) about 31 node-hours, an
       extra channel about 15, a 100 Hz top-up about 63 if needed; under
       the brief's 150.
-    - The extra-channel choice (bp180_61 or E-11) needs E-11's static row
-      from ce_mg_triga on LS6.
+    - Extra channel: E-11 (in-core), chosen from the static rows: at 2 %
+      model error it adds a fourth direction with eigenvalue 2.7 against
+      bp180_61's 1.09 (`stage9/r11_channel_choice.md`). Four tasks in
+      `stage9/r11c_tasks.txt`, at most about 15 node-hours.
   - Open: R11. R1–R10 are done.
   - R4: done 2026-12-14 (`make_figures.py`; PDFs in git, PNGs ignored by
     the repository's `.gitignore` and made by the same script). Figure 1
@@ -243,6 +245,7 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 
 - 2026-12-18: brief amended: R11 redirected to the installed channels;
   sized at about 46 node-hours (110 with a 100 Hz top-up), under 150.
+  Extra channel E-11, chosen from the static rows.
 - 2026-12-18: R11 started. Fission-free controls reproduce ce_mg_triga's
   static rows for det0, az90, bp240_61 and det3 (sum within 0.4 %, angle
   at the noise floor); the noise rows are on LS6.

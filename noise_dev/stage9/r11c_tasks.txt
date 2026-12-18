@@ -1,0 +1,4 @@
+stage9/run_r11.py adjoint --detector E-11 --freq 1 --batches 100 --base-seed 33001
+stage9/run_r11.py adjoint --detector E-11 --freq 10 --batches 100 --base-seed 34001
+stage9/run_r11.py adjoint --detector E-11 --freq 30 --batches 100 --base-seed 35001
+stage9/run_r11.py adjoint --detector E-11 --freq 100 --batches 100 --base-seed 36001

@@ -114,3 +114,40 @@ the number of prior-whitened directions that the three installed channels
 plus each candidate determine. bp180_61 has a static row here; E-11's is in
 ce_mg_triga's `results/incore/adjoint/E-11/` on LS6 and is needed before
 the choice.
+
+## Amendment 2026-12-18b: extra channel E-11
+
+**Choice** (`r11_channel_choice.py`, output `r11_channel_choice.md`;
+ce_mg_triga's static rows and step4d's count, functions imported unchanged).
+The three installed channels determine 3 directions up to 3 % model error.
+Either candidate adds a fourth at up to 2 %. At the brief's 2 % (independent):
+
+| Set | Eigenvalues of H | Information gain (nats) |
+|---|---|---|
+| installed | 52.1, 18.2, 2.86 | 4.14 |
+| + bp180_61 | 68.7, 19.3, 9.87, 1.09 | 5.19 |
+| + E-11 | 66.7, 31.4, 5.73, 2.72 | 5.46 |
+
+E-11's fourth direction is 2.7 times the threshold against bp180_61's 1.09,
+E-11 keeps four directions to 3 % independent error (bp180_61 three), and
+60 % of its prior-whitened row lies outside the installed channels' span
+(bp180_61 45 %). bp180_61 holds one more direction at 4–5 % and under the
+structured error at 3–5 %; that error model's optical depth from det0 is
+not defined for an in-core position as task 2 fitted it. **E-11 is run.**
+
+**E-11 in the noise game.** ce_mg_triga's E-11 model (layout model plus the
+void canister; the same 185 materials, so N5's library applies), the
+counter cylinder (r 1.25 cm, 15 cm active, z 0) and the stored counter
+response (He-3 (n,p) with self-shielding). Window constant 1.852e-3.
+`r11c_tasks.txt`: 1, 10, 30, 100 Hz at 100 batches. Not sized by R6, which
+has no in-core arc; ce_mg_triga's static E-11 adjoint took half az90's
+time, so the four tasks are taken as at most the pool size, about 15
+node-hours. A two-replica smoke run gives a sum ratio of 1.016 and a
+correlation of 0.999 with ce_mg_triga's row; the fission-free control at
+full size is running locally.
+
+**Limits.** The model's single canister raises k by an amount within the
+noise of the four-canister value (+31 ± 21 pcm); `noise.keff` stays
+1.001392. OpenMC does not apply iω/v in void cells, so the flight time
+across the void counter and gas gap is left out: about 0.4° at 100 Hz for
+a thermal neutron on a 2.5 cm mean chord, less at lower frequencies.

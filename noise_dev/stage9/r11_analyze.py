@@ -31,14 +31,17 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "prep9b"))
 import run_n5 as n5  # noqa: E402
 
-DETS = ("det0", "az90", "bp240_61", "det3")
-FREQS = (1, 30, 100)
+# installed channels first (brief amendment 2026-12-18), then the extra
+# channel, then the first pilot's other detectors
+DETS = ("az130", "az90", "az270", "E-11", "det0", "bp240_61", "det3")
+FREQS = (1, 10, 30, 100)
 PRIOR = dict(sd=0.15, ell_xy=10.0, ell_z=20.0, scale_sd=0.05)
 NBOOT = 1000
 
 
 def static_row(det):
-    a = json.loads((n5.triga_dir() / "results" / "step3" / "adjoint" / det
+    sub = ("incore", "adjoint") if det == "E-11" else ("step3", "adjoint")
+    a = json.loads((n5.triga_dir() / "results" / sub[0] / sub[1] / det
                     / "adjoint.json").read_text())
     return (np.array(a["G"]), np.array(a["G_std"]), np.array(a["chi"]),
             np.array(a["segment_volume_cm3"]), a["cells"])
