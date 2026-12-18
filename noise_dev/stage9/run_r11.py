@@ -1,5 +1,6 @@
-"""R11 (brief noise_next_brief.md): pilot for Aim 4's identifiability
-question. Adjoint noise rows G_d(omega) on ce_mg_triga's 570 fuel segments.
+"""R11 (brief noise_brief_12_18_26.md; first written for the pilot of
+noise_next_brief.md, now redirected to the facility's installed channels).
+Adjoint noise rows G_d(omega) on ce_mg_triga's 570 fuel segments.
 
 ce_mg_triga's layout model (model_layout: the zoned model plus virtual
 detectors that share their host cell's material, so transport is unchanged),
@@ -15,7 +16,7 @@ with T the adjoint flux per source particle in segment j and group g. The
 analysis takes chi and V_j from ce_mg_triga's static rows.
 
 Modes:
-  windows  window constants C_d for the four detectors -> r11_ww.json
+  windows  window constants C_d for every detector -> r11_ww.json (merged)
   adjoint  20 replicas for one detector and frequency
            -> r11_{det}_{f}Hz[_nofis]{tag}.npz: T (R, 570, G, Re + i Im),
            times, sum|w| per generation
@@ -42,7 +43,9 @@ import run_stage9b as s9  # noqa: E402  (sets the paths to common/, prep9b/)
 import run_n5 as n5  # noqa: E402
 from harness import run_replicas  # noqa: E402
 
-DETS = ("det0", "det3", "az90", "bp240_61")
+# det0..bp240_61: the first pilot; az130, az270 (and az90): the installed
+# channels (brief amendment 2026-12-18); bp180_61: candidate extra channel
+DETS = ("det0", "det3", "az90", "bp240_61", "az130", "az270", "bp180_61")
 R_DET, H_DET = 1.27, 10.0          # cm, ce_mg_triga's point detectors
 KEFF = 1.001392                    # noise.keff of the corrected 9b gate
 ETA = 3.0
@@ -172,7 +175,8 @@ def run_windows(args):
     ll = np.array(mesh.lower_left)
     dim = np.array(mesh.dimension)
     width = (np.array(mesh.upper_right) - ll) / dim
-    out = {}
+    path = HERE / "r11_ww.json"
+    out = json.loads(path.read_text()) if path.exists() else {}
     for name in DETS:
         det = detector(name)
         R8 = np.bincount(G8, weights=response(det)[::-1],
@@ -183,7 +187,7 @@ def run_windows(args):
         out[name] = float((R8[None, :] * phi[flat]).sum(1).mean()
                           / R8.sum() / 3.0)
         s9.log(f"windows {name}: host {det['material']}, C {out[name]:.3e}")
-    (HERE / "r11_ww.json").write_text(json.dumps(out, indent=1) + "\n")
+    path.write_text(json.dumps(out, indent=1) + "\n")
 
 
 def run_adjoint(args):

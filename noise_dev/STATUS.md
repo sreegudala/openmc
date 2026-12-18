@@ -22,8 +22,10 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 
 ## Next
 
-- Current brief: `briefs/noise_next_brief.md`. R1–R4 are due January 6,
-  R5–R10 January 31, and R11 is running.
+- Current brief: `briefs/noise_brief_12_18_26.md` (amended 2026-12-18; the
+  earlier text, cited in older records as `noise_next_brief.md`, is kept as
+  `briefs/noise_brief_12_17_26.md`). R1–R4 are due January 6, R5–R10
+  January 31; R11's report February 19.
   - R1 (high-frequency limit): no existing result covers it with fission.
     **Gate not passed, 5/6** (2026-12-14). The one-group slab at 10 kHz
     misses |z| < 3 in the gate run and in its one rerun (3.37σ; 0.22 % and
@@ -39,11 +41,19 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   - R10: `upstream/PR_PLAN.md`. Drafts: `upstream/femffusion_report.md`,
     `upstream/abeille_report.md`. Nothing is posted.
   - R5: `paper/paper_numbers.md`.
-  - R11 (Aim 4 pilot): running. Plan `stage9/r11_plan.md`, written before
-    the runs. Fission-free controls done locally: the four static rows
-    match ce_mg_triga's within 0.4 % in sum and within noise in angle
-    (`stage9/r11_controls.md`). The 12 noise rows (4 detectors × 1, 30,
-    100 Hz) are submitted on LS6 (`stage9/r11_tasks.txt`).
+  - R11, redirected 2026-12-18 to the installed channels (task 4.3b):
+    az130 (NM-1000), az90 (NPP-1000) and az270 (NP-1000) at 1, 10, 30 and
+    100 Hz, model v1. Plan and amendment `stage9/r11_plan.md`.
+    - Fission-free controls done locally: the four static rows match
+      ce_mg_triga's within 0.4 % in sum and within noise in angle
+      (`stage9/r11_controls.md`).
+    - The first pilot (`stage9/r11_tasks.txt`, det0, az90, bp240_61, det3
+      at 1, 30, 100 Hz) is running on LS6; its az90 rows carry over.
+    - Size: 9 new tasks (`stage9/r11b_tasks.txt`) about 31 node-hours, an
+      extra channel about 15, a 100 Hz top-up about 63 if needed; under
+      the brief's 150.
+    - The extra-channel choice (bp180_61 or E-11) needs E-11's static row
+      from ce_mg_triga on LS6.
   - Open: R11. R1–R10 are done.
   - R4: done 2026-12-14 (`make_figures.py`; PDFs in git, PNGs ignored by
     the repository's `.gitignore` and made by the same script). Figure 1
@@ -231,6 +241,8 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 
 ## Log
 
+- 2026-12-18: brief amended: R11 redirected to the installed channels;
+  sized at about 46 node-hours (110 with a 100 Hz top-up), under 150.
 - 2026-12-18: R11 started. Fission-free controls reproduce ce_mg_triga's
   static rows for det0, az90, bp240_61 and det3 (sum within 0.4 %, angle
   at the noise floor); the noise rows are on LS6.

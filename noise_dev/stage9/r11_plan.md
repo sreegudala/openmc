@@ -54,3 +54,63 @@ Windows, no cancellation, η = 3 (`stage9/cost_model.md`):
 
 This is a pilot: there is no pass or fail. The report gives the angles,
 their errors and floors, and which of the outcomes above occurred.
+
+## Amendment 2026-12-18: redirected to the installed channels
+
+The brief was amended on 2026-12-18 (`briefs/noise_brief_12_18_26.md`;
+the earlier text is kept as `briefs/noise_brief_12_17_26.md`, identical to
+`noise_next_brief.md`). R11 is now the proposal's task 4.3b: what the
+facility's power channels could locate as noise detectors if recorded at
+full bandwidth, and what an upgrade should add. The sections above stay as
+written. The expected outcome for item 1 below is the one stated above.
+
+**Channels** (ce_mg_triga proxies, all at r = 55.84 cm, z = 0, 1/v):
+az130 (NM-1000, fission chamber), az90 (NPP-1000; the real chamber is
+raised, the proxy is not) and az270 (NP-1000). Model v1 (the current
+layout model and the N5 library); everything is labelled v1, and the
+analysis is to be repeated on v2 when its library exists.
+
+**Settings.** As above: η = 3, CADIS windows, no cancellation, `noise.keff`
+1.001392. The constant-multiplicity library the brief names is the
+forward-game correction (J7, `stage9/stage9b_gate.md`): the adjoint plays
+the transposed library, which that correction leaves unchanged, so the
+first pilot's settings already meet it. Frequencies: 1, 10, 30, 100 Hz.
+
+**What carries over from the first pilot.** The az90 tasks at 1, 30 and
+100 Hz (`r11_tasks.txt` lines 4–6) are R11 rows as they stand. The det0,
+bp240_61 and det3 tasks are no longer part of R11; whatever finishes is
+reported as the first pilot's extra detectors. The fission-free controls
+(`r11_controls.md`) serve both.
+
+**New tasks** (`r11b_tasks.txt`, 9 tasks, 100 batches each, the same size as
+the first pilot): az90 at 10 Hz; az130 and az270 at 1, 10, 30, 100 Hz.
+Window constants (`r11_ww.json`, now merged per detector): az130 2.308e-4,
+az270 1.877e-4, bp180_61 2.022e-4; the earlier ones are unchanged.
+
+**Size, from R6** (arc0 at 55.8 cm, η = 3; per 100-batch task: 1 Hz 2.3 h,
+10 and 30 Hz about 2.5 h, 100 Hz about 7 h; R6 figures carry ±32 %):
+- new tasks: about 31 node-hours;
+- extra channel (item 5) at four frequencies: about 15 node-hours for
+  bp180_61 (60.84 cm, like bp240_61). E-11 is in-core and needs its own
+  source and response (the counter in its void canister); not sized yet;
+- the 100 Hz rows at 100 batches give about 3 % on the absorber
+  contraction against 1.4 % at the lower frequencies. Bringing the three
+  channels' 100 Hz rows to 1.4 % needs three more 100-batch tasks each
+  (about 63 node-hours);
+- in all: 46 node-hours at the first pilot's size, about 110 with the
+  100 Hz top-up. Both are under the brief's 150.
+
+**Resolution of the maps.** From the fission-free controls (20 × 100
+batches at 1 Hz), the static rows carry a median 2 % per segment (det3
+6 %), which puts about 1.5° on a phase difference between two rows. That
+does not resolve the brief's 1° threshold per segment. Summed over each
+element's axial segments the error falls by about √5. The phase maps are
+therefore drawn per fuel element (axially summed G), with the per-segment
+maps alongside. Whether the 100 Hz top-up is needed is decided from the
+first pilot's az90 100 Hz row before it is submitted.
+
+**Extra channel choice (item 5).** By the static rows, as the brief asks:
+the number of prior-whitened directions that the three installed channels
+plus each candidate determine. bp180_61 has a static row here; E-11's is in
+ce_mg_triga's `results/incore/adjoint/E-11/` on LS6 and is needed before
+the choice.
