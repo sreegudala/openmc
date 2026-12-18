@@ -44,9 +44,9 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   - R11, redirected 2026-12-18 to the installed channels (task 4.3b):
     az130 (NM-1000), az90 (NPP-1000) and az270 (NP-1000) at 1, 10, 30 and
     100 Hz, model v1. Plan and amendment `stage9/r11_plan.md`.
-    - Fission-free controls done locally: the four static rows match
-      ce_mg_triga's within 0.4 % in sum and within noise in angle
-      (`stage9/r11_controls.md`).
+    - Fission-free controls done locally for all seven detectors: the
+      static rows match ce_mg_triga's within 0.4 % in sum and within 0.1°
+      in angle (`stage9/r11_controls.md`).
     - The first pilot (`stage9/r11_tasks.txt`, det0, az90, bp240_61, det3
       at 1, 30, 100 Hz) is running on LS6; its az90 rows carry over.
     - Size: 9 new tasks (`stage9/r11b_tasks.txt`) about 31 node-hours, an

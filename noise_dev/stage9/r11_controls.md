@@ -36,3 +36,25 @@ Run times are wall time on the local machine shared with other jobs
 (az90 ran alongside them), not a cost measurement.
 
 The outputs `r11_<det>_1Hz_nofis.npz` are not in git.
+
+## Addendum 2026-12-18: the installed channels and E-11
+
+R11 was redirected to the installed channels (`r11_plan.md`, amendments
+2026-12-18 and 2026-12-18b). The same control, same size and seed, for the
+two new pool channels and the in-core counter (E-11: ce_mg_triga's canister
+model and stored He-3 response; its static row from
+`results/incore/adjoint/E-11/`):
+
+| Detector | Run time | Σ_j G_j, ours / ce_mg_triga | Angle | Floor | Plain |
+|---|---|---|---|---|---|
+| az130 | 1305 s | 0.9988 | 0.08 ± 0.03 | 0.04 | 0.43 |
+| az270 | 1393 s | 0.9990 | 0.09 ± 0.02 | 0.05 | 0.37 |
+| E-11 | 1119 s | 0.9986 | 0.03 ± 0.01 | 0.04 | 0.21 |
+
+The sums agree within 0.15 %. E-11's angle is at the floor. az130 and
+az270 sit 1.3σ and 2σ above their floors (0.04° and 0.04° above). Two
+explanations fit: a small real difference in shape from the two codes'
+libraries (ours and ce_mg_triga's 1/v responses differ by about 1 %), or
+the scatter of the floor estimate itself. Either way it is under 0.1°, and
+it is the level below which an angle between a noise row and the static
+row is not read as physics for these two channels.
