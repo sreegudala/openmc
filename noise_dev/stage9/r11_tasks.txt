@@ -1,0 +1,12 @@
+stage9/run_r11.py adjoint --detector det0 --freq 1 --batches 100 --base-seed 11001
+stage9/run_r11.py adjoint --detector det0 --freq 30 --batches 100 --base-seed 12001
+stage9/run_r11.py adjoint --detector det0 --freq 100 --batches 100 --base-seed 13001
+stage9/run_r11.py adjoint --detector az90 --freq 1 --batches 100 --base-seed 14001
+stage9/run_r11.py adjoint --detector az90 --freq 30 --batches 100 --base-seed 15001
+stage9/run_r11.py adjoint --detector az90 --freq 100 --batches 100 --base-seed 16001
+stage9/run_r11.py adjoint --detector bp240_61 --freq 1 --batches 100 --base-seed 17001
+stage9/run_r11.py adjoint --detector bp240_61 --freq 30 --batches 100 --base-seed 18001
+stage9/run_r11.py adjoint --detector bp240_61 --freq 100 --batches 100 --base-seed 19001
+stage9/run_r11.py adjoint --detector det3 --freq 1 --batches 200 --base-seed 20001
+stage9/run_r11.py adjoint --detector det3 --freq 30 --batches 200 --base-seed 21001
+stage9/run_r11.py adjoint --detector det3 --freq 100 --batches 200 --base-seed 22001
