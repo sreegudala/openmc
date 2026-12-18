@@ -7,7 +7,8 @@ fills one LS6 node with 20 replicas, and sigma the relative error of the
 20-replica mean. Adjoint: the P0 + P1 contraction with the mean static
 forward of mesh A, so sigma is the adjoint's alone. Forward: delta d from
 its own replicas. A job's wall time is set by its slowest replica, so the
-last column gives the factor by which the node is held longer."""
+last column gives the factor by which the node is held longer. A run whose
+mean disagrees with the windowed result is marked unusable instead."""
 import sys
 from pathlib import Path
 
@@ -34,6 +35,14 @@ ADJ = [("windows, cancellation A, eta 1 (3 at 100 Hz)", "s5001", "", F7),
         "_g2", (30,)),
        ("no windows, cancellation A, eta 1, 3 at 100 Hz (r6)",
         "none_s9501_r6", "_g2", (1, 100))]
+
+
+# Reference for the mean: windows, no cancellation, eta 1 (the corrected
+# gate's adjoints). Listed before the runs it checks. A run whose mean is
+# more than 5 sigma from it gets no node-hours: its sigma does not describe
+# the error (the no-window adjoints, whose chains rarely reach the core).
+REF_SFX = "cnone_s7001_g2"
+REF = {}
 
 
 def cost(x, times):
@@ -78,7 +87,20 @@ def main():
                     A, t = d["pt"][:, :, ::-1, :], d["times"]
                 c = s9.contraction(np.broadcast_to(Fm[tag, f], A.shape), A,
                                    S, dSt).sum(1)
+                ref = REF.get((det, f))
+                if ref is not None and sfx != REF_SFX:
+                    q = c / ref.mean()
+                    e = np.hypot(q.real.std(ddof=1), (ref / ref.mean()).real
+                                 .std(ddof=1)) / len(q)**0.5
+                    if abs(q.real.mean() - 1) > 5 * e:
+                        log(f"  {det} {f:5g} Hz: unusable, mean "
+                            f"{q.real.mean():.2e} of the windowed result "
+                            f"({(q.real.mean() - 1) / e:+.0f} sigma); T "
+                            f"{t.mean() / 3600:5.2f} h")
+                        continue
                 s, nh, e, r = cost(c, t)
+                if sfx == REF_SFX:
+                    REF[det, f] = c
                 log(f"  {det} {f:5g} Hz: sigma {100 * s:5.2f} %, T "
                     f"{t.mean() / 3600:5.2f} h, {nh:7.1f} +- {e:5.1f} "
                     f"node-h, slowest/mean {r:.2f}")

@@ -81,6 +81,8 @@ gate file named, and the number of passes includes them as failures.
 | 53 | 9b | Implied delay at 30 Hz, arc0 and arc5 | 0.793 ± 0.003 ms and 0.48 ± 0.03 ms | `stage9/stage9b_log_pool_lag.md` | 3648954, 3661879, 3674746, 3676490 |
 | 54 | N5 | Transposed materials with second-moment radius ≥ 1 | 181 of 185; fuel 1.79–1.90 | `prep9b/n5_log_second_moment.md` | local |
 | 55 | 9b | Node-hours to 1 % at 1 Hz, adjoint: arc0, arc3, arc5 | 5.3 ± 1.7, 24 ± 8, 153 ± 50 | `stage9/stage9b_log_cost.md` | 3648954 |
+| 55a | 9b | Adjoint without windows, arc0 and arc3 at 1 Hz, mean over the windowed result | 5.6e-4 and 2.6e-5 (−132σ, −38σ); 10⁷ histories | `stage9/stage9b_log_cost.md` | 3690531 |
+| 55b | 9b | Adjoint with windows, η = 3 against η = 1, node-hours at 1 Hz, arc0 | 4.5 ± 1.4 against 5.3 ± 1.7 | `stage9/stage9b_log_cost.md` | 3690531, 3648954 |
 | 56 | 9b | Same, forward | 0.68 ± 0.22, 1.7 ± 0.6, 2.7 ± 0.9 | `stage9/stage9b_log_cost.md` | 3648954 |
 
 ## Windows with cancellation (70-group slab, 16 replicas)

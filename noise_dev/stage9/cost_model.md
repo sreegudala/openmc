@@ -13,8 +13,10 @@ at 100 Hz unless stated.
 | 0.1 | 10 | 75 | 400 |
 | 0.3 | 7 | 33 | 210 |
 | 1 | 5 | 24 | 150 |
+| 1, η = 3 | 4.5 | | |
 | 3 | 4 | 29 | 74 |
 | 10 | 10 | 30 | 150 |
+| 10, η = 3 | 5 | 31 | |
 | 30, η = 1 | 15 | 28 and 91 (two runs) | 340 and 420 |
 | 30, η = 3 | 5 | 29 | 95 |
 | 100, η = 3 | 61 | 160 | 980 |
@@ -36,20 +38,37 @@ at 100 Hz unless stated.
   arc5 (the ratio of the costs above, each uncertain by about 45 %).
 - **σ = 1 % is expensive far out.** At arc5 it is 74–980 node-hours per
   frequency. Cost falls as 1/σ²: at σ = 3 % it is 9 times less.
-- **η = 3 is worth using at 30 Hz:** 3 times cheaper at arc0 and about 4
-  times at arc5, from one run each.
+- **Use η = 3 for adjoints at every frequency.** It is no more expensive at
+  1 and 10 Hz (arc0 4.5 ± 1.4 against 5.3 ± 1.7 node-hours at 1 Hz, 5 ± 2
+  against 10 ± 3 at 10 Hz; arc3 31 ± 10 against 30 ± 10 at 10 Hz), and 3–4
+  times cheaper at 30 Hz. Its means agree with the η = 1 results (within
+  0.3σ).
 - **Cancellation with windows is not an option** although it is 13 times
   cheaper at arc0 at 100 Hz (4.8 node-hours): the combination is biased
   (`stage9b_gate.md`, round 9).
 - A node is held until the slowest replica ends, 1.05–1.1 times the mean at
   arc0 and up to 2.8 times at arc5. The figures above do not include this.
 
-## Not measured yet
+## Adjoints without windows: no usable result (LS6 array 3690531, 2026-12-17)
 
-- **Adjoints without windows,** with and without cancellation. No TRIGA run
-  exists. The second-moment radius is above 1 in all but four materials
-  (`prep9b/n5_log.md`), so a σ from 20 replicas may itself be unreliable.
-- **η = 3 at 1 and 10 Hz.**
+Five runs, 20 replicas × 50 batches × 10⁴ particles (10⁷ histories each):
+arc0 and arc3 at 1 Hz without cancellation, arc0 at 30 Hz (η = 3) without
+cancellation, and arc0 at 1 and 100 Hz with cancellation A.
+- **The answer is missing, not just noisy.** The mean is 0.003–0.06 % of the
+  windowed result, 38–132σ away. The cost model therefore gives these no
+  node-hours: their σ describes the spread around almost nothing.
+- **The importance does not reach the core.** At arc0, 1 Hz, 5 % of the
+  tally bins score, against 52 % with windows. The summed importance is
+  2000 times smaller, and the fission chains end after 20 generations,
+  against about 1700–1900.
+- **So the cost is not measurable at this size, only bounded.** Almost all
+  of the response comes from histories rarer than about 3 in 10⁷ (none
+  seen in 10⁷). Seeing 10⁴ of them, which a 1 % error needs, takes at least
+  3·10¹⁰ histories, about 30 node-hours at arc0 for the transport alone.
+  That is 6 times the windowed cost, and the true cost is probably far
+  higher: each such history starts a long fission chain, and the bound
+  assumes the rare contributions are not themselves heavy-tailed.
+- This is the deep-penetration problem (55–81 cm of water between core and
+  detector), which N3c already showed windows solve (FOM ×240 to ×8600).
 
-`stage9/r6_tasks.txt` has eight short LS6 tasks for these (an estimated 1–3
-hours each).
+R6 is complete: the eight tasks of `stage9/r6_tasks.txt` all ran.

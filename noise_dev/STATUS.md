@@ -31,14 +31,15 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
     bins, and none at 0.25 or 0.1 cm with 240 replicas, so the misses are
     most likely chance (`stage4/stage4_gate.md`). Done.
   - R2, R3, R8 and R9: done 2026-12-14.
-  - R6: table from the 9b runs in `stage9/cost_model.md`. The no-window and
-    low-frequency η = 3 entries need LS6 (`stage9/r6_tasks.txt`, 8 tasks,
-    not yet run).
+  - R6: done 2026-12-18 (`stage9/cost_model.md`). The LS6 gaps (array
+    3690531): η = 3 costs the same as η = 1 at 1 and 10 Hz, so use it
+    throughout. Adjoints without windows recover under 0.1 % of the
+    response in 10⁷ histories, so they have no usable cost.
   - R7: `stage9/windows_x_cancellation.md`; the mechanism stays inferred.
   - R10: `upstream/PR_PLAN.md`. Drafts: `upstream/femffusion_report.md`,
     `upstream/abeille_report.md`. Nothing is posted.
   - R5: `paper/paper_numbers.md`.
-  - Open: R6 gaps, R11 (waits for the user).
+  - Open: R11 (waits for the user). R1–R10 are done.
   - R4: done 2026-12-14 (`make_figures.py`; PDFs in git, PNGs ignored by
     the repository's `.gitignore` and made by the same script). Figure 1
     Bode, 2 pool lag, 3 Σ|w| TRIGA, 4 z histograms, 5 Σ|w| stages 3 and 5.
@@ -225,6 +226,9 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 
 ## Log
 
+- 2026-12-18: R6 gaps run on LS6 (array 3690531; 3689353 was lost to node
+  failures and a hung task). η = 3 is no costlier at 1 and 10 Hz; adjoints
+  without windows miss the response (mean under 0.1 % of the windowed one).
 - 2026-12-14: R2, R3 and the TRIGA figures (brief `noise_next_brief.md`).
   - R2: the pool-detector lag is still there in the corrected rerun and it
     shrinks with distance: at 100 Hz, −26.2 ± 0.2° at 55.8 cm and −16.3 ±

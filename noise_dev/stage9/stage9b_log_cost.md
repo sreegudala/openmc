@@ -60,12 +60,20 @@ adjoint, windows, no cancellation, eta 3
   arc5    30 Hz: sigma  5.06 %, T  3.70 h,    94.6 +-  30.7 node-h, slowest/mean 1.57
 
 adjoint, windows, no cancellation, eta 3 (r6)
+  arc0     1 Hz: sigma  1.40 %, T  2.26 h,     4.5 +-   1.4 node-h, slowest/mean 1.12
+  arc0    10 Hz: sigma  1.52 %, T  2.23 h,     5.1 +-   1.7 node-h, slowest/mean 1.16
+  arc3    10 Hz: sigma  5.95 %, T  0.88 h,    31.2 +-  10.1 node-h, slowest/mean 1.38
 
 adjoint, no windows, no cancellation, eta 1 (r6)
+  arc0     1 Hz: unusable, mean 5.63e-04 of the windowed result (-132 sigma); T  0.01 h
+  arc3     1 Hz: unusable, mean 2.64e-05 of the windowed result (-38 sigma); T  0.01 h
 
 adjoint, no windows, no cancellation, eta 3 (r6)
+  arc0    30 Hz: unusable, mean 3.69e-04 of the windowed result (-107 sigma); T  0.01 h
 
 adjoint, no windows, cancellation A, eta 1, 3 at 100 Hz (r6)
+  arc0     1 Hz: unusable, mean 2.94e-04 of the windowed result (-132 sigma); T  0.01 h
+  arc0   100 Hz: unusable, mean -1.75e-05 of the windowed result (-67 sigma); T  0.01 h
 
 forward, cancellation A, eta 1, 3 at 100 Hz (one run gives all 12 detectors)
     0.1 Hz: T 1.01 h; arc0   0.70+-0.23, arc3   0.87+-0.28, arc5   2.78+-0.90, det0   0.82+-0.27, det3   2.99+-0.97, det5  15.63+-5.07

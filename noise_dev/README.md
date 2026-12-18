@@ -127,9 +127,11 @@ These are limits of the code as it stands, not open questions.
   (4σ) with 0.5 cm. With 0.25 and 0.1 cm bins no deviation is found (below
   0.065 % at 2σ; `stage4/stage4_gate.md`). Check a new configuration by
   halving the bins.
-- **Adjoints on the TRIGA library need weight windows.** 181 of its 185
-  transposed materials have a second-moment radius above 1
-  (`prep9b/n5_log.md`).
+- **Adjoints on the TRIGA library need weight windows.** Without them,
+  pool-detector adjoints recover under 0.1 % of the response in 10⁷
+  histories: the importance does not cross the water to the core
+  (`stage9/cost_model.md`). 181 of the 185 transposed materials also have a
+  second-moment radius above 1 (`prep9b/n5_log.md`).
 - **The Abeille reference is a patched build.** It carries one local fix
   (`kcol` restored before `record_generation`). Without it the noise runs
   can stop with "No fission neutrons were produced"; see
