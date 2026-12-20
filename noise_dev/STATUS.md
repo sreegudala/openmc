@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-12-18.
+Updated: 2026-12-20.
 Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 
 ## Stages
@@ -41,22 +41,9 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   - R10: `upstream/PR_PLAN.md`. Drafts: `upstream/femffusion_report.md`,
     `upstream/abeille_report.md`. Nothing is posted.
   - R5: `paper/paper_numbers.md`.
-  - R11, redirected 2026-12-18 to the installed channels (task 4.3b):
-    az130 (NM-1000), az90 (NPP-1000) and az270 (NP-1000) at 1, 10, 30 and
-    100 Hz, model v1. Plan and amendment `stage9/r11_plan.md`.
-    - Fission-free controls done locally for all seven detectors: the
-      static rows match ce_mg_triga's within 0.4 % in sum and within 0.1°
-      in angle (`stage9/r11_controls.md`).
-    - The first pilot (`stage9/r11_tasks.txt`, det0, az90, bp240_61, det3
-      at 1, 30, 100 Hz) is running on LS6; its az90 rows carry over.
-    - Size: 9 new tasks (`stage9/r11b_tasks.txt`) about 31 node-hours, an
-      extra channel about 15, a 100 Hz top-up about 63 if needed; under
-      the brief's 150.
-    - Extra channel: E-11 (in-core), chosen from the static rows: at 2 %
-      model error it adds a fourth direction with eigenvalue 2.7 against
-      bp180_61's 1.09 (`stage9/r11_channel_choice.md`). Four tasks in
-      `stage9/r11c_tasks.txt`, at most about 15 node-hours.
-  - Open: R11. R1–R10 are done.
+  - R11: done 2026-12-20, see the R11 section below
+    (`results/installed_channels.md`).
+  - R1–R11 are done. Open: R11 on the v2 geometry when its library exists.
   - R4: done 2026-12-14 (`make_figures.py`; PDFs in git, PNGs ignored by
     the repository's `.gitignore` and made by the same script). Figure 1
     Bode, 2 pool lag, 3 Σ|w| TRIGA, 4 z histograms, 5 Σ|w| stages 3 and 5.
@@ -71,6 +58,37 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   The amplitude there is −1.06 ± 0.48 % at η = 3.
 - The OpenMC MG multiplicity double count stays a draft in `upstream/`. It
   is not to be submitted to another repository.
+
+## R11: the installed channels as noise detectors (v1, 2026-12-20)
+
+Brief amendment 2026-12-18 (task 4.3b). Record: `results/installed_channels.md`
+(tables `results/installed_channels_data.md`, figures `figures/r11_*`).
+Plan and amendments: `stage9/r11_plan.md`.
+- **Runs:** az130 (NM-1000), az90 (NPP-1000), az270 (NP-1000) and the extra
+  channel E-11 (in-core, chosen from the static rows,
+  `stage9/r11_channel_choice.md`) at 1, 10, 30, 100 Hz; η = 3, windows, no
+  cancellation, `noise.keff` 1.001392; 20 × 100 × 10⁴. LS6 3692270 (1–6),
+  3692726, 3692846: 19 tasks, exit 0, about 70 node-hours with det0. The
+  pilot's det3 and bp240_61 tasks were cancelled. Controls: all seven
+  static rows reproduced (`stage9/r11_controls.md`).
+- **Rows:** dominated by the core-wide mode up to 100 Hz (response to the
+  core-wide source 35–38 times the fission-free one there). Each stays
+  41–48° from its static row and moves 5.5–6.6° from its 1 Hz row by
+  100 Hz. Between channels: 1–3° apart at 1 Hz, 4.5–13° at 100 Hz
+  (static 28–71°).
+- **Localized source:** opposite channels separate a single-element source
+  from a core-wide one by amplitude (beyond 2 %) in 94–100 of 114 elements
+  at every frequency, and by phase (beyond 3°) in 0, about 30, 77 and 100
+  elements at 1, 10, 30, 100 Hz.
+- **Distributed source** (step4d prior, 2 % and 1° or 3°): one direction
+  (the scale) at every frequency and jointly, against three static; none
+  with the source amplitude and phase free. E-11 adds none up to 100 Hz.
+  The second eigenvalue reaches 0.41 (0.62 with E-11) at 100 Hz.
+- **Upgrade:** record at ≥ 200 Hz for the phase of a localized source; a
+  distributed-source direction would need data near 200 Hz by
+  extrapolation (not computed; a 300 Hz run would settle it).
+- Not done: item 3 (shim rod 2 vibration; needs rod gradients the layout
+  model lacks).
 
 ## Open items and known limitations
 
@@ -243,6 +261,9 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 
 ## Log
 
+- 2026-12-20: R11 reported (`results/installed_channels.md`). Out-of-core
+  noise rows stay core-wide to 100 Hz: a single localized source is
+  separated by phase above the break, a distributed one is not resolved.
 - 2026-12-18: brief amended: R11 redirected to the installed channels;
   sized at about 46 node-hours (110 with a 100 Hz top-up), under 150.
   Extra channel E-11, chosen from the static rows.
