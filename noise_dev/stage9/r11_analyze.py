@@ -34,7 +34,7 @@ import run_n5 as n5  # noqa: E402
 # installed channels first (brief amendment 2026-12-18), then the extra
 # channel, then the first pilot's other detectors
 DETS = ("az130", "az90", "az270", "E-11", "det0", "bp240_61", "det3")
-FREQS = (1, 10, 30, 100)
+FREQS = (1, 10, 30, 100, 300)
 PRIOR = dict(sd=0.15, ell_xy=10.0, ell_z=20.0, scale_sd=0.05)
 NBOOT = 1000
 

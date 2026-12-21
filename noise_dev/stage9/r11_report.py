@@ -38,6 +38,12 @@ are counted the same way for comparison. Joint counts stack the
 frequencies up to f, with the same source shape at every frequency.
 Error bars: bootstrap over replicas.
 
+300 Hz (plan amendment 2026-12-20) is run for the installed channels only,
+at eta = 10; sets with E-11 stop at 100 Hz. The 300 Hz rows' own Monte
+Carlo error is comparable to the model error, so the single-frequency
+eigenvalues are also given without it (what converged rows would give) and
+with the Monte Carlo bias of the signal term removed.
+
 Item 3 (shim rod 2 vibration maps) is not done: the Stage 8 contraction
 needs the rod's cross-section gradients on this model, which the layout
 model does not carry.
@@ -72,7 +78,8 @@ INSTALLED = ("az130", "az90", "az270")
 EXTRA = "E-11"
 LABEL = {"az130": "az130 (NM-1000)", "az90": "az90 (NPP-1000)",
          "az270": "az270 (NP-1000)", "E-11": "E-11 (in-core)"}
-FREQS = (1, 10, 30, 100)
+FREQS = (1, 10, 30, 100, 300)
+EXTRA_FMAX = 100                   # E-11 has no 300 Hz run
 PAIRS = (("az270", "az90"), ("az270", "az130"))
 PHASE_ERR = (1.0, 3.0)
 AMP_ERR = 0.02
@@ -93,6 +100,10 @@ def save(fig, name):
     plt.close(fig)
 
 
+def freqs_for(dets):
+    return [f for f in FREQS if EXTRA not in dets or f <= EXTRA_FMAX]
+
+
 def load_all():
     X, cells0 = {}, None
     for d in INSTALLED + (EXTRA,):
@@ -102,19 +113,22 @@ def load_all():
         elif cells != cells0:
             raise SystemExit(f"{d}: segment order differs")
         X[d] = {"static": Gs, "V": V}
-        for f in FREQS:
+        for f in freqs_for([d]):
             X[d][f], _ = rows(HERE / f"r11_{d}_{f}Hz.npz", chi, V)
     return X, cells0
 
 
 # ------------------------------------------------------------ item 2
 
-def jack(fun, A, B):
-    """Value of fun(mean A, mean B) and its jackknife sd over replicas."""
+def jack(fun, A, B, wrap=False):
+    """Value of fun(mean A, mean B) and its jackknife sd over replicas
+    (wrap: fun is an angle in degrees)."""
     R = len(A)
     v = fun(A.mean(0), B.mean(0))
     vs = np.array([fun(np.delete(A, k, 0).mean(0),
                        np.delete(B, k, 0).mean(0)) for k in range(R)])
+    if wrap:
+        vs = v + (vs - v + 180) % 360 - 180
     return v, np.sqrt((R - 1) / R * ((vs - vs.mean(0))**2).sum(0))
 
 
@@ -130,7 +144,7 @@ def maps(X, i, j, f, W, q0):
         r = (W @ a) / (W @ b)
         r0 = (a @ q0) / (b @ q0)
         return np.abs(r / r0)
-    p, sp = jack(ph, X[i][f], X[j][f])
+    p, sp = jack(ph, X[i][f], X[j][f], wrap=True)
     a, sa = jack(am, X[i][f], X[j][f])
     return p, sp, a, sa
 
@@ -145,7 +159,7 @@ def realify(G):
     return np.vstack([G.real, G.imag])
 
 
-def noise_cov(G, Greps, q0, perr_deg, nuisance):
+def noise_cov(G, Greps, q0, perr_deg, nuisance, mc=True):
     """2n x 2n covariance of [Re y; Im y] for the channels of G (n x 570)."""
     n = G.shape[0]
     y0 = G @ q0
@@ -159,7 +173,8 @@ def noise_cov(G, Greps, q0, perr_deg, nuisance):
             + pe**2 * np.outer(v, v)
     # Monte Carlo covariance of y0 from the replicas
     Y = np.hstack([(Greps @ q0).real, (Greps @ q0).imag])  # (R, 2n)
-    N += np.cov(Y.T) / len(Y)
+    if mc:
+        N += np.cov(Y.T) / len(Y)
     if nuisance:
         a = np.concatenate([y0.real, y0.imag])
         b = np.concatenate([-y0.imag, y0.real])
@@ -192,6 +207,29 @@ def hessian_eigs(X, dets, freqs, Gp, q0, perr, nuisance, boot=None):
         N[o:o + m, o:o + m] = Nk
         o += m
     return eigs(M, N, Gp)
+
+
+def mc_variants(X, dets, f, Gp, q0, perr, nuisance):
+    """Single-frequency eigenvalues without the rows' Monte Carlo
+    covariance in the model error, and with the Monte Carlo bias of the
+    signal term G Gp G^T removed; jackknife sd of both."""
+    A = np.stack([X[d][f] for d in dets], 1)
+
+    def two(R):
+        n = len(R)
+        M = realify(R.mean(0))
+        D = [realify(x) - M for x in R]
+        B = sum(d @ Gp @ d.T for d in D) / (n * (n - 1))
+        out = []
+        for mc in (False, True):
+            Li = np.linalg.inv(np.linalg.cholesky(
+                noise_cov(R.mean(0), R, q0, perr, nuisance, mc)))
+            C = M @ Gp @ M.T - B
+            out.append(np.sort(np.linalg.eigvalsh(Li @ C @ Li.T))[::-1])
+        return np.array(out)
+    n = len(A)
+    J = np.array([two(np.delete(A, k, 0)) for k in range(n)])
+    return two(A), np.sqrt((n - 1) / n * ((J - J.mean(0))**2).sum(0))
 
 
 def static_eigs(X, dets, Gp, q0, nuisance):
@@ -239,9 +277,10 @@ def main():
          "`results/installed_channels.md`.", "",
          "Brief `briefs/noise_brief_12_18_26.md`, R11 (task 4.3b). Plan and",
          "amendments: `stage9/r11_plan.md`. Rows: `stage9/run_r11.py`",
-         "(η = 3, CADIS windows, no cancellation, `noise.keff` 1.001392,",
-         "20 replicas × 100 batches × 10⁴), LS6 arrays 3692270 (tasks 1–6),",
-         "3692726 and 3692846. Controls: `stage9/r11_controls.md`. Item 1:",
+         "(η = 3, and η = 10 at 300 Hz; CADIS windows, no cancellation,",
+         "`noise.keff` 1.001392, 20 replicas × 100 batches × 10⁴), LS6 arrays",
+         "3692270 (tasks 1–6), 3692726, 3692846 and 3699367 (300 Hz).",
+         " Controls: `stage9/r11_controls.md`. Item 1:",
          "`stage9/r11_log.md` (`r11_analyze.py`). Items 2, 4, 5: this file,",
          "from `stage9/r11_report.py`. Everything here is v1 (the current",
          "layout model and the N5 library); az90's real chamber is raised,",
@@ -294,17 +333,16 @@ def main():
             L.append(f"| {i}–{j} | {f} | " + " | ".join(cols) + " |")
     L.append("")
     for i, j in PAIRS:
-        fig, ax = plt.subplots(2, 4, figsize=(15, 7.2),
+        fig, ax = plt.subplots(2, len(FREQS), figsize=(21, 7.2),
                                constrained_layout=True)
-        pmax = max(np.abs(mapdata[(i, j, f)][0]).max() for f in FREQS)
-        amax = max(np.abs(mapdata[(i, j, f)][2] - 1).max() for f in FREQS)
         for c, f in enumerate(FREQS):
             p, sp, a, sa = mapdata[(i, j, f)]
             s1 = separated(p, sp, 1)
             s3 = separated(p, sp, 3)
-            for r, (val, lim, cm, lab) in enumerate(
-                    ((p, pmax, "PuOr", "dφ (deg)"),
-                     (a - 1, amax, "BrBG", "a − 1"))):
+            for r, (val, cm, lab) in enumerate(
+                    ((p, "PuOr", "dφ (deg)"),
+                     (np.log2(a), "BrBG", "log2 of amplitude ratio"))):
+                lim = np.abs(val).max()     # each panel has its own scale
                 axx = ax[r, c]
                 sc = axx.scatter(exy[:, 0], exy[:, 1], c=val, cmap=cm,
                                  vmin=-lim, vmax=lim, s=55,
@@ -322,11 +360,12 @@ def main():
                 axx.set_xlabel("x (cm)")
                 if c == 0:
                     axx.set_ylabel("y (cm)")
-                if c == 3:
-                    fig.colorbar(sc, ax=axx, label=lab, shrink=0.8)
+                fig.colorbar(sc, ax=axx, shrink=0.75, label=lab
+                             if c == len(FREQS) - 1 else None)
         ax[0, 0].legend(loc="lower left", fontsize=7)
         fig.suptitle(f"{i} / {j} relative to the core-wide source, per "
-                     f"fuel element (v1). Top: phase; bottom: amplitude.")
+                     f"fuel element (v1). Top: phase; bottom: amplitude. "
+                     f"Colour scales differ between panels.")
         save(fig, f"r11_map_{i}_{j}")
 
     # ---- item 4
@@ -351,7 +390,7 @@ def main():
                      + f" | {count(ls)} |")
             store[(case, sname, "static")] = ls
             for perr in PHASE_ERR:
-                for f in FREQS:
+                for f in freqs_for(dets):
                     lam, sd, nb = with_err(
                         lambda b: hessian_eigs(X, dets, [f], Gp, q0, perr,
                                                nuis, b), rng, R)
@@ -363,21 +402,40 @@ def main():
                             zip(lam[keep], sd[keep]))
                         + f" | {count(lam)} ({nb.min()}–{nb.max()}) |")
         L.append("")
+    L += ["### Monte Carlo error of the rows", "",
+          "First eigenvalue beyond the scale (the second in case A, the",
+          "first in case B) with the rows' Monte Carlo",
+          "covariance in the model error (as above) and without it (what",
+          "converged rows would give), both with the Monte Carlo bias of the",
+          "signal term removed. ± is the jackknife sd.", "",
+          "| Case | Channels | phase error | f (Hz) | with | without |",
+          "|---|---|---|---|---|---|"]
+    for case, nuis in (("A", False), ("B", True)):
+        k = 1 - nuis
+        for sname, dets in sets.items():
+            for perr in PHASE_ERR:
+                for f in freqs_for(dets)[2:]:
+                    v, e = mc_variants(X, dets, f, Gp, q0, perr, nuis)
+                    L.append(f"| {case} | {sname} | {perr:g}° | {f} | "
+                             f"{v[1, k]:.3g} ± {e[1, k]:.2g} | "
+                             f"{v[0, k]:.3g} ± {e[0, k]:.2g} |")
+    L.append("")
     # joint over frequencies
     L += ["### Joint over frequencies up to f", "",
           "| Case | Channels | phase error | ≤ 1 Hz | ≤ 10 Hz | ≤ 30 Hz | "
-          "≤ 100 Hz |", "|---|---|---|---|---|---|---|"]
+          "≤ 100 Hz | ≤ 300 Hz |", "|---|---|---|---|---|---|---|---|"]
     joint = {}
     for case, nuis in (("A", False), ("B", True)):
         for sname, dets in sets.items():
             for perr in PHASE_ERR:
                 cs = []
-                for k in range(len(FREQS)):
+                for k in range(len(freqs_for(dets))):
                     lam, sd, nb = with_err(
                         lambda b: hessian_eigs(X, dets, FREQS[:k + 1], Gp,
                                                q0, perr, nuis, b), rng, R)
                     cs.append(f"{count(lam)} ({nb.min()}–{nb.max()})")
                     joint[(case, sname, perr, FREQS[k])] = count(lam)
+                cs += ["not run"] * (len(FREQS) - len(cs))
                 L.append(f"| {case} | {sname} | {perr:g}° | "
                          + " | ".join(cs) + " |")
     L.append("")
@@ -388,16 +446,17 @@ def main():
     for c, case in enumerate(("A", "B")):
         axx = ax[c]
         for sname in sets:
+            fs = freqs_for(sets[sname])
             for perr, fill in zip(PHASE_ERR, ("full", "none")):
                 lam = np.array([store[(case, sname, perr, f)][0]
-                                for f in FREQS])
+                                for f in fs])
                 sd = np.array([store[(case, sname, perr, f)][1]
-                               for f in FREQS])
+                               for f in fs])
                 for k in range(lam.shape[1]):
                     if (lam[:, k] < 1e-4).all():
                         continue
                     m, ls = marks[sname]
-                    axx.errorbar(FREQS, lam[:, k], yerr=sd[:, k], marker=m,
+                    axx.errorbar(fs, lam[:, k], yerr=sd[:, k], marker=m,
                                  ls=ls, color="k" if perr == 1 else "0.55",
                                  fillstyle=fill, ms=5, capsize=2, lw=0.9,
                                  label=f"{sname}, {perr:g}°" if k == 0
@@ -420,13 +479,14 @@ def main():
             add = [f for k, f in enumerate(FREQS)
                    if k > 0 and js[k] > js[k - 1]]
             fmax = add[-1] if add else None
-            je = [joint[(case, "installed + E-11", perr, f)] for f in FREQS]
+            je = [joint[(case, "installed + E-11", perr, f)]
+                  for f in freqs_for([EXTRA])]
             L.append(f"- Case {case}, {perr:g}°: installed channels, joint "
-                     f"directions {js} at ≤ 1, 10, 30, 100 Hz; the highest "
-                     f"frequency that adds one is "
+                     f"directions {js} at ≤ {', '.join(map(str, FREQS))} Hz; "
+                     f"the highest frequency that adds one is "
                      + (f"{fmax} Hz, so sample at ≥ {2 * fmax} Hz"
-                        if fmax else "none (1 Hz already gives them all)")
-                     + f". With E-11: {je}.")
+                        if fmax else "none (nothing beyond 1 Hz)")
+                     + f". With E-11 (to 100 Hz): {je}.")
     L.append("")
     text = "\n".join(L)
     RES.mkdir(exist_ok=True)

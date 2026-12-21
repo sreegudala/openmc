@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-12-20.
+Updated: 2026-12-21.
 Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 
 ## Stages
@@ -43,8 +43,8 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   - R5: `paper/paper_numbers.md`.
   - R11: done 2026-12-20, see the R11 section below
     (`results/installed_channels.md`).
-  - R1–R11 are done. Open: R11 at 300 Hz (η = 10, `r11d_tasks.txt`); R11
-    on the v2 geometry when its library exists.
+  - R1–R11 are done, R11 with 300 Hz (2026-12-21). Open: R11 on the v2
+    geometry when its library exists.
   - R4: done 2026-12-14 (`make_figures.py`; PDFs in git, PNGs ignored by
     the repository's `.gitignore` and made by the same script). Figure 1
     Bode, 2 pool lag, 3 Σ|w| TRIGA, 4 z histograms, 5 Σ|w| stages 3 and 5.
@@ -60,7 +60,7 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 - The OpenMC MG multiplicity double count stays a draft in `upstream/`. It
   is not to be submitted to another repository.
 
-## R11: the installed channels as noise detectors (v1, 2026-12-20)
+## R11: the installed channels as noise detectors (v1, 2026-12-21)
 
 Brief amendment 2026-12-18 (task 4.3b). Record: `results/installed_channels.md`
 (tables `results/installed_channels_data.md`, figures `figures/r11_*`).
@@ -75,25 +75,27 @@ Plan and amendments: `stage9/r11_plan.md`.
 - **Rows:** dominated by the core-wide mode up to 100 Hz (response to the
   core-wide source 35–38 times the fission-free one there). Each stays
   41–48° from its static row and moves 5.5–6.6° from its 1 Hz row by
-  100 Hz. Between channels: 1–3° apart at 1 Hz, 4.5–13° at 100 Hz
-  (static 28–71°).
+  100 Hz. At 300 Hz: 8–9 times, 38–43° and 16–19°. Between channels: 1–3°
+  apart at 1 Hz, 4.5–13° at 100 Hz, 14–36° at 300 Hz (static 28–71°).
 - **Localized source:** opposite channels separate a single-element source
-  from a core-wide one by amplitude (beyond 2 %) in 94–100 of 114 elements
-  at every frequency, and by phase (beyond 3°) in 0, about 30, 77 and 100
-  elements at 1, 10, 30, 100 Hz.
+  from a core-wide one by amplitude (beyond 2 %) in 94–103 of 114 elements
+  at every frequency, and by phase (beyond 3°) in 0, about 30, 77, 100 and
+  107 elements at 1, 10, 30, 100, 300 Hz.
 - **Distributed source** (step4d prior, 2 % and 1° or 3°): one direction
-  (the scale) at every frequency and jointly, against three static; none
-  with the source amplitude and phase free. E-11 adds none up to 100 Hz.
-  The second eigenvalue reaches 0.41 (0.62 with E-11) at 100 Hz.
-- **Upgrade:** record at ≥ 200 Hz for the phase of a localized source; a
-  distributed-source direction would need data near 200 Hz by
-  extrapolation (not computed; a 300 Hz run would settle it).
+  (the scale) up to 100 Hz against three static, and a second at 300 Hz
+  at 1° (eigenvalue 2.0 ± 0.6; 6.3 with converged rows). At 3° it appears
+  only with converged rows (1.7 against 0.76). One fewer with the source
+  amplitude and phase free. E-11 adds one at 100 Hz at 1° with converged
+  rows, only just (1.10 ± 0.02).
+- **Upgrade:** sample at ≥ 600 Hz (twice the highest frequency computed
+  that adds a direction) with phase models good to about 1°; ≥ 200 Hz is
+  enough for a localized source.
 - Not done: item 3 (shim rod 2 vibration; needs rod gradients the layout
   model lacks).
-- **300 Hz follow-up (2026-12-20, `r11_plan.md` amendment):** η = 3
-  diverges at 300 Hz (η = 5 too); η = 10 converges. az130, az90, az270 at
-  300 Hz with η = 10 plus an az90 100 Hz η = 10 control
-  (`stage9/r11d_tasks.txt`), about 28 node-hours; to be submitted.
+- **300 Hz (2026-12-21):** η = 10, since η = 3 and 5 diverge there with
+  windows and no cancellation. LS6 3699367, 4 tasks, exit 0, about 27
+  node-hours. Control passed: az90 at 100 Hz agrees between η = 10 and 3
+  (`stage9/r11_controls.md`).
 
 ## Open items and known limitations
 
@@ -266,6 +268,11 @@ Plan and amendments: `stage9/r11_plan.md`.
 
 ## Log
 
+- 2026-12-21: R11 at 300 Hz (LS6 3699367, η = 10; the η control passed). The
+  installed channels gain a second distributed-source direction at 1°.
+  Corrects the 2026-12-20 report: the rows' Monte Carlo error had held the
+  100 Hz eigenvalues down, and with converged rows E-11 does add a
+  direction at 100 Hz.
 - 2026-12-20: R11 300 Hz follow-up. The adjoint chain is supercritical at
   300 Hz with η = 3 and η = 5 (windows, no cancellation); η = 10 ends every
   batch. Amendment to `stage9/r11_plan.md`: 300 Hz at η = 10 with an

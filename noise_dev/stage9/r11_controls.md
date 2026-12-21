@@ -58,3 +58,21 @@ libraries (ours and ce_mg_triga's 1/v responses differ by about 1 %), or
 the scatter of the floor estimate itself. Either way it is under 0.1°, and
 it is the level below which an angle between a noise row and the static
 row is not read as physics for these two channels.
+
+## Addendum 2026-12-21: η = 10 against η = 3
+
+The criterion was fixed in the 2026-12-20 amendment of `r11_plan.md`,
+before the run. az90 at 100 Hz, LS6 3699367 task 4
+(`r11_eta_control.py`):
+
+| | η = 3 | η = 10 |
+|---|---|---|
+| \|G q0\| | 0.03327 ± 0.00061 | 0.03346 ± 0.00044 |
+| Time per replica | 7.41 h | 3.02 h |
+
+- Angle between the rows 0.20 ± 0.11°, limit 0.53°: pass.
+- Response ratio 1.006 ± 0.023 (0.2σ): pass.
+
+The 300 Hz rows are used in item 4. The control bounds an η effect on the
+amplitude at 100 Hz to about 5 % (2σ); at 300 Hz it cannot be tested
+against η = 3, which diverges there.

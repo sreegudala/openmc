@@ -197,3 +197,7 @@ takes about 7 h. `r11d_tasks.txt`: az130, az90, az270 at 300 Hz (seeds
 37001, 38001, 39001) and the az90 100 Hz control (40001). About 28
 node-hours, 60 if the long-chain tail doubles it; under 150. E-11 is not
 run at 300 Hz.
+
+**Outcome (2026-12-21).** LS6 3699367, 4 tasks, exit 0, about 27
+node-hours. The control passes (`r11_controls.md`). Results:
+`results/installed_channels.md`.
