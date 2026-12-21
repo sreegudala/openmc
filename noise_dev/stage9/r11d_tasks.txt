@@ -1,0 +1,4 @@
+stage9/run_r11.py adjoint --detector az130 --freq 300 --batches 100 --eta 10 --base-seed 37001
+stage9/run_r11.py adjoint --detector az90 --freq 300 --batches 100 --eta 10 --base-seed 38001
+stage9/run_r11.py adjoint --detector az270 --freq 300 --batches 100 --eta 10 --base-seed 39001
+stage9/run_r11.py adjoint --detector az90 --freq 100 --batches 100 --eta 10 --base-seed 40001 --tag _eta10

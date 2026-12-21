@@ -148,7 +148,8 @@ def source(det, edges, R):
         angle=openmc.stats.Isotropic())
 
 
-def model_for(det, f, particles, batches, nofission):
+def model_for(det, f, particles, batches, nofission, eta=ETA,
+              max_gen=None):
     work = HERE / "work_stage9b_lib"
     work.mkdir(exist_ok=True)
     lib = n5.adjoint_library("vector", work)
@@ -170,8 +171,10 @@ def model_for(det, f, particles, batches, nofission):
     s = model.settings
     s.run_mode = "fixed source"
     s.particles, s.batches, s.inactive = particles, batches, 0
-    s.noise = {"frequency": f, "eta": ETA, "keff": KEFF,
+    s.noise = {"frequency": f, "eta": eta, "keff": KEFF,
                "growth_limit": 1.0e6}
+    if max_gen:
+        s.noise["max_generations"] = max_gen
     edges = s9.library_data()[0]
     s.source = [source(det, edges, response(det))]
     d = np.load(HERE / "stage9b_ww.npz")
@@ -232,7 +235,7 @@ def run_adjoint(args):
     work.mkdir(exist_ok=True)
     out = run_replicas(
         lambda: model_for(det, f, args.particles, args.batches,
-                          args.nofission),
+                          args.nofission, args.eta, args.max_gen),
         work / "reps", n_rep=args.reps, tally_names=("rows",),
         base_seed=args.base_seed, extra=s9.read_noise)
     G = s9.library_data()[0].size - 1
@@ -240,7 +243,7 @@ def run_adjoint(args):
     path = HERE / f"r11_{tag}.npz"
     np.savez(path, T=out["values"]["rows"].reshape(args.reps, -1, G),
              cells=np.array(segments()), times=out["times"], frequency=f,
-             S=det["volume"] * response(det).sum(), eta=ETA, keff=KEFF,
+             S=det["volume"] * response(det).sum(), eta=args.eta, keff=KEFF,
              gen_sum_abs_wgt=s9.pad_stack([e["gen_sum_abs_wgt"]
                                            for e in ex]),
              gen_n_batches=s9.pad_stack([e["gen_n_batches"] for e in ex]))
@@ -258,6 +261,9 @@ def main():
     p.add_argument("--batches", type=int, default=100)
     p.add_argument("--base-seed", type=int, default=11001)
     p.add_argument("--tag", default="")
+    p.add_argument("--eta", type=float, default=ETA)
+    p.add_argument("--max-gen", type=int, default=None,
+                   help="noise.max_generations (probes only)")
     a = p.parse_args()
     {"windows": run_windows, "adjoint": run_adjoint}[a.mode](a)
 

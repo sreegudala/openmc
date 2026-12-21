@@ -43,7 +43,8 @@ Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
   - R5: `paper/paper_numbers.md`.
   - R11: done 2026-12-20, see the R11 section below
     (`results/installed_channels.md`).
-  - R1–R11 are done. Open: R11 on the v2 geometry when its library exists.
+  - R1–R11 are done. Open: R11 at 300 Hz (η = 10, `r11d_tasks.txt`); R11
+    on the v2 geometry when its library exists.
   - R4: done 2026-12-14 (`make_figures.py`; PDFs in git, PNGs ignored by
     the repository's `.gitignore` and made by the same script). Figure 1
     Bode, 2 pool lag, 3 Σ|w| TRIGA, 4 z histograms, 5 Σ|w| stages 3 and 5.
@@ -89,6 +90,10 @@ Plan and amendments: `stage9/r11_plan.md`.
   extrapolation (not computed; a 300 Hz run would settle it).
 - Not done: item 3 (shim rod 2 vibration; needs rod gradients the layout
   model lacks).
+- **300 Hz follow-up (2026-12-20, `r11_plan.md` amendment):** η = 3
+  diverges at 300 Hz (η = 5 too); η = 10 converges. az130, az90, az270 at
+  300 Hz with η = 10 plus an az90 100 Hz η = 10 control
+  (`stage9/r11d_tasks.txt`), about 28 node-hours; to be submitted.
 
 ## Open items and known limitations
 
@@ -261,6 +266,10 @@ Plan and amendments: `stage9/r11_plan.md`.
 
 ## Log
 
+- 2026-12-20: R11 300 Hz follow-up. The adjoint chain is supercritical at
+  300 Hz with η = 3 and η = 5 (windows, no cancellation); η = 10 ends every
+  batch. Amendment to `stage9/r11_plan.md`: 300 Hz at η = 10 with an
+  az90 100 Hz η = 10 control; about 28 node-hours.
 - 2026-12-20: R11 reported (`results/installed_channels.md`). Out-of-core
   noise rows stay core-wide to 100 Hz: a single localized source is
   separated by phase above the break, a distributed one is not resolved.

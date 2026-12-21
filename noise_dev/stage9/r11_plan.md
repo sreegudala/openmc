@@ -151,3 +151,49 @@ noise of the four-canister value (+31 ± 21 pcm); `noise.keff` stays
 1.001392. OpenMC does not apply iω/v in void cells, so the flight time
 across the void counter and gas gap is left out: about 0.4° at 100 Hz for
 a thermal neutron on a 2.5 cm mean chord, less at lower frequencies.
+
+## Amendment 2026-12-20: 300 Hz at η = 10
+
+**Purpose.** Item 4 puts a second distributed-source direction at about
+150–250 Hz by extrapolation (second eigenvalue 0.41 at 100 Hz, 0.62 with
+E-11). A 300 Hz run on the installed channels settles it. The user approved
+the run on 2026-12-20.
+
+**η = 3 diverges at 300 Hz.** With windows and no cancellation the adjoint
+chain is supercritical there:
+
+| Run (az90, 300 Hz, local) | Outcome |
+|---|---|
+| η = 3, 1000 particles | batch 1 alive at generation 1038 after 10 h, Σ\|w\| ×1.005–1.012 per generation; stopped |
+| η = 5, 10⁴ particles | batch 1 alive at generation 2159 after 9 h, ×1.002 per generation; stopped |
+| η = 10, 10 × 10⁴ particles | all 10 batches end (282–1006 generations); 4159 s on 6 threads |
+
+At η = 3 the stored R11 runs already approach the limit: Σ|w| falls by
+0.9935, 0.9934, 0.9940 and 0.9978 per generation (generations 20–50) at 1,
+10, 30 and 100 Hz, which is why 100 Hz took up to 3806 generations. The copy
+reaction multiplies |w| by √(1 + 1/η²): 1.054 at η = 3, 1.020 at η = 5,
+1.005 at η = 10. OpenMC's growth guard (10⁶ times the first generation) had
+not fired after 10 h; with 1000 particles it would need about 10⁹ sites.
+A two-batch η = 5 probe ended by chance and is not evidence.
+
+**Change.** 300 Hz is run at η = 10; everything else as the 2026-12-18
+amendment (windows, no cancellation, `noise.keff` 1.001392, 20 × 100 ×
+10⁴). The batches at η = 10 run near critical (per-batch Σ|w| ratio
+0.997–1.002 over generations 10–300), about like 100 Hz at η = 3.
+`run_r11.py` gains `--eta` (default 3, stored in the npz) and `--max-gen`
+(probes only).
+
+**Control.** η changes the variance, not the mean; 9b checked that at η = 1
+and 3 at 30 Hz only. az90 is rerun at 100 Hz with η = 10 (tag `_eta10`) and
+compared with its η = 3 row. Criterion, fixed now: the angle between the
+two rows is within twice the combined replica floor, and the core-wide
+response |G q| agrees within 2σ. If either fails, the 300 Hz rows are
+reported as η-dependent and kept out of item 4.
+
+**Sizing.** A local η = 10 replica at 300 Hz costs about 2.5 × 10⁵
+thread-seconds, 0.8 of a 100 Hz η = 3 replica on LS6 (3.2 × 10⁵) if the
+threads match. One task per channel with 20 replicas (NOISE_JOBS 20) then
+takes about 7 h. `r11d_tasks.txt`: az130, az90, az270 at 300 Hz (seeds
+37001, 38001, 39001) and the az90 100 Hz control (40001). About 28
+node-hours, 60 if the long-chain tail doubles it; under 150. E-11 is not
+run at 300 Hz.
