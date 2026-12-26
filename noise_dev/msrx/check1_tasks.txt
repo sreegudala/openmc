@@ -1,0 +1,6 @@
+msrx/check1_inf.py --mc --freqs 0.1 --base-seed 51001
+msrx/check1_inf.py --mc --freqs 1 --base-seed 52001
+msrx/check1_inf.py --mc --freqs 10 --base-seed 53001
+msrx/check1_inf.py --mc --freqs 100 --base-seed 54001
+msrx/check1_inf.py --mc --freqs 1000 --base-seed 55001
+msrx/check1_inf.py --mc --freqs 10000 --base-seed 56001

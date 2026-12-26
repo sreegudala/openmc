@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-12-21.
+Updated: 2026-12-26.
 Stage definitions and gates: design doc §5. Overview: [`README.md`](README.md).
 
 ## Stages
@@ -96,6 +96,20 @@ Plan and amendments: `stage9/r11_plan.md`.
   windows and no cancellation. LS6 3699367, 4 tasks, exit 0, about 27
   node-hours. Control passed: az90 at 100 Hz agrees between η = 10 and 3
   (`stage9/r11_controls.md`).
+
+## msrnoise cross-check (brief `briefs/msrnoise_crosscheck_brief.md`, 2026-12-26)
+
+msrnoise 0.4.1, commit `365de00`, in its own venv (`~/msrnoise`; not
+modified). Record: `msrx/check1_log.md`. Only Check 1 is in scope so far.
+- **Smoke test** (WSL): both workflows exit 0, 108 tests pass.
+- **Conventions:** all confirmed in the code. Same harmonic sign
+  (exp(+iωt)) and group order. Scatter storage is transposed and frequency
+  units differ (Hz against rad/s); both are converted in the check script,
+  and the check shows O(1) differences if either is not. No code change.
+- **Check 1** (infinite medium, 2 groups, 6 families, thermal δΣa):
+  closed form, `ref_inf` and msrnoise `uzero` agree on k to 12 digits and
+  on δφ/φ0 to 4e-11 from 0.001 Hz to 10 kHz. The branch's 20-replica runs
+  (0.1 Hz to 10 kHz) are set up for LS6 (`msrx/check1_tasks.txt`).
 
 ## Open items and known limitations
 
@@ -268,6 +282,9 @@ Plan and amendments: `stage9/r11_plan.md`.
 
 ## Log
 
+- 2026-12-26: msrnoise cross-check started (Check 1 only). Conventions
+  agree after two conversions (scatter transposed, Hz to rad/s). The
+  deterministic routes agree to 4e-11; the branch runs go to LS6.
 - 2026-12-21: R11 at 300 Hz (LS6 3699367, η = 10; the η control passed). The
   installed channels gain a second distributed-source direction at 1°.
   Corrects the 2026-12-20 report: the rows' Monte Carlo error had held the
