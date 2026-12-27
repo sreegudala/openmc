@@ -27,7 +27,7 @@ Each line confirmed in the code, not taken from the brief.
 | Fission data | prompt νΣf and delayed νΣf per family stored separately (`make_library`: `set_prompt_nu_fission`, `set_delayed_nu_fission`), χ_p and χ_d per family | total `nu_sigma_f`, prompt (1 − Σ_i β_ih) of it with `chi_prompt`, delayed β_ih of it with χ_i | equivalent when νΣf_p = (1−β)νΣf, νΣf_d,i = β_i νΣf (`Material.from_beta`) |
 | Frequency | `noise.frequency` in Hz (`settings.cpp`: ω = 2πf) | ω in rad/s | **units differ**: pass ω = 2πf |
 | Speed | `inverse-velocity` (s/cm) | `v` (cm/s) | pass 1/v |
-| Criticality | every fission term (prompt and delayed) divided by `noise.keff`; here the closed-form k | none: the data must be critical. Here νΣf is scaled by s from msrnoise's own ω = 0 block, det(A0 + s A1) = 0, k = 1/s (`check1_msrnoise.py`) | equivalent; k agrees to 12 digits |
+| Criticality | every fission term (prompt and delayed) divided by `noise.keff`; here the closed-form k | `uzero` has none: the data must be critical. (`fv2d` has a critical eigen-solve, private `_criticality`, and allows stagnant columns; relevant to Check 2, not used here.) Here νΣf is scaled by s from msrnoise's own ω = 0 block, det(A0 + s A1) = 0, k = 1/s (`check1_msrnoise.py`) | equivalent; k agrees to 12 digits |
 | Noise source | relative amplitude δΣt,g/Σt,g per region (`'total'` perturbation); source −δΣt ψ0 sampled from the static generation | absolute volume source `source_n` on the right of Aφ = q | pass q_g = −δΣa,g φ0,g |
 | Response | δφ/φ0 from the same static generation (NoisePhaseFilter) | δφ from a fixed-source solve; φ0 from the null vector | compare δφ_g/φ0,g |
 
@@ -84,3 +84,38 @@ generation game is critical as ω → 0).
 **Gate** (fixed before the runs): per frequency, STD at 3σ (2 %, 1°) on
 δφ_g/φ0,g of both groups against the closed form, and the sampled-source
 integral within |z| < 3 of −δΣa,2 φ0,2. LS6 array (`check1_tasks.txt`).
+
+## Check 1 result (2026-12-26): passed, 6/6
+
+LS6 array `check1` (6 tasks, exit 0, about 0.5 node-hours in all), OpenMC
+branch at `5af9fa08b`, 20 replicas in parallel with 12 threads each. Logs:
+`check1_mc_<f>.md`; joint statistics: `check1_summary.md`
+(`check1_summary.py`).
+
+| f (Hz) | η | group 2 δφ/φ0, branch | closed form | max amplitude error | max phase error | max \|z\| | source z | Hotelling p |
+|---|---|---|---|---|---|---|---|---|
+| 0.1 | 1 | −0.13366 + 0.04976i | −0.13478 + 0.04969i | 0.76 % | 0.18° | 1.92 | −0.12 | 0.15 |
+| 1 | 1 | −0.11339 + 0.01137i | −0.11373 + 0.01169i | 0.32 % | 0.14° | 1.53 | +0.65 | 0.32 |
+| 10 | 1 | −0.10597 + 0.02751i | −0.10581 + 0.02731i | 0.32 % | 0.09° | 0.96 | +1.03 | 0.86 |
+| 100 | 3 | −0.01546 + 0.03896i | −0.01559 + 0.03893i | 0.06 % | 0.18° | 0.95 | −0.35 | 0.75 |
+| 1000 | 5, canc. | (−1.769 + 45.127i)e-4 | (−1.848 + 45.106i)e-4 | 0.05 % | 0.10° | 0.74 | −2.44 | 0.97 |
+| 10⁴ | 5, canc. | (−0.054 + 4.526i)e-4 | (−0.059 + 4.523i)e-4 | 0.20 % | 0.11° | 1.43 | +0.05 | 0.72 |
+
+- Amplitude and phase errors are the larger of the two groups. Hotelling's
+  T² uses the replica covariance, since the two groups move together. All
+  six frequencies combined (Fisher): p = 0.81.
+- δF/F0 agrees with the closed form within 0.8 %, every |z| ≤ 1.8.
+- The ratio of the two groups' responses, in which the common amplitude
+  cancels, agrees within 1σ at every frequency. This is the part that sees
+  the two-group structure; the ratio differs from 1 by under 1 % up to
+  100 Hz, so there the test is mostly of the common amplitude.
+- The source integral at 1000 Hz (z = −2.44) is the largest deviation in
+  the set and inside the gate; among six it is expected about one time in
+  twelve.
+
+**Reading.** The branch, `ref_inf`, msrnoise's `uzero` and the closed form
+agree. The deterministic three agree to 4e-11, the branch within its
+statistics (0.3–0.8 % up to 10 Hz, better above). This checks the
+frequency-domain neutron balance with six delayed families and their
+spectra. It does not test leakage, transport or interfaces (Check 2), nor
+anything with flowing fuel. Checks 2 and 3 are not started.

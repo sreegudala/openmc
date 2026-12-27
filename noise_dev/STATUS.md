@@ -105,11 +105,14 @@ modified). Record: `msrx/check1_log.md`. Only Check 1 is in scope so far.
 - **Conventions:** all confirmed in the code. Same harmonic sign
   (exp(+iωt)) and group order. Scatter storage is transposed and frequency
   units differ (Hz against rad/s); both are converted in the check script,
-  and the check shows O(1) differences if either is not. No code change.
+  and leaving either out changes the response by 17 % or more. No code
+  change.
 - **Check 1** (infinite medium, 2 groups, 6 families, thermal δΣa):
-  closed form, `ref_inf` and msrnoise `uzero` agree on k to 12 digits and
-  on δφ/φ0 to 4e-11 from 0.001 Hz to 10 kHz. The branch's 20-replica runs
-  (0.1 Hz to 10 kHz) are set up for LS6 (`msrx/check1_tasks.txt`).
+  **passed.** Closed form, `ref_inf` and msrnoise `uzero` agree on k to 12
+  digits and on δφ/φ0 to 4e-11 from 0.001 Hz to 10 kHz. The branch passes
+  6/6 from 0.1 Hz to 10 kHz (20 replicas, within 0.8 % and 0.2°, joint
+  p 0.81). η = 5 needs cancellation from 1 kHz.
+- Checks 2 and 3 are not started.
 
 ## Open items and known limitations
 
@@ -282,6 +285,8 @@ modified). Record: `msrx/check1_log.md`. Only Check 1 is in scope so far.
 
 ## Log
 
+- 2026-12-26: msrnoise Check 1 passed. The branch agrees with the closed
+  form at all six frequencies, 0.1 Hz to 10 kHz (LS6, 0.5 node-hours).
 - 2026-12-26: msrnoise cross-check started (Check 1 only). Conventions
   agree after two conversions (scatter transposed, Hz to rad/s). The
   deterministic routes agree to 4e-11; the branch runs go to LS6.
