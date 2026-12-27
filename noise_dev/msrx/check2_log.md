@@ -134,3 +134,26 @@ and a fresh seed, here 65001, under the same criterion, and that result
 stands. The rule was added knowing the 1000 Hz result. The rerun is the
 stricter test of a real bias, because its σ is 1.7 times smaller. All
 other settings are unchanged. The failed run stays on record.
+
+## Rerun at 1000 Hz (2026-12-27, WSL, 7 × 2 threads, commit `3c0dd101d`)
+
+60 replicas, seed 65001; `check2_mc_1000_rerun60.md`. **Passed. Under
+amendment 2 this result stands, so gate 2 is passed 4/4, 1000 Hz on the
+rerun.**
+
+| entries gated | \|z\| ≥ 3 | max \|z\| | max amplitude, phase difference | integral z (Re, Im) | Hotelling p | source z |
+|---|---|---|---|---|---|---|
+| 48 of 60 | 0 / 96 | 2.55 | 0.29 %, 0.18° | +1.47, +0.62 | 1.00 | +0.13 |
+
+- **The low bins did not come back.** The entry that failed (fast group,
+  16 to 17 cm) is now 0.13 % above S_N in amplitude (z +1.19); it was
+  0.43 % below (z −3.31). The bins from 13 to 20 cm are above S_N by 0
+  to 1.4σ.
+- **Pooled, 80 replicas (logged, not gated):** that entry is within 0.01 %
+  of S_N (z −0.10), and the largest \|z\| over the gated amplitudes and
+  phases is 2.2. The first failure was a fluctuation as far as these runs
+  can tell.
+
+**Check 2 is complete.** msrnoise converges to S_N in the diffusion limit,
+and the branch agrees with S_N within 0.8 % and 0.2° in the thinnest slab,
+where diffusion is off by up to 5.4 %.

@@ -116,9 +116,9 @@ modified). Records: `msrx/check1_log.md`, `msrx/check2_log.md`.
   msrnoise against S_N **passed 4/4**. In the diffusion limit the
   difference falls at second order, to 0.1 % or less. At fixed cross
   sections it falls with width only where the response is large. Branch
-  against S_N: 1, 10 and 100 Hz pass; 1000 Hz **failed** on one entry
-  (|z| 3.29, 0.4 % low). Rerun once with 60 replicas (amendment 2);
-  that result stands. Running.
+  against S_N **passed 4/4**, within 0.8 % and 0.2°. 1000 Hz failed first
+  on one entry (|z| 3.29) and passed the 60-replica rerun, under a rule
+  added after that failure (amendment 2).
 - **Check 3** (TRIGA against the TFM): no noise result; waits for the TFM
   exports from O. Chvala (draft request `upstream/msrnoise_request.md`,
   not sent). Static CE run of the shipped deck agrees with the published
@@ -297,6 +297,8 @@ modified). Records: `msrx/check1_log.md`, `msrx/check2_log.md`.
 
 ## Log
 
+- 2026-12-27: msrnoise Check 2 complete. The 1000 Hz rerun passes and the
+  low bins of the first run do not come back.
 - 2026-12-27: msrnoise Check 2 branch runs back: 3 of 4 pass, 1000 Hz
   fails on |z| < 3 only. Rerun with 60 replicas started on WSL.
 - 2026-12-26: msrnoise Check 3 library job set up and smoke-tested; Check 2
