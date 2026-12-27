@@ -117,8 +117,11 @@ modified). Records: `msrx/check1_log.md`, `msrx/check2_log.md`.
   difference falls at second order, to 0.1 % or less. At fixed cross
   sections it falls with width only where the response is large. Branch
   against S_N: set up for LS6 (`msrx/check2_tasks.txt`), **not run yet**.
-- **Check 3** (TRIGA against the TFM): waits for kernels from O. Chvala.
-  The static comparison is being prepared.
+- **Check 3** (TRIGA against the TFM): no noise result; waits for the TFM
+  exports from O. Chvala (draft request `upstream/msrnoise_request.md`,
+  not sent). Static CE run of the shipped deck agrees with the published
+  k (−9 ± 68 pcm); β_eff and Λ_eff within 1σ, β_eff only to 3 %. Record
+  and plan: `msrx/check3_log.md`.
 
 ## Open items and known limitations
 
@@ -291,6 +294,8 @@ modified). Records: `msrx/check1_log.md`, `msrx/check2_log.md`.
 
 ## Log
 
+- 2026-12-26: msrnoise Check 3 started: static step done, exports still
+  missing, request drafted.
 - 2026-12-26: msrnoise Check 2, deterministic half passed (msrnoise
   diffusion converges to S_N at second order in the diffusion limit). η
   table amended before the branch runs: 100 Hz diverged at η = 3.
