@@ -99,4 +99,38 @@ a bin's amplitude (0.33° for its phase). Gate 2 is unchanged.
 
 The smoke runs printed comparisons with S_N on 4 replicas of 2000 to 4500
 particles each. They were used to see that every case ends and to size
-the runs, and are not kept as results. Production seeds are different (`check2_tasks.txt`).
+the runs, and are not kept as results. Production seeds are different
+(`check2_tasks.txt`).
+
+## Branch result (2026-12-26, LS6 job 3716340, OpenMC `8ed247ea9`)
+
+20 replicas, 12 threads each, nodes c318-013, -016, -017.
+`check2_mc_<f>.md`. **Gate 2: 3 of 4 pass, 1000 Hz fails.**
+
+| f (Hz) | entries gated | \|z\| ≥ 3 | max \|z\| | max amplitude, phase difference | integral z (Re, Im) | Hotelling p | source z | result |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 60 of 60 | 0 / 120 | 1.45 | 0.47 %, 0.01° | −0.88, +0.29 | 0.98 | −1.65 | pass |
+| 10 | 60 of 60 | 0 / 120 | 2.54 | 0.79 %, 0.08° | +0.72, −1.89 | 0.84 | +0.91 | pass |
+| 100 | 60 of 60 | 0 / 120 | 1.93 | 0.40 %, 0.16° | +0.46, +0.13 | 0.79 | −0.07 | pass |
+| 1000 | 48 of 60 | 1 / 96 | 3.29 | 0.60 %, 0.11° | +0.30, −1.83 | 0.98 | +0.81 | **fail** |
+
+- **The failure is in the \|z\| < 3 clause only.** The entry is the fast
+  group at 16 to 17 cm, the first moderator bin. It is 0.43 % below S_N
+  in amplitude. Its neighbours from 13 to 20 cm are also low, by 2.5 to
+  2.8σ; bins are strongly correlated.
+- **Not the reference.** S_N at 16 cells/cm and S64 agrees with the one
+  used to 2.3e-4 over the gated entries and 1e-5 in this one.
+- **Chance level** (`check2_null.py`, measured covariance): an unbiased
+  case fails this gate 4, 7, 7 and 22 % of the time at 1, 10, 100 and
+  1000 Hz with 20 replicas, nearly always through this clause. At 1000 Hz
+  with 60 replicas it is 12 %.
+
+## Amendment 2 (2026-12-27, after the result above, before the rerun)
+
+Gate 2 had no rerun rule. That was an omission: brief R1 set one for this
+criterion (design document, 2026-12-14). It is adopted here on the same
+terms. A case that fails only on \|z\| < 3 is rerun once with 60 replicas
+and a fresh seed, here 65001, under the same criterion, and that result
+stands. The rule was added knowing the 1000 Hz result. The rerun is the
+stricter test of a real bias, because its σ is 1.7 times smaller. All
+other settings are unchanged. The failed run stays on record.
