@@ -120,8 +120,9 @@ modified). Records: `msrx/check1_log.md`, `msrx/check2_log.md`.
 - **Check 3** (TRIGA against the TFM): no noise result; waits for the TFM
   exports from O. Chvala (draft request `upstream/msrnoise_request.md`,
   not sent). Static CE run of the shipped deck agrees with the published
-  k (−9 ± 68 pcm); β_eff and Λ_eff within 1σ, β_eff only to 3 %. Record
-  and plan: `msrx/check3_log.md`.
+  k (−9 ± 68 pcm); β_eff and Λ_eff within 1σ, β_eff only to 3 %. The
+  multigroup library job for this deck is set up
+  (`tacc/check3_library.slurm`), not run. Record: `msrx/check3_log.md`.
 
 ## Open items and known limitations
 
@@ -294,6 +295,8 @@ modified). Records: `msrx/check1_log.md`, `msrx/check2_log.md`.
 
 ## Log
 
+- 2026-12-26: msrnoise Check 3 library job set up and smoke-tested; Check 2
+  branch runs submitted on LS6.
 - 2026-12-26: msrnoise Check 3 started: static step done, exports still
   missing, request drafted.
 - 2026-12-26: msrnoise Check 2, deterministic half passed (msrnoise

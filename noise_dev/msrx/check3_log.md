@@ -56,11 +56,34 @@ with this branch's OpenMC (2e6 active histories, 158 s on 12 threads).
   production of the region) must be added: the branch's tally holds only
   νΣf δφ.
 - **Units.** Per unit static birth rate; frequency in rad/s on their side.
-- **Library.** ce_mg_triga's `step1d_mgxs.py` (`--model`) and
-  `step1e_kinetics_mgxs.py` make the kinetics library for the branch's
-  TRIGA. This deck has 183 materials, 114 of them fuel. Its use on another
-  model needs weight windows and a check of the repair step. No library
-  has been made.
+- **Library.** See the next section.
+
+## Multigroup library (set up 2026-12-26, not run yet)
+
+`check3_library.py`, `tacc/check3_library.slurm`: one Lonestar6 node, 2
+ranks × 64 threads, 1e6 × (50 + 400) histories per run. The form is that of
+the N5 library: CASMO-70, one set per material (183, of which 114 fuel), 32
+angle bins, six families with their own spectra, inverse velocity. It is
+made with ce_mg_triga's functions, imported unchanged, then given one
+multiplicity per scattering row (stage 9b).
+
+- **No weight windows,** unlike N5. That library had to serve detectors in
+  the pool. This check compares production in the fuel, so the pool needs
+  less precision. Rarely reached structural materials can have empty
+  groups; those take the data of a material of the same name, and each case
+  is listed in the output.
+- **Steps:** CE with the library tallies and IFP; CE without delayed
+  neutrons; build; MG with and without delayed neutrons. The output
+  compares k, 1 − k_p/k, the physical delayed fraction and the production
+  on mesh R1. It also repeats the static step above with 200 times the
+  histories.
+- **Λ_eff is not covered:** OpenMC has no IFP in multigroup mode. It has to
+  come from the noise response itself, or from another static method,
+  before the gate is written.
+- **Smoke** (WSL, 1.6e6 active histories, all steps): completed. MG − CE
+  k −187 ± 120 pcm; 16 of 69 non-fuel materials needed a donor; group
+  totals in the fuel good to 17 % (median of the worst group), which scales
+  to about 1 % in production. Smoke library deleted.
 
 ## Gate
 
@@ -73,6 +96,7 @@ own Λ offset on R1.
 
 1. O. Chvala: exports, build, agreement on use
    (`upstream/msrnoise_request.md`, a draft for the user to send).
-2. MG library from this deck, on Lonestar6.
-3. Static MG against CE; then the gate, committed.
+2. MG library from this deck and static MG against CE, on Lonestar6
+   (set up).
+3. The gate, committed.
 4. Branch runs for `src`, `nu`, `nu_lower`, `nu_upper`.
