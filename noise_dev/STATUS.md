@@ -116,7 +116,7 @@ modified). Records: `msrx/check1_log.md`, `msrx/check2_log.md`.
   msrnoise against S_N **passed 4/4**. In the diffusion limit the
   difference falls at second order, to 0.1 % or less. At fixed cross
   sections it falls with width only where the response is large. Branch
-  against S_N: set up for LS6 (`msrx/check2_tasks.txt`), **not run yet**.
+  against S_N: submitted on LS6 (`msrx/check2_tasks.txt`), no result yet.
 - **Check 3** (TRIGA against the TFM): no noise result; waits for the TFM
   exports from O. Chvala (draft request `upstream/msrnoise_request.md`,
   not sent). Static CE run of the shipped deck agrees with the published
