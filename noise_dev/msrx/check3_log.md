@@ -100,3 +100,48 @@ own Λ offset on R1.
    (set up).
 3. The gate, committed.
 4. Branch runs for `src`, `nu`, `nu_lower`, `nu_upper`.
+
+## Library result (2026-12-27, LS6 job 3716864, commit `77d4ea7c2`)
+
+`check3_library.md`; 4e8 active histories per run, 3 h 53 min on one node.
+The library stays on LS6 (`msrx/work_check3/lib/`).
+
+**Continuous energy against the published values** (this replaces the weak
+static step above):
+
+| quantity | this branch | published | difference |
+|---|---|---|---|
+| k | 0.99481 ± 0.00005 | 0.99473 | +8 pcm (no error quoted) |
+| β_eff (IFP) | (7.160 ± 0.016)e-3 | (7.166 ± 0.017)e-3 | −0.08 % (0.2σ) |
+| Λ_eff (IFP) | (5.1339 ± 0.0027)e-5 s | (5.1335 ± 0.0037)e-5 s | +0.01 % (0.1σ) |
+
+The two sides start from the same reactor in continuous energy, to 0.3 %
+in β_eff and 0.1 % in Λ_eff.
+
+**Multigroup against continuous energy:**
+- k: +78 ± 6 pcm. A real difference, 13σ. Each noise run is made critical
+  at its own k, so it does not enter directly.
+- Production shape: the lower region's share differs by 0.01 %, and the
+  6 cm layers with more than 1 % of the production by at most 0.08 %. Over
+  the R1 bins the rms difference is 0.24 %, and its statistical error
+  0.21 %.
+- 1 − k_p/k: −1.7 ± 1.2 %, no difference seen. Too weak for the gate.
+- Fuel group totals are good to 1 % (median of the worst group). Four
+  structural materials had empty groups and took a donor's data.
+
+## Λ_eff and β_eff in multigroup: method (2026-12-27)
+
+`check3_kinetics.py`, `tacc/check3_kinetics.slurm`. Adding α/v to every
+absorption cross section gives d(1/k)/dα = ⟨φ†, φ/v⟩ / ⟨φ†, Fφ⟩ at α = 0,
+which is the Λ_eff that OpenMC's IFP reports. Scaling the delayed yields
+by 1 + b gives β_eff = d(ln k)/db. Each slope is that of a parabola
+through three points: α = 0, 400, 800 /s and b = −1, 0, 2.
+
+- **Test** on Check 2's slab with S_N, against the adjoint integrals: the
+  slopes agree within 0.003 % for small steps, and the parabola at the
+  steps used is off by −0.07 % (Λ) and +0.003 % (β).
+- **Statistics:** three new runs of 4e8 histories, about 2 h on one node,
+  give 0.5 % on each.
+- **Smoke** (WSL, 8e5 active histories): all steps completed, both values
+  within their 13 to 15 % errors of CE. The altered libraries differ from
+  the original only in the intended data sets.

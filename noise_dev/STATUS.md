@@ -122,9 +122,11 @@ modified). Records: `msrx/check1_log.md`, `msrx/check2_log.md`.
 - **Check 3** (TRIGA against the TFM): no noise result; waits for the TFM
   exports from O. Chvala (draft request `upstream/msrnoise_request.md`,
   not sent). Static CE run of the shipped deck agrees with the published
-  k (−9 ± 68 pcm); β_eff and Λ_eff within 1σ, β_eff only to 3 %. The
-  multigroup library job for this deck is set up
-  (`tacc/check3_library.slurm`), not run. Record: `msrx/check3_log.md`.
+  k, β_eff and Λ_eff to 8 pcm, 0.1 % and 0.01 % (4e8 histories, LS6).
+  Multigroup library done: k +78 ± 6 pcm against CE, production shape
+  within 0.1 %. Λ_eff and β_eff in multigroup come next
+  (`tacc/check3_kinetics.slurm`), then the gate. Record:
+  `msrx/check3_log.md`.
 
 ## Open items and known limitations
 
@@ -297,6 +299,8 @@ modified). Records: `msrx/check1_log.md`, `msrx/check2_log.md`.
 
 ## Log
 
+- 2026-12-27: msrnoise Check 3 library back from LS6: good. Static method
+  for Λ_eff and β_eff in multigroup written and tested with S_N.
 - 2026-12-27: msrnoise Check 2 complete. The 1000 Hz rerun passes and the
   low bins of the first run do not come back.
 - 2026-12-27: msrnoise Check 2 branch runs back: 3 of 4 pass, 1000 Hz
