@@ -1,0 +1,4 @@
+msrx/check2_slab.py --mc --freqs 1 --base-seed 61001
+msrx/check2_slab.py --mc --freqs 10 --base-seed 62001
+msrx/check2_slab.py --mc --freqs 100 --base-seed 63001
+msrx/check2_slab.py --mc --freqs 1000 --base-seed 64001

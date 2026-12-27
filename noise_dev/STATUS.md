@@ -100,7 +100,7 @@ Plan and amendments: `stage9/r11_plan.md`.
 ## msrnoise cross-check (brief `briefs/msrnoise_crosscheck_brief.md`, 2026-12-26)
 
 msrnoise 0.4.1, commit `365de00`, in its own venv (`~/msrnoise`; not
-modified). Record: `msrx/check1_log.md`. Only Check 1 is in scope so far.
+modified). Records: `msrx/check1_log.md`, `msrx/check2_log.md`.
 - **Smoke test** (WSL): both workflows exit 0, 108 tests pass.
 - **Conventions:** all confirmed in the code. Same harmonic sign
   (exp(+iωt)) and group order. Scatter storage is transposed and frequency
@@ -112,7 +112,13 @@ modified). Record: `msrx/check1_log.md`. Only Check 1 is in scope so far.
   digits and on δφ/φ0 to 4e-11 from 0.001 Hz to 10 kHz. The branch passes
   6/6 from 0.1 Hz to 10 kHz (20 replicas, within 0.8 % and 0.2°, joint
   p 0.81). η = 5 needs cancellation from 1 kHz.
-- Checks 2 and 3 are not started.
+- **Check 2** (two-group slab, local absorber, 1 Hz to 1 kHz):
+  msrnoise against S_N **passed 4/4**. In the diffusion limit the
+  difference falls at second order, to 0.1 % or less. At fixed cross
+  sections it falls with width only where the response is large. Branch
+  against S_N: set up for LS6 (`msrx/check2_tasks.txt`), **not run yet**.
+- **Check 3** (TRIGA against the TFM): waits for kernels from O. Chvala.
+  The static comparison is being prepared.
 
 ## Open items and known limitations
 
@@ -285,6 +291,9 @@ modified). Record: `msrx/check1_log.md`. Only Check 1 is in scope so far.
 
 ## Log
 
+- 2026-12-26: msrnoise Check 2, deterministic half passed (msrnoise
+  diffusion converges to S_N at second order in the diffusion limit). η
+  table amended before the branch runs: 100 Hz diverged at η = 3.
 - 2026-12-26: msrnoise Check 1 passed. The branch agrees with the closed
   form at all six frequencies, 0.1 Hz to 10 kHz (LS6, 0.5 node-hours).
 - 2026-12-26: msrnoise cross-check started (Check 1 only). Conventions

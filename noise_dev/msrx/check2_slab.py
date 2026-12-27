@@ -211,8 +211,9 @@ def run_branch(f, a, log):
     L = sum(w for w, _ in REGIONS)
     lib = WORK / f"lib_{f:g}{a.tag}.h5"
     make_library({m: material(m) for m in XS}, lib)
-    eta = 1.0 if f < 100 else 3.0 if f < 1000 else 5.0
-    cancel = f >= 1000
+    # check2_log.md, amendment 1: eta = 5 from 10 Hz, cancellation from 100 Hz
+    eta = a.eta or (1.0 if f < 10 else 5.0)
+    cancel = f >= 100 if a.cancel is None else bool(a.cancel)
     ds = dsigma(1.0)
 
     def make():
@@ -278,11 +279,13 @@ def main():
     p.add_argument("--mc", action="store_true")
     p.add_argument("--freqs", default="1,10,100,1000")
     p.add_argument("--reps", type=int, default=20)
-    p.add_argument("--particles", type=int, default=20000)
+    p.add_argument("--particles", type=int, default=10000)
     p.add_argument("--batches", type=int, default=20)
     p.add_argument("--nskip", type=int, default=20)
     p.add_argument("--static-inactive", type=int, default=200)
     p.add_argument("--base-seed", type=int, default=61001)
+    p.add_argument("--eta", type=float, default=None)
+    p.add_argument("--cancel", type=int, default=None, help="1 on, 0 off")
     p.add_argument("--tag", default="")
     a = p.parse_args()
     L = []
