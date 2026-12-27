@@ -145,3 +145,61 @@ through three points: α = 0, 400, 800 /s and b = −1, 0, 2.
 - **Smoke** (WSL, 8e5 active histories): all steps completed, both values
   within their 13 to 15 % errors of CE. The altered libraries differ from
   the original only in the intended data sets.
+
+The job was submitted on Lonestar6 on 2026-12-27; no result yet.
+
+## Split deck and case inputs (2026-12-27, WSL)
+
+`check3_deck.py`. The deck is read from the msrnoise checkout and cut in
+memory. Each of the 114 fuel cells becomes a lower and an upper cell at
+z = −10 cm, with the same material. The fuel universes are shifted in z,
+the 3 followers differently from the other 111, so there are two local cut
+planes. All results here use a small local library (8e5 histories), so
+they test the inputs and are not Check 3 results.
+
+**Split: passed** (`check3_deck_smoke.md`). 20000 points in mesh R1, a
+quarter of them within about 10 microns of the cut: none in a wrong
+material or half. In one static run the halves' cell tallies equal the
+mesh R1 halves to 4e-16. No lost particles. k agrees with the uncut deck
+(−234 ± 158 pcm).
+
+**Case mapping,** read from msrnoise's `modes.py` and `detectors.py`:
+
+| case | branch input | K (production, per unit steady birth rate) |
+|---|---|---|
+| `nu`, `nu_lower`, `nu_upper` | `fission` = 1 in all, lower, upper cells | T1/T0 + the region's share of T0 |
+| `src` | prompt sites of the static MG fission bank | T1/k per source neutron |
+
+T1 and T0 are the ν-fission rates of the noise and static phases.
+
+**Normalisation: passed** (`check3_norm_smoke.md`). With noise.keff = 2 the
+chains die in a few generations and K is known. 14 replicas:
+
+| case | expected | result |
+|---|---|---|
+| `src` | 0.985 − 0.0017i | 0.990 ± 0.003, −0.0016i |
+| `nu` | 1.979 − 0.0034i | 1.981 ± 0.003, −0.0034i |
+| `nu_lower` + `nu_upper` | 1.979 − 0.0034i | 1.984 ± 0.006, −0.0034i |
+
+- **It found a bug in my source file, now fixed.** The first run gave
+  1.290 for `src`, 79σ high. A multigroup statepoint stores the group
+  index in the energy field, and a source file is read in eV, so the
+  neutrons started at 0 to 18 eV. The index is now converted to the
+  group's middle energy. No earlier stage used such a file.
+- **Expected values:** the first version used the physical delayed
+  fraction. It now uses β_eff, because the response weights the delayed
+  source by its importance. This moved the imaginary part from −0.0031 to
+  −0.0034. The change was made after seeing the first result.
+
+**For sizing the runs:** a batch follows several hundred fission
+generations.
+- The physical response decays by only 0.7 to 0.9 % per generation up to
+  1000 rad/s. The branch's spurious growth, ωΛ/(2η), must stay well below
+  that: η of about 1 at 100 rad/s, 11 at 1000 and 108 at 1e4 for a third
+  of β.
+- Cancellation needs many sites per bin. With 14000 sites on 20000 bins it
+  did nothing (1000 rad/s, η = 5).
+- 7 replicas of 3 × 500 particles gave about 10 % at 100 rad/s for `nu`.
+
+Still to do on the production library: `check3_deck.py check source norm`,
+then η, cancellation and run sizes per frequency.

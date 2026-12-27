@@ -124,9 +124,10 @@ modified). Records: `msrx/check1_log.md`, `msrx/check2_log.md`.
   not sent). Static CE run of the shipped deck agrees with the published
   k, β_eff and Λ_eff to 8 pcm, 0.1 % and 0.01 % (4e8 histories, LS6).
   Multigroup library done: k +78 ± 6 pcm against CE, production shape
-  within 0.1 %. Λ_eff and β_eff in multigroup come next
-  (`tacc/check3_kinetics.slurm`), then the gate. Record:
-  `msrx/check3_log.md`.
+  within 0.1 %. Λ_eff and β_eff in multigroup: submitted
+  (`tacc/check3_kinetics.slurm`). Split deck and the four case inputs are
+  ready and tested on a small library (`msrx/check3_deck.py`). Next: run
+  sizes and the gate. Record: `msrx/check3_log.md`.
 
 ## Open items and known limitations
 
@@ -299,6 +300,8 @@ modified). Records: `msrx/check1_log.md`, `msrx/check2_log.md`.
 
 ## Log
 
+- 2026-12-27: msrnoise Check 3 split deck and case inputs written and
+  tested; MG kinetics job submitted on LS6.
 - 2026-12-27: msrnoise Check 3 library back from LS6: good. Static method
   for Λ_eff and β_eff in multigroup written and tested with S_N.
 - 2026-12-27: msrnoise Check 2 complete. The 1000 Hz rerun passes and the
