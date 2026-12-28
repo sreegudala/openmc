@@ -15,6 +15,14 @@ Both slopes come from a parabola through three points, 0 included.
   run     the MG eigenvalue runs on the library of check3_library.py
           (needs its `mg` and `mg_prompt` statepoints)
   fit     the slopes against CE IFP -> check3_kinetics.md
+
+The parabola is biased when k bends faster with alpha than on the slab, as it
+does here (long-lived neutrons in the reflector and pool). So the same alpha
+is also applied in CE, where Lambda_eff is known from IFP:
+  ce      CE runs with alpha/v from added B10 (sigma v constant within 0.1 %
+          up to 1 eV and 0.6 % at 100 eV)
+  cefit   MG against CE at equal alpha, and the parabola's bias in CE
+          -> check3_alpha_ce.md
 """
 import argparse
 import os
@@ -187,11 +195,109 @@ def cmd_fit(a):
     (HERE / f"check3_kinetics{a.tag}.md").write_text("\n".join(L) + "\n")
 
 
+# ------------------------------------------------------------- CE runs
+
+SIGMA_V = 3843.1065e-24 * 2.2000495e5      # B10 absorption, ENDF/B-VII.1
+
+
+def add_boron(m, alpha):
+    """Add B10 with alpha = N sigma v to a material, other atom densities
+    unchanged."""
+    import openmc
+    n = alpha / SIGMA_V * 1e-24                             # atom/b-cm
+    kinds = {x.percent_type for x in m.nuclides}
+    if len(kinds) != 1:
+        raise SystemExit(f"material {m.id}: mixed percent types")
+    kind, = kinds
+    total = sum(x.percent for x in m.nuclides)
+    old = sum(m.get_nuclide_atom_densities().values())
+    rho = n * openmc.data.atomic_mass("B10") / openmc.data.AVOGADRO * 1e24
+    if m.density_units == "atom/b-cm" and kind == "ao":
+        x, d = total * n / old, m.density + n
+    elif m.density_units == "g/cm3":
+        x = total * (n / old if kind == "ao" else rho / m.density)
+        d = m.density + rho
+    else:
+        raise SystemExit(f"material {m.id}: {m.density_units}, {kind}")
+    x += sum(y.percent for y in m.nuclides if y.name == "B10")
+    if "B10" in m.get_nuclides():
+        m.remove_nuclide("B10")
+    m.add_nuclide("B10", x, kind)
+    m.set_density(m.density_units, d)
+    return n
+
+
+def cmd_ce(a):
+    import check3_library as c3
+    for alpha in ALPHAS:
+        model = c3.deck()
+        worst = 0.0
+        for m in c3.materials_of(model):
+            r = m.get_nuclide_atom_densities()
+            n = add_boron(m, alpha)
+            q = m.get_nuclide_atom_densities()
+            r["B10"] = r.get("B10", 0.0) + n
+            worst = max([worst] + [abs(q[i] / r[i] - 1) for i in r])
+        print(f"alpha {alpha:g}: {n:.4e} B10 atom/b-cm in "
+              f"{len(c3.materials_of(model))} materials; largest relative "
+              f"error of an atom density {worst:.1e}", flush=True)
+        if worst > 1e-9:
+            raise SystemExit("atom densities changed")
+        c3.size(model, a)
+        a.seed += 1
+        c3.execute(model, a.out / f"ce_a{alpha:g}", a)
+
+
+def cmd_cefit(a):
+    import check3_library as c3
+    N = a.inactive + a.active
+    L = []
+
+    def log(x=""):
+        print(x, flush=True)
+        L.append(x)
+
+    def rd(sub):
+        return c3.read(a.out / sub / f"statepoint.{N}.h5")
+    ref = rd("ce")["kin"].generation_time
+    k = {x: [rd(x)["k"]] + [rd(f"{x}_a{q:g}")["k"] for q in ALPHAS]
+         for x in ("ce", "mg")}
+    sec = {x: [(1 / q - 1 / v[0]) / al for al, q in zip(ALPHAS, v[1:])]
+           for x, v in k.items()}
+    log("# Check 3: the added absorption alpha/v in CE and in MG")
+    log("")
+    log(f"{a.particles} x {a.active} active histories per run; host "
+        f"{os.uname().nodename}; openmc-dev {c3.git(c3.SRC)}. CE: alpha/v "
+        "from B10.")
+    log("")
+    log("| alpha (1/s) | k CE | k MG | (1/k - 1/k0)/alpha CE (s) | MG (s) | "
+        "MG/CE - 1 |")
+    log("|---|---|---|---|---|---|")
+    log(f"| 0 | {k['ce'][0].n:.5f} | {k['mg'][0].n:.5f} | | | |")
+    for i, al in enumerate(ALPHAS):
+        c, m = sec["ce"][i], sec["mg"][i]
+        r = m / c - 1
+        log(f"| {al:g} | {k['ce'][i + 1].n:.5f} | {k['mg'][i + 1].n:.5f} | "
+            f"{c.n:.4e} ± {c.s:.1e} | {m.n:.4e} ± {m.s:.1e} | "
+            f"{100 * r.n:+.2f} ± {100 * r.s:.2f} % |")
+    log("")
+    w = slope(*ALPHAS)
+    par = {x: w[0] / v[0] + w[1] / v[1] + w[2] / v[2] for x, v in k.items()}
+    r = par["ce"] / ref - 1
+    log(f"Parabola in CE: {par['ce'].n:.4e} ± {par['ce'].s:.1e} s, against "
+        f"IFP {ref.n:.4e} s: {100 * r.n:+.2f} ± {100 * r.s:.2f} % (the "
+        "method's bias).")
+    r = par["mg"] / par["ce"] - 1
+    log(f"Parabola, MG/CE - 1: {100 * r.n:+.2f} ± {100 * r.s:.2f} %.")
+    (HERE / f"check3_alpha_ce{a.tag}.md").write_text("\n".join(L) + "\n")
+
+
 def main():
     p = argparse.ArgumentParser(
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("steps", nargs="+", choices=["test", "run", "fit"])
+    p.add_argument("steps", nargs="+",
+                   choices=["test", "run", "fit", "ce", "cefit"])
     p.add_argument("--particles", type=int, default=1000000)
     p.add_argument("--inactive", type=int, default=50)
     p.add_argument("--active", type=int, default=400)

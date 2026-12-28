@@ -124,10 +124,14 @@ modified). Records: `msrx/check1_log.md`, `msrx/check2_log.md`.
   not sent). Static CE run of the shipped deck agrees with the published
   k, β_eff and Λ_eff to 8 pcm, 0.1 % and 0.01 % (4e8 histories, LS6).
   Multigroup library done: k +78 ± 6 pcm against CE, production shape
-  within 0.1 %. Λ_eff and β_eff in multigroup: submitted
-  (`tacc/check3_kinetics.slurm`). Split deck and the four case inputs are
-  ready and tested on a small library (`msrx/check3_deck.py`). Next: run
-  sizes and the gate. Record: `msrx/check3_log.md`.
+  within 0.1 %. In multigroup β_eff agrees with CE (−0.2 ± 0.6 %); Λ_eff
+  comes out −1.9 ± 0.6 %, but the fit's own bias could explain that, so a
+  direct CE comparison is set up (`tacc/check3_alpha_ce.slurm`). Split deck
+  and the four case inputs are ready and tested on a small library
+  (`msrx/check3_deck.py`). Run sizes: first estimates, 1 to 3 node hours
+  per case and frequency for 0.5 % from 1 rad/s up; to be measured by
+  `tacc/check3_sizing.slurm` and `tacc/check3_kstat.slurm` (not run).
+  Then the gate. Record: `msrx/check3_log.md`.
 
 ## Open items and known limitations
 

@@ -203,3 +203,75 @@ generations.
 
 Still to do on the production library: `check3_deck.py check source norm`,
 then η, cancellation and run sizes per frequency.
+
+## Λ_eff and β_eff in multigroup: result (2026-12-27, LS6 job 3718146)
+
+`check3_kinetics.md`, commit `7ee490a17`, node c318-017, 1 h 52 min.
+
+| quantity | CE (IFP) | MG | MG/CE − 1 |
+|---|---|---|---|
+| β_eff | (7.160 ± 0.016)e-3 | (7.149 ± 0.036)e-3 | −0.16 ± 0.55 % |
+| Λ_eff | (5.1339 ± 0.0027)e-5 s | (5.038 ± 0.029)e-5 s | −1.88 ± 0.56 % |
+
+β_eff agrees. **The Λ_eff difference is not established: the method may
+cause it.** On the slab the secant at α = 400 /s was 0.93 % below the
+slope and the parabola 0.07 % off. Here the secants fall by 3.6 % between
+400 and 800 /s, about four times as fast, and the parabola's error grows
+roughly as the square of that. If a part of the neutrons has a longer
+lifetime T (reflector, pool), the measured secants give a bias of −0.6 %
+for T = 0.2 ms, −1.4 % for 0.5 ms and −2.7 % for 1 ms. The slab test
+could not show this. The recorded file is not changed.
+
+**Follow-up, set up, not run:** the same α in continuous energy, where Λ_eff
+is known from IFP. Trace B10 gives α/v (σv constant within 0.1 % up to
+1 eV, 0.6 % at 100 eV). MG and CE are then compared at equal α, to about
+0.25 % at 800 /s, without extrapolation, and the parabola's bias is
+measured in CE. `check3_kinetics.py ce cefit`,
+`tacc/check3_alpha_ce.slurm`. Smoke on the small library completed; all
+other atom densities unchanged to 6e-15.
+
+It matters above 100 rad/s: a Λ_eff 1.9 % low raises |K| by 1.1 % at
+100 rad/s and 1.9 % from 1000 rad/s up.
+
+## Run sizes: first estimates (2026-12-27, WSL, small library)
+
+`check3_sizing.py`. The error of K after C fission sites in total is about
+σ/(a √C) relative to |K|, with a the decay of Σ|w| per generation and
+σ ≈ 1.1 from the 100 rad/s smoke. Estimates for 0.5 % per case and
+frequency on one LS6 node (2e5 sites/s), not measured yet:
+
+| rad/s | η | cancellation | a | node hours |
+|---|---|---|---|---|
+| 0.1 | 1 | no | 0.0015 | 28 |
+| 1 | 1 | no | 0.0050 | 2.7 |
+| 10 | 1 | no | 0.0066 | 1.6 |
+| 100 | 3 | no | 0.0063 | 1.7 |
+| 1000 | 30 | no | 0.0063 | 1.8 |
+| 3162 | 100 | no | 0.0064 | 2.7 |
+| 3162 | 30 | yes | 0.009 (assumed) | 1.1 |
+| 10000 | 100 | no | 0.0046 | 10 |
+| 10000 | 100 | yes | 0.07 (assumed) | 0.04 |
+
+- **Cancellation works at high frequency** with enough sites. 20000 source
+  particles, 10 × 10 × 10 bins over R1: Σ\|w\| fell by 0.084 ± 0.016 per
+  generation at 1e4 rad/s and η = 30, where −0.001 is expected without
+  it; 0.065 ± 0.021 at η = 100; 0.019 ± 0.005 at 3162 rad/s, η = 30.
+- **η must keep the game stable without cancellation.** At 1e4 rad/s and
+  η = 30 a run with fewer sites did not end: once the bank thins to about
+  one site per bin nothing cancels, and what is left grows. η = 100 ended.
+- **Low frequency is out of reach:** 0.1 rad/s costs ten times 1 rad/s,
+  and 0.01 far more. The response there is point kinetics.
+- **The probes without cancellation were too short** to test the formula
+  for a (10 to 16 generations of 2e5 sites, errors 0.001 to 0.002). They
+  were stopped and are not used.
+- **k limits the comparison too.** An error in noise.keff moves K by about
+  δk/|D|. The present ± 4 pcm (OpenMC's estimate, one run) is 0.6 % at
+  1 rad/s, 0.45 % at 100 and below 0.1 % from 1000 up.
+
+**Set up for LS6, not run:**
+- `tacc/check3_sizing.slurm`: `check source norm` on the production
+  library, then 18 blind sizing runs. They report relative errors, times
+  and ratios between settings (bias of cancellation, bin size and η). No
+  response is printed or stored, because the gate is not set.
+- `tacc/check3_kstat.slurm`: 8 more independent static runs, k to about
+  1.5 to 2 pcm with an error taken from the spread between runs.
