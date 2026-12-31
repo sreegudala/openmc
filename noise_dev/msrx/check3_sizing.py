@@ -7,6 +7,10 @@ Not a comparison: no response is compared with msrnoise or a one-point value.
            the sum of |w| and the number of sites per fission generation from
            the output -> check3_growth<tag>.npz and a table on stdout
 
+  overlap  the growth probes on the shipped deck and on the deck without the
+           reflector/shroud overlap, each with its own static k. At 1 rad/s
+           the number of copies (about w eta) must not change the decay
+           -> check3_overlap<tag>.md
   size     blind variance runs. Each probe case:w:eta:cancel is run as
            replicas; the report gives the relative error, the time, the node
            time for the target error, and the ratio to the first probe of the
@@ -165,6 +169,43 @@ def cmd_kstat(a):
     (HERE / f"check3_kstat{a.tag}.md").write_text("\n".join(L) + "\n")
 
 
+def cmd_overlap(a):
+    lib = (a.out / c3.FORWARD).resolve()
+    L = ["# Check 3: effect of the reflector/shroud overlap", "",
+         f"Host {os.uname().nodename}, openmc-dev {c3.git(c3.SRC)}. Decay of "
+         "the sum of |w| per fission generation, `src` case. Both decks use "
+         "the library made on the shipped deck.", "",
+         "| deck | static k | rad/s | eta | generations | sites | decay | "
+         "expected | difference |", "|---|---|---|---|---|---|---|---|---|"]
+    for fixed in (False, True):
+        c3.FIX_OVERLAP = fixed
+        name = "corrected" if fixed else "shipped"
+        k = c3.read(d.mg_statepoint(a))["k"]
+        if fixed:
+            b = argparse.Namespace(**vars(a))
+            b.particles, b.seed = a.particles // 5, 401
+            k = c3.read(c3.execute(c3.mg_model(lib, b),
+                                   a.out / "mg_fixed", b))["k"]
+        for probe in a.probes.split():
+            w, eta = map(float, probe.split(":"))
+            a.eta, a.cancel, a.n_batches = eta, None, 1
+            m = d.noise_model("src", w, k.n, a)
+            m.settings.seed = a.base_seed
+            cwd = a.out / "overlap" / f"{name}_{w:g}_{eta:g}"
+            cwd.mkdir(parents=True, exist_ok=True)
+            m.export_to_model_xml(cwd / "model.xml")
+            r = run(cwd, a.seconds, a.threads)
+            g, e, n = fit(r, min(a.skip, len(r) // 3))
+            e = (e**2 + k.s**2)**0.5
+            x = a0(w) - w * LAM / 2 / eta
+            L.append(f"| {name} | {k.n:.5f} ± {k.s:.5f} | {w:g} | {eta:g} | "
+                     f"{len(r)} | {r[:, 1].sum():.2g} | {g:+.5f} ± {e:.5f} |"
+                     f" {x:+.5f} | {g - x:+.5f} ({(g - x) / e:+.1f} sigma) |")
+            print(L[-1], flush=True)
+            (HERE / f"check3_overlap{a.tag}.md").write_text(
+                "\n".join(L) + "\n")
+
+
 def cmd_growth(a):
     k = a.k or c3.read(d.mg_statepoint(a))["k"].n
     res = {}
@@ -197,7 +238,8 @@ def main():
     p = argparse.ArgumentParser(
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("steps", nargs="+", choices=["growth", "size", "kstat"])
+    p.add_argument("steps", nargs="+",
+                   choices=["growth", "overlap", "size", "kstat"])
     p.add_argument("--tag", default="")
     p.add_argument("--label", default="")
     p.add_argument("--probes", default="100:1:no")

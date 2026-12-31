@@ -73,10 +73,32 @@ def git(d):
                           text=True).stdout.strip() or "?"
 
 
+FIX_OVERLAP = False           # see fix_overlap; the default is the shipped deck
+
+
+def fix_overlap(model):
+    """Exclude the shroud from the graphite reflector, as CoreForge does
+    since its commit e0ed48b. In the deck msrnoise ships (as of 0.5.0) the
+    two overlap for z = -28 to 3.3 cm, the lower part of the core included,
+    and the material a neutron sees there depends on how its cell was
+    found."""
+    cells = {c.name: c for c in model.geometry.get_all_cells().values()}
+    r, s = cells["reflector"], cells["shroud"]
+    probe = (0.0, -13.5, -10.0)
+    if probe not in r.region:
+        return False
+    r.region = r.region & ~s.region
+    if probe in r.region or probe not in s.region:
+        raise SystemExit("the reflector still overlaps the shroud")
+    return True
+
+
 def deck():
     model = openmc.Model.from_xml(*[DECK / f"{n}.xml" for n in
                                     ("geometry", "materials", "settings")])
     model.tallies = openmc.Tallies()
+    if FIX_OVERLAP:
+        fix_overlap(model)
     return model
 
 

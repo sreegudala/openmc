@@ -275,3 +275,69 @@ frequency on one LS6 node (2e5 sites/s), not measured yet:
   response is printed or stored, because the gate is not set.
 - `tacc/check3_kstat.slurm`: 8 more independent static runs, k to about
   1.5 to 2 pcm with an error taken from the spread between runs.
+
+## The TRIGA deck has overlapping cells (found 2026-12-30)
+
+**Every Check 3 result above and below, up to this date, was obtained on a
+deck with an overlap.** `TRIGA-OpenMC_v0/geometry.xml` (sha256
+`b849d8b8…`, the same in msrnoise 365de00 and 0.5.0) is byte for byte the
+CoreForge output that the user replaced on 2026-11-05. The graphite
+`reflector` (cell 3878) lacks the exclusion of the core `shroud` (3795), a
+CoreForge bug fixed in its commit `e0ed48b`. Of 60000 random points around
+the core, 3025 lie in both, from z = −28 to 3.3 cm. The overlap covers the
+lower part of the core.
+
+- **k depends on the OpenMC version.** msrnoise's docs record 1.00892
+  (0.15.3) against 0.99473 (develop) from a run of 2026-10-01, "recorded
+  and not investigated". The user's CoreForge notes give 1.0098 and 0.9951
+  for the same defect.
+- **Corrected deck** (reflector fix only, CE, 8e5 active histories, WSL):
+  k 0.99869 ± 0.00091, +390 ± 90 pcm from the shipped deck.
+- **Why it was missed:** the split check compared the cut deck with the
+  uncut one, which has the same overlap. No overlap check was made.
+- **Checks 1 and 2 do not use this deck.**
+
+It may also harm the noise solver itself. A neutron in flight finds its
+next cell through neighbour lists, and a newly created one by a search of
+all cells (`geometry.cpp`). In the overlap the two can give different
+materials. The solver's copies are new particles, and their number grows
+with ω and η. The effective geometry, and k, would then depend on η. The
+sizing job below shows such signs. This is a hypothesis; the test is
+`tacc/check3_overlap.slurm`, not run yet: at 1 rad/s, η = 1 and 30000 must
+give the same decay on a sound geometry.
+
+`check3_library.py` can now correct the deck in memory (`FIX_OVERLAP`, off
+by default).
+
+## Results of the three jobs (LS6, commit `515f4db69`, shipped deck)
+
+**α/v in CE (3719246, c318-016): `check3_alpha_ce.md`.** At equal α the MG
+slope is 0.84 ± 0.25 % below CE (800 /s) and 0.83 ± 0.46 % (400 /s). The
+parabola in CE misses the IFP value by −1.06 ± 0.59 %. So about half of the
+earlier −1.88 % was the method, and about −0.8 % is a difference between
+the library and CE.
+
+**Static k (3719248, c318-011): `check3_kstat.md`.** 0.995578 ± 0.000015
+from 9 runs. Their spread, 4.6 pcm, agrees with OpenMC's own error, 4.4.
+
+**Deck and inputs on the production library (3719247, c318-016).**
+`check3_deck.md`: split passed, k −9 ± 11 pcm against the uncut deck.
+`check3_norm.md`: passed, largest |z| 2.55.
+
+**Sizing (same job): not completed.** `check3_size.md`; stopped by the 6 h
+limit with 4 of 18 probes done.
+
+- The fifth probe (`src`, 1000 rad/s, η = 30, no cancellation) did not end
+  in about 5 h. By the formula, Σ\|w\| should fall by 0.6 % per
+  generation. The two short local probes at 1000 rad/s, set aside as too
+  short, had shown −0.002 ± 0.002, that is no decay.
+- `src` at 100 rad/s changes with η: 10 against 3 gives +11.6 ± 6.8 %
+  (Re) and −14.8 ± 4.4 % (Im). η must not matter.
+- Errors were about twice the estimate, so 0.5 % costs 7 to 21 node hours
+  at 100 rad/s, not 1.7.
+
+**Consequences.** The run sizes above are withdrawn. No further Check 3
+production until the overlap test is done and it is agreed with O. Chvala
+which deck to use. On the corrected deck the library, k, β_eff, Λ_eff and
+the split check must be redone, and the TFM exports (2026-11-23/24, shipped
+deck) would no longer match.

@@ -119,19 +119,18 @@ modified). Records: `msrx/check1_log.md`, `msrx/check2_log.md`.
   against S_N **passed 4/4**, within 0.8 % and 0.2°. 1000 Hz failed first
   on one entry (|z| 3.29) and passed the 60-replica rerun, under a rule
   added after that failure (amendment 2).
-- **Check 3** (TRIGA against the TFM): no noise result; waits for the TFM
-  exports from O. Chvala (draft request `upstream/msrnoise_request.md`,
-  not sent). Static CE run of the shipped deck agrees with the published
-  k, β_eff and Λ_eff to 8 pcm, 0.1 % and 0.01 % (4e8 histories, LS6).
-  Multigroup library done: k +78 ± 6 pcm against CE, production shape
-  within 0.1 %. In multigroup β_eff agrees with CE (−0.2 ± 0.6 %); Λ_eff
-  comes out −1.9 ± 0.6 %, but the fit's own bias could explain that, so a
-  direct CE comparison is set up (`tacc/check3_alpha_ce.slurm`). Split deck
-  and the four case inputs are ready and tested on a small library
-  (`msrx/check3_deck.py`). Run sizes: first estimates, 1 to 3 node hours
-  per case and frequency for 0.5 % from 1 rad/s up; to be measured by
-  `tacc/check3_sizing.slurm` and `tacc/check3_kstat.slurm` (not run).
-  Then the gate. Record: `msrx/check3_log.md`.
+- **Check 3** (TRIGA against the TFM): **on hold since 2026-12-30.** The
+  deck msrnoise ships has overlapping cells: the graphite reflector covers
+  the lower core, a CoreForge bug fixed on 2026-11-05. The multigroup
+  library and all results so far use it (k 0.9948; about 0.9987 with the
+  overlap removed). No noise result. On the shipped deck the static CE run
+  agrees with the published k, β_eff and Λ_eff; multigroup k is +78 pcm,
+  β_eff −0.2 ± 0.6 % and Λ_eff −0.84 ± 0.25 % at equal α against CE. The
+  sizing job stopped at its time limit: one 1000 rad/s probe did not end,
+  and 100 rad/s depends on η. The overlap may cause both; test set up in
+  `tacc/check3_overlap.slurm`, not run. Then agree the deck with
+  O. Chvala (draft `upstream/msrnoise_request.md`, not sent; its item 3 is
+  out of date). Record: `msrx/check3_log.md`.
 
 ## Open items and known limitations
 
